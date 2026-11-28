@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import HomeSectionHeading from "./HomeSectionHeading";
 import { LeadArticle } from "./LeadArticle";
 import { ArticleCard } from "./ArticleCard";
 import { ArticleListItem } from "./ArticleListItem";
@@ -18,12 +18,6 @@ interface FrontPageProps {
     /** When true, lead headline is bolder and uppercase */
     leadImportant?: boolean;
   };
-  sections: {
-    news: Article[];
-    features: Article[];
-    sports: Article[];
-    opinion: Article[];
-  };
   /**
    * Identifies which top-level homepage skeleton is being rendered (for
    * click-tracking analytics). The FrontPage component visually renders
@@ -31,6 +25,8 @@ interface FrontPageProps {
    * the actual skeleton name so analytics attribute correctly.
    */
   layoutName?: Exclude<HomepageLayoutName, "custom" | "gemini">;
+  /** The sections under the top (News, Sports, Features, Opinion), built by the homepage route */
+  sectionBlocks: React.ReactNode;
 }
 
 interface HeroColumns {
@@ -145,22 +141,13 @@ export function SectionBlock({
   const textColumns = chunkIntoColumns(textOnlyBlocks, 2);
 
   return (
-    <section data-section={sectionSlug}>
-      <div className="mb-3 hidden md:block">
-        <div className="relative -left-2 w-[calc(100%+0.5rem)] border-t border-black dark:border-white transition-colors" />
-        <h2 className="mt-[5.33px] md:mt-2">
-          <Link
-            href={`/${sectionSlug}`}
-            className="font-meta text-[20px] md:text-[22px] font-bold tracking-[0.04em] text-accent dark:text-white uppercase leading-[1] hover:opacity-75 transition-opacity"
-          >
-            {title}
-          </Link>
-        </h2>
-      </div>
-      {/* Mobile: flat list with dividers */}
+    <section data-section={sectionSlug} aria-labelledby={`home-${sectionSlug}-heading`}>
+      {/* The homepage's section heading, shared with the News block */}
+      <HomeSectionHeading id={`home-${sectionSlug}-heading`} title={title} href={`/${sectionSlug}`} />
+      {/* Mobile: flat list with dividers (none above the first: the heading's bar is there) */}
       <div className="flex flex-col md:hidden">
         {allSectionArticles.map((article) => (
-          <div key={article.id} className="mt-5 pt-5 border-t border-black dark:border-white">
+          <div key={article.id} className="mt-5 pt-5 border-t border-black dark:border-white first:mt-0 first:border-t-0 first:pt-0">
             <ArticleCard
               article={article}
               showImage={Boolean(article.image)}
@@ -181,7 +168,7 @@ export function SectionBlock({
         }`}
       >
         {hasBlocks ? (
-          <div data-header-scope="primary">
+          <div>
             {featureStory && hasVisualLead && supportingStories.length > 0 ? (
               <>
                 <div
@@ -278,8 +265,8 @@ export function SectionBlock({
 
 export default function FrontPage({
   topStories,
-  sections,
   layoutName = "aries",
+  sectionBlocks,
 }: FrontPageProps) {
   const heroStories: HeroColumns = topStories.heroLeft && topStories.heroRight
     ? { left: topStories.heroLeft, right: topStories.heroRight }
@@ -452,20 +439,7 @@ export default function FrontPage({
           </div>
         </div>
 
-        <div className="relative z-[0] md:mt-4 flex flex-col gap-0">
-          <div>
-            <SectionBlock title="News" articles={sections.news} />
-          </div>
-          <div className="md:mt-8">
-            <SectionBlock title="Features" articles={sections.features} />
-          </div>
-          <div className="md:mt-8">
-            <SectionBlock title="Opinion" articles={sections.opinion} />
-          </div>
-          <div className="md:mt-8">
-            <SectionBlock title="Sports" articles={sections.sports} />
-          </div>
-        </div>
+        {sectionBlocks}
       </div>
     </div>
   );

@@ -36,7 +36,6 @@ export const ArticleCard = ({
   <TransitionLink href={getArticleUrl(article)} className={`group block min-w-0${article.isFollytechnic ? ' follytechnic' : ''} ${imageRight && showImage && article.image ? "md:grid md:grid-cols-[minmax(0,1fr)_220px] md:gap-5 md:items-start" : ""}`}>
     {showImage && article.image && !imageRight && (
       <figure
-        data-header-anchor="image"
         data-marauders-obstacle="image"
         className="mb-3"
       >
@@ -65,7 +64,7 @@ export const ArticleCard = ({
           {article.kicker}
         </p>
       )}
-      <div data-header-anchor="text">
+      <div>
         <h3
           data-marauders-title
           className={`relative z-[30] font-bold leading-[1.12] tracking-[-0.01em] text-text-main transition-colors [overflow-wrap:anywhere] break-words font-copy ${article.section === "opinion" ? "font-light" : ""} ${titleClassName} ${article.section === "news" ? "text-[23px] md:text-[25px]" : ""} ${article.section === "sports" ? "font-light" : ""} ${article.section === "features" ? "font-light text-[23px] md:text-[25px]" : ""}`}
@@ -85,7 +84,6 @@ export const ArticleCard = ({
     </div>
     {showImage && article.image && imageRight && (
       <figure
-        data-header-anchor="image"
         data-marauders-obstacle="image"
         className="mb-3"
       >

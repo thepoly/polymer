@@ -249,7 +249,8 @@ internal HTTP call back into the app, which CodeQL flagged as SSRF.
 1. Fetches the `layout` doc (versioned; latest published version wins).
 2. Resolves slot references (lead, pinned, top-4) into article rows via
    `lib/homepageSlots.ts`.
-3. Backfills any empty section blocks with recent published articles.
+3. Builds the sections under the top (News, Sports, Features, Opinion),
+   each skipping stories the top shows. See [`homepage.md`](homepage.md).
 4. Reads the `theme` global for colors / typography and the `seo` global
    for metadata.
 5. Returns server-rendered HTML; client islands handle search overlay,

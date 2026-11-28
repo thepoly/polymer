@@ -6,7 +6,9 @@ import Footer from "@/components/Footer";
 import FrontPage, { SectionBlock } from "@/components/FrontPage";
 import { GeminiHomepage } from "@/components/FrontPage/GeminiHomepage";
 import { GridLayout, type GridRow } from "@/components/FrontPage/GridLayout";
-import { DynamicSectionHeader } from "@/components/FrontPage/DynamicSectionHeader";
+import HomeNews from "@/components/FrontPage/HomeNews";
+import { loadHomeNews, type HomeNewsContent } from "@/lib/homeNewsData";
+import { readHomeNewsPins } from "@/lib/homeNews";
 import { type LiveArticleStripEntry } from "@/components/LiveStrip";
 import { formatRelativeTime } from "@/components/LiveArticle/relativeTime";
 import { getPayload } from "payload";
@@ -414,7 +416,6 @@ export default async function Home() {
     return result;
   };
 
-  const newsArticles = buildSectionArticles('news', newsArticlesRaw);
   const featuresArticles = buildSectionArticles('features', featuresArticlesRaw);
   const sportsArticles = buildSectionArticles('sports', sportsArticlesRaw);
   const opinionArticles = buildSectionArticles('opinion', opinionArticlesRaw);
@@ -437,35 +438,31 @@ export default async function Home() {
     foundingDate: '1885',
   };
 
-  // Shared section blocks for all skeletons
-  const sectionBlocks = (
-    <div className="relative z-[0] md:mt-6 flex flex-col gap-0 lg:gap-6">
-      {newsArticles.length > 0 && (
-        <div>
-          <DynamicSectionHeader title="News" href="/news" />
-          <SectionBlock title="News" articles={newsArticles} />
-        </div>
-      )}
-      {featuresArticles.length > 0 && (
-        <div>
-          <DynamicSectionHeader title="Features" href="/features" />
-          <SectionBlock title="Features" articles={featuresArticles} />
-        </div>
-      )}
-      {opinionArticles.length > 0 && (
-        <div>
-          <DynamicSectionHeader title="Opinion" href="/opinion" offsetX={2.5} offsetY={-2} />
-          <SectionBlock title="Opinion" articles={opinionArticles} />
-        </div>
-      )}
-      {sportsArticles.length > 0 && (
-        <div>
-          <DynamicSectionHeader title="Sports" href="/sports" offsetX={4.5} />
-          <SectionBlock title="Sports" articles={sportsArticles} />
-        </div>
-      )}
-    </div>
-  );
+  // The sections under the top, in order: News, Sports, Features, Opinion.
+  // `above` is every story the top shows, so none appears twice. News has its
+  // own block (components/FrontPage/HomeNews.tsx); the others still use the
+  // old SectionBlock until their own blocks are built.
+  const homeNewsPins = readHomeNewsPins(layout.sectionLayouts);
+  const renderSections = async (above: ReadonlySet<string>) => {
+    const notAbove = (arts: ComponentArticle[]) => arts.filter((a) => !above.has(String(a.id)));
+    let news: HomeNewsContent | null = null;
+    try {
+      news = await loadHomeNews(payload, { pins: homeNewsPins, above });
+    } catch {
+      // Leave the block out rather than failing the homepage
+    }
+    const sports = notAbove(sportsArticles);
+    const features = notAbove(featuresArticles);
+    const opinion = notAbove(opinionArticles);
+    return (
+      <div className="relative z-[0] mt-10 flex flex-col gap-12 md:mt-12 lg:gap-14">
+        {news && <HomeNews content={news} />}
+        {sports.length > 0 && <SectionBlock title="Sports" articles={sports} />}
+        {features.length > 0 && <SectionBlock title="Features" articles={features} />}
+        {opinion.length > 0 && <SectionBlock title="Opinion" articles={opinion} />}
+      </div>
+    );
+  };
 
   // --- Gemini skeleton: centered hero + cluster of 4 aux headlines ---
   if (
@@ -528,24 +525,7 @@ export default async function Home() {
         ...rightFeatures.map((a) => String(a.id)),
         ...bottomRow.map((a) => String(a.id)),
       ]);
-      const dropGemHero = (arts: ComponentArticle[]) =>
-        arts.filter((a) => !heroUsedForSections.has(String(a.id)));
-      const gemSectionBlocks = (
-        <div className="relative z-[0] md:mt-6 flex flex-col gap-0 lg:gap-6">
-          {dropGemHero(newsArticles).length > 0 && (
-            <SectionBlock title="News" articles={dropGemHero(newsArticles)} />
-          )}
-          {dropGemHero(featuresArticles).length > 0 && (
-            <SectionBlock title="Features" articles={dropGemHero(featuresArticles)} />
-          )}
-          {dropGemHero(opinionArticles).length > 0 && (
-            <SectionBlock title="Opinion" articles={dropGemHero(opinionArticles)} />
-          )}
-          {dropGemHero(sportsArticles).length > 0 && (
-            <SectionBlock title="Sports" articles={dropGemHero(sportsArticles)} />
-          )}
-        </div>
-      );
+      const gemSectionBlocks = await renderSections(heroUsedForSections);
 
       return (
         <main className="min-h-screen bg-bg-main transition-colors duration-300">
@@ -578,6 +558,7 @@ export default async function Home() {
     for (const [id, article] of layoutArticleMap) {
       if (article) gridArticleMap.set(id as number, article);
     }
+    const sectionBlocks = await renderSections(new Set(gridArticleIds.map(String)));
 
     return (
       <main className="min-h-screen bg-bg-main transition-colors duration-300">
@@ -685,7 +666,7 @@ export default async function Home() {
     ...(topStories.list || []).map((a) => String(a.id)),
     ...(topStories.bottomRow || []).filter((a) => a !== null).map((a) => String(a.id)),
   ]);
-  const dropHero = (arts: typeof newsArticles) => arts.filter((a) => !heroArticleIds.has(String(a.id)));
+  const ariesSectionBlocks = await renderSections(heroArticleIds);
 
   return (
     <main className="min-h-screen bg-bg-main transition-colors duration-300">
@@ -696,12 +677,7 @@ export default async function Home() {
       <FrontPage
         topStories={topStories}
         layoutName={layout.skeleton === 'taurus' ? 'taurus' : 'aries'}
-        sections={{
-          news: dropHero(newsArticles),
-          features: dropHero(featuresArticles),
-          sports: dropHero(sportsArticles),
-          opinion: dropHero(opinionArticles),
-        }}
+        sectionBlocks={ariesSectionBlocks}
       />
       <Footer />
     </main>

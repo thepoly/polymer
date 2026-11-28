@@ -19,18 +19,15 @@ import {
 } from '@/components/News/newsLayout';
 import {
   DEFAULT_STUDENT_GOV_LAYOUT,
-  STUDENT_GOV_BOX_MAX,
   normalizeStudentGovLayout,
-  type StudentGovBody,
   type StudentGovLayout,
 } from '@/components/News/studentGov';
-import type { StudentGovBoxContent, StudentGovSession } from '@/components/News/StudentGovColumn';
+import type { StudentGovBoxContent } from '@/components/News/StudentGovColumn';
 import { normalizeTimelinePages } from '@/components/News/timelinePage';
-import { getArticlesById, getStudentGovTimeline } from '@/lib/studentGovTimeline';
+import { getArticlesById } from '@/lib/studentGovTimeline';
+import { getStudentGovBoxes } from '@/lib/studentGovBoxes';
 import { getNewsTopicArticles } from '@/lib/newsTopics';
 import { NEWS_TOPICS, type NewsTopicKey } from '@/components/News/newsTopics';
-import { getStoredTerms } from '@/lib/studentGovTerms';
-import { ordinal, resolveTerms, termYearLabel, troyDayKey, updateTermHref } from '@/components/News/studentGovTerms';
 import FeaturesFront from '@/components/Features/FeaturesFront';
 import { normalizeFeaturesLayout, pinsOf } from '@/lib/featuresFront';
 import SportsSectionPage from '@/components/Sports/SportsSectionPage';
@@ -490,48 +487,13 @@ export default async function SectionPageRoute({ params }: Args) {
 
     // Senate and Executive Board boxes: a pinned article, or the latest
     // timeline entries. A pin that's missing or unpublished falls back to
-    // the timeline.
+    // the timeline, and so does one that's the pinned lead (the lead wins).
     try {
-      const pinnedIds = studentGovLayout.order
-        .map((body) => studentGovLayout[body])
-        .filter((box) => box.mode === 'article' && box.article !== null)
-        .map((box) => box.article as number);
-      const [pinned, storedTerms] = await Promise.all([
-        getArticlesById(payload, pinnedIds),
-        getStoredTerms(payload),
-      ]);
-      const now = new Date();
-      const today = troyDayKey(now);
-      // The term in session: the newest that has started
-      const sessionOf = (body: StudentGovBody, entryDates: string[]): StudentGovSession | null => {
-        const term = resolveTerms(storedTerms, body, entryDates, now)
-          .filter((t) => t.startsOn <= today)
-          .at(-1);
-        if (!term) return null;
-        return {
-          kicker: body === 'senate' && term.number !== null ? `The ${ordinal(term.number)}` : 'Rensselaer Union',
-          year: termYearLabel(term.startYear),
-        };
-      };
-      newsStudentGovBoxes = await Promise.all(
-        studentGovLayout.order.map(async (body): Promise<StudentGovBoxContent> => {
-          const box = studentGovLayout[body];
-          const article = box.mode === 'article' && box.article !== null ? pinned.get(box.article) : undefined;
-          // An explicit lead pin wins a conflicting box pin, which falls back
-          // to its timeline just like a missing or unpublished pin.
-          if (article && article.id !== newsLead?.id) return { body, kind: 'article', article, session: sessionOf(body, []) };
-          const { hidden, included } = timelinePages[body];
-          // One more than the editor's count: the page shows it when the column has room
-          const timeline = (await getStudentGovTimeline(payload, body, STUDENT_GOV_BOX_MAX + (newsLead ? 1 : 0), { hidden: new Set(hidden), included }))
-            .filter((item) => item.kind !== 'article' || item.article.id !== newsLead?.id)
-            .slice(0, STUDENT_GOV_BOX_MAX);
-          const terms = resolveTerms(storedTerms, body, timeline.map((item) => item.date), now);
-          const items = timeline.map((item) => item.kind === 'update'
-            ? { ...item, href: updateTermHref(terms, item.date, item.id, now) }
-            : item);
-          return { body, kind: 'timeline', items, min: box.count, session: sessionOf(body, items.map((item) => item.date)) };
-        }),
-      );
+      newsStudentGovBoxes = await getStudentGovBoxes(payload, {
+        layout: studentGovLayout,
+        timelinePages,
+        exclude: new Set(newsLead ? [newsLead.id] : []),
+      });
     } catch {
       // Leave the column empty rather than failing the page
     }

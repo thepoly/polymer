@@ -74,7 +74,7 @@ function photoCredit(article: ComponentArticle): string | null {
  * gradient, on tablet and desktop. Phones put it under the photo in the
  * usual colours, since a headline over a small photo would cover it.
  */
-function OverlayLead({ article, image, frames }: { article: ComponentArticle; image: string; frames: LeadFrames }) {
+function OverlayLead({ article, image, frames, belowFold }: { article: ComponentArticle; image: string; frames: LeadFrames; belowFold: boolean }) {
   const credit = photoCredit(article);
   return (
     <TransitionLink href={getArticleUrl(article)} className="group block">
@@ -83,7 +83,7 @@ function OverlayLead({ article, image, frames }: { article: ComponentArticle; im
           {/* 3:2, until BalanceColumns sets another height on desktop (cqw = 1% of the lead's width) */}
           <div
             data-balance-flex={FLEX_STACKED}
-            data-balance-fold={FOLD_WIDEST}
+            data-balance-fold={belowFold ? undefined : FOLD_WIDEST}
             suppressHydrationWarning
             className="relative -mx-4 aspect-[3/2] overflow-hidden sm:mx-0 lg:aspect-auto lg:h-[var(--balance-h,66.667cqw)]"
           >
@@ -91,7 +91,7 @@ function OverlayLead({ article, image, frames }: { article: ComponentArticle; im
               src={article.imageFull || image}
               alt={article.imageTitle || ""}
               fill
-              priority
+              priority={!belowFold}
               className={FRAME_CLASS}
               style={frameVars(frames)}
               sizes={zoomedSizes("(max-width: 1024px) 100vw, 840px", frames)}
@@ -145,14 +145,17 @@ export default function NewsLead({
   article,
   position: chosen,
   frames,
+  belowFold = false,
 }: {
   article: ComponentArticle;
   position: LeadTextPosition;
   frames: LeadFrames;
+  /** Lower down the page (the homepage): the photo loads lazily and isn't held to the first screen */
+  belowFold?: boolean;
 }) {
   // Overlay needs a photo to sit on; without one the text goes under it
   if (chosen === "overlay" && article.image) {
-    return <OverlayLead article={article} image={article.image} frames={frames} />;
+    return <OverlayLead article={article} image={article.image} frames={frames} belowFold={belowFold} />;
   }
   const position = chosen === "overlay" ? "south" : chosen;
   const sideBySide = position === "east" || position === "west";
@@ -198,7 +201,7 @@ export default function NewsLead({
     >
       <div
         data-balance-flex={sideBySide ? FLEX_BESIDE : FLEX_STACKED}
-        data-balance-fold={sideBySide ? undefined : FOLD_WIDEST}
+        data-balance-fold={sideBySide || belowFold ? undefined : FOLD_WIDEST}
         suppressHydrationWarning
         className={
           sideBySide
@@ -216,7 +219,7 @@ export default function NewsLead({
           src={article.imageFull || article.image}
           alt={article.imageTitle || ""}
           fill
-          priority
+          priority={!belowFold}
           className={FRAME_CLASS}
           style={frameVars(frames)}
           sizes={zoomedSizes(

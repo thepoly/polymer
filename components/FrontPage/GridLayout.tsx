@@ -46,7 +46,7 @@ function GridArticleCard({
       : "text-[20px] md:text-[22px]";
 
   const textContent = (
-    <div data-header-anchor="text" className={isHorizontal ? "flex-1 min-w-0" : ""}>
+    <div className={isHorizontal ? "flex-1 min-w-0" : ""}>
       <p className="font-meta mb-1 text-[13px] md:text-[12px] font-[600] md:font-[440] italic capitalize tracking-[0.04em] text-accent dark:text-[#d96b76]">
         {article.section}
       </p>
@@ -74,7 +74,6 @@ function GridArticleCard({
 
   const imageContent = showImage && article.image ? (
     <figure
-      data-header-anchor="image"
       data-marauders-obstacle="image"
       className={
         isHorizontal
@@ -228,7 +227,7 @@ export function GridLayout({
   }
 
   return (
-    <div data-header-scope="primary">
+    <div>
       {/* Mobile: flat stacked list */}
       <div className="flex flex-col md:hidden">
         {mobileArticleEntries.map(({ article, cellId }) => {

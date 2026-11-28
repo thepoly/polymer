@@ -26,7 +26,6 @@ export const LeadArticle = ({
     return (
         <TransitionLink href={getArticleUrl(article)} className={`flex h-full flex-col group cursor-pointer min-w-0${article.isFollytechnic ? ' follytechnic' : ''}`}>
             <div
-                data-header-anchor="text"
                 className={imageFirstOnMobile && article.image ? "order-2 mt-4 md:order-1 md:mt-0" : ""}
             >
                 {!hideKicker && (
@@ -56,7 +55,6 @@ export const LeadArticle = ({
             </div>
             {(article.imageFull || article.image) && (
                 <figure
-                    data-header-anchor="image"
                     data-marauders-obstacle="image"
                     className={`mt-4 w-full ${
                         imageFirstOnMobile ? "order-1 md:order-2 mt-0 md:mt-4" : ""

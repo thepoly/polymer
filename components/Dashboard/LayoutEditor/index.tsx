@@ -28,6 +28,13 @@ import {
   getCustomGridSlotLookup,
   type HomepageLayoutName,
 } from '@/lib/homepageSlots';
+import {
+  HOME_NEWS_PIN_STALE_DAYS,
+  homeNewsPinsOf,
+  resolveHomeNewsPins,
+  type HomeNewsPinStatus,
+  type HomeNewsStory,
+} from '@/lib/homeNews';
 import './layout-editor.css';
 
 // ---------------------------------------------------------------------------
@@ -1253,6 +1260,85 @@ function SectionEditor({ sectionName, layout, articleMap, onRemovePin, onAddSlot
   );
 }
 
+/** What the homepage does with each News block pin, in the editor's words */
+const HOME_NEWS_PIN_NOTES: Record<Exclude<HomeNewsPinStatus, 'shown'>, string> = {
+  stale: `Stale: more than ${HOME_NEWS_PIN_STALE_DAYS} days older than the newest News story. The page is using the newest story instead.`,
+  unavailable: 'Not a published News story. The page is using the newest story instead.',
+  duplicate: 'Already on the homepage above this slot. The page is using the newest story instead.',
+};
+
+/**
+ * The homepage's News block (components/FrontPage/HomeNews.tsx): a lead and
+ * three cards, each pinnable. Pins live in the News section's pinnedArticles
+ * as [lead, card 1, card 2, card 3]; the rules are in lib/homeNews.ts. The
+ * Student Government boxes beside the lead follow the News Layout editor.
+ */
+function NewsBlockEditor({ layout, articleMap, articles, above, onRemovePin }: {
+  layout: SectionLayoutData;
+  articleMap: Map<number, ArticleData>;
+  articles: ArticleData[];
+  /** Stories pinned in the top of the homepage */
+  above: Set<number>;
+  onRemovePin: (index: number) => void;
+}) {
+  const sectionColor = SECTION_COLORS.news;
+  const pins = homeNewsPinsOf(layout.pinnedArticles);
+  const stories = new Map<number, HomeNewsStory>(
+    articles.map((a) => [a.id, { id: a.id, section: a.section, publishedAt: a.publishedDate ?? null, hasPhoto: Boolean(getImageUrl(a)) }]),
+  );
+  const anchor = articles
+    .filter((a) => a.section === 'news' && a.publishedDate)
+    .reduce((max, a) => Math.max(max, Date.parse(a.publishedDate as string) || 0), 0);
+  const { status } = resolveHomeNewsPins(pins, stories, anchor, above);
+  const slotArticle = (id: number | null) => (id !== null ? articleMap.get(id) ?? null : null);
+  const note = (s: HomeNewsPinStatus | null) =>
+    s && s !== 'shown' ? <div className="le-section-editor-hint" style={{ color: '#b45309' }}>{HOME_NEWS_PIN_NOTES[s]}</div> : null;
+  const pinnedCount = [pins.lead, ...pins.cards].filter((id) => id !== null).length;
+
+  return (
+    <div className="le-section-editor" style={{ borderColor: sectionColor }}>
+      <div className="le-section-editor-header">
+        <div className="le-section-editor-title">
+          <span className="le-section-dot-lg" style={{ background: sectionColor }} />
+          <span>News</span>
+        </div>
+        {pinnedCount > 0 && <span className="le-section-pin-count">{pinnedCount} pinned</span>}
+      </div>
+      <div className="le-section-editor-body">
+        <div className="le-tau-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+          <div style={{ gridColumn: 'span 3' }}>
+            <TaurusSlot
+              slotId="section-news-0"
+              label="Lead"
+              article={slotArticle(pins.lead)}
+              className="le-tau-slot-feature"
+              onClear={() => onRemovePin(0)}
+            />
+            {note(status.lead)}
+          </div>
+          {pins.cards.map((id, i) => (
+            <div key={i}>
+              <TaurusSlot
+                slotId={`section-news-${i + 1}`}
+                label={`Card ${i + 1}`}
+                article={slotArticle(id)}
+                className="le-tau-slot-feature"
+                onClear={() => onRemovePin(i + 1)}
+              />
+              {note(status.cards[i])}
+            </div>
+          ))}
+        </div>
+        <div className="le-section-editor-hint">
+          Drag News stories in to pin them. A pin holds for {HOME_NEWS_PIN_STALE_DAYS} days from the newest News story, then
+          the slot goes back to filling itself. Empty slots take the newest News stories not shown higher up, those with a photo
+          first. The Senate and Executive Board boxes beside the lead follow the News Layout editor.
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Pool Drop Zone (acts as trash when dragging from layout)
 // ---------------------------------------------------------------------------
@@ -1734,6 +1820,8 @@ export function LayoutEditor() {
       const slotIndex = overData.slotIndex as number;
       // Block photo articles from text-only slots
       if (overData.textOnly && getImageUrl(draggedArticle)) return;
+      // The homepage News block takes News stories only
+      if (sectionName === 'news' && draggedArticle.section !== 'news') return;
       updateSectionPin(sectionName, slotIndex, draggedArticle.id);
       // If source was also a section slot, clear it
       if (activeData.source === 'cell' && typeof activeData.cellId === 'string' && activeData.cellId.startsWith('section-')) {
@@ -2155,7 +2243,16 @@ export function LayoutEditor() {
                 <h2 className="le-section-editors-title">Section Layouts</h2>
                 <span className="le-section-editors-subtitle">Pin articles to control what appears in each section. Unpinned slots auto-fill.</span>
               </div>
-              {SECTION_NAMES.map((sec) => (
+              {SECTION_NAMES.map((sec) => sec === 'news' ? (
+                <NewsBlockEditor
+                  key={sec}
+                  layout={sectionLayouts.news}
+                  articleMap={articleMap}
+                  articles={articles}
+                  above={new Set(heroUsedIds)}
+                  onRemovePin={(index) => updateSectionPin('news', index, null)}
+                />
+              ) : (
                 <SectionEditor
                   key={sec}
                   sectionName={sec}
