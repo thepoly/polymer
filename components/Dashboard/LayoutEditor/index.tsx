@@ -1269,8 +1269,8 @@ const HOME_NEWS_PIN_NOTES: Record<Exclude<HomeNewsPinStatus, 'shown'>, string> =
 
 /**
  * The homepage's News block (components/FrontPage/HomeNews.tsx): a lead and
- * three cards, each pinnable. Pins live in the News section's pinnedArticles
- * as [lead, card 1, card 2, card 3]; the rules are in lib/homeNews.ts. The
+ * two stories, each pinnable. Pins live in the News section's pinnedArticles
+ * as [lead, story 1, story 2]; the rules are in lib/homeNews.ts. The
  * Student Government boxes beside the lead follow the News Layout editor.
  */
 function NewsBlockEditor({ layout, articleMap, articles, above, onRemovePin }: {
@@ -1305,8 +1305,8 @@ function NewsBlockEditor({ layout, articleMap, articles, above, onRemovePin }: {
         {pinnedCount > 0 && <span className="le-section-pin-count">{pinnedCount} pinned</span>}
       </div>
       <div className="le-section-editor-body">
-        <div className="le-tau-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-          <div style={{ gridColumn: 'span 3' }}>
+        <div className="le-tau-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+          <div style={{ gridColumn: 'span 2' }}>
             <TaurusSlot
               slotId="section-news-0"
               label="Lead"
@@ -1320,7 +1320,7 @@ function NewsBlockEditor({ layout, articleMap, articles, above, onRemovePin }: {
             <div key={i}>
               <TaurusSlot
                 slotId={`section-news-${i + 1}`}
-                label={`Card ${i + 1}`}
+                label={`Story ${i + 1}`}
                 article={slotArticle(id)}
                 className="le-tau-slot-feature"
                 onClear={() => onRemovePin(i + 1)}

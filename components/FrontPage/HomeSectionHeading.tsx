@@ -20,17 +20,19 @@ export default function HomeSectionHeading({
   href: string;
 }) {
   return (
-    <h2 id={id} className="mb-5 border-b-[3px] border-accent md:mb-6">
+    // Phones: the bar runs edge to edge, past the page's 16px side padding,
+    // like the lead photo under it; the text keeps its place
+    <h2 id={id} className="-mx-4 mb-5 border-b-[3px] border-accent px-4 sm:mx-0 sm:px-0 md:mb-6">
       <TransitionLink
         href={href}
         className="group flex items-end justify-between gap-4 pb-2.5 text-text-main transition-colors hover:text-accent"
       >
-        <span className="font-copy text-[34px] font-medium leading-[0.95] tracking-[-0.01em] md:text-[40px]">
+        <span className="font-copy text-[40px] font-medium leading-[0.95] tracking-[-0.01em] md:text-[48px] lg:text-[56px]">
           {title}
         </span>
         <span
           aria-hidden="true"
-          className="mb-1 font-meta text-[22px] leading-none transition-transform duration-200 group-hover:translate-x-1"
+          className="mb-1 font-meta text-[24px] leading-none transition-transform duration-200 group-hover:translate-x-1 md:mb-1.5 md:text-[28px] lg:text-[32px]"
         >
           &rsaquo;
         </span>

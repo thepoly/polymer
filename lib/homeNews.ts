@@ -11,15 +11,15 @@
 
 /** A pin holds while its story is within this many days of the newest News story */
 export const HOME_NEWS_PIN_STALE_DAYS = 14
-/** Story cards under the lead and Student Government column */
-export const HOME_NEWS_CARDS = 3
-/** Entries each Student Government box always shows (a third appears when there's room) */
-export const HOME_NEWS_GOV_MIN = 2
+/** Stories beside the lead (the middle column), each pinnable */
+export const HOME_NEWS_CARDS = 2
+/** Entries each Student Government box shows on the homepage, never more (a box set to a pinned article shows that one) */
+export const HOME_NEWS_GOV_ENTRIES = 2
 
 /**
  * Editor pins, stored in the homepage layout's
  * `sectionLayouts.news.pinnedArticles` (JSON, so no migration) as
- * [lead, card 1, card 2, card 3], 0 for a slot that fills itself. That's the
+ * [lead, story 1, story 2], 0 for a slot that fills itself. That's the
  * array the Homepage Layout editor already keeps per section, so its drag,
  * swap and unpin handling carry over unchanged.
  */
@@ -37,7 +37,7 @@ export const EMPTY_HOME_NEWS_PINS: HomeNewsPins = {
 const idOrNull = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null
 
-/** The pins from a `pinnedArticles` array ([lead, card 1, …]); anything missing or invalid is unpinned */
+/** The pins from a `pinnedArticles` array ([lead, story 1, …]); anything missing or invalid is unpinned */
 export function homeNewsPinsOf(pinnedArticles: unknown): HomeNewsPins {
   const ids = Array.isArray(pinnedArticles) ? pinnedArticles : []
   return {

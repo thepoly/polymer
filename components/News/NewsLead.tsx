@@ -146,12 +146,15 @@ export default function NewsLead({
   position: chosen,
   frames,
   belowFold = false,
+  stackedRange = FLEX_STACKED,
 }: {
   article: ComponentArticle;
   position: LeadTextPosition;
   frames: LeadFrames;
   /** Lower down the page (the homepage): the photo loads lazily and isn't held to the first screen */
   belowFold?: boolean;
+  /** With the text above or below: how wide and tall the photo may go while columns are levelled ("wide,tall"); 16:9 to 5:4 by default */
+  stackedRange?: string;
 }) {
   // Overlay needs a photo to sit on; without one the text goes under it
   if (chosen === "overlay" && article.image) {
@@ -200,7 +203,7 @@ export default function NewsLead({
       className={sideBySide ? "@container m-0 flex flex-col md:h-full" : "m-0"}
     >
       <div
-        data-balance-flex={sideBySide ? FLEX_BESIDE : FLEX_STACKED}
+        data-balance-flex={sideBySide ? FLEX_BESIDE : stackedRange}
         data-balance-fold={sideBySide || belowFold ? undefined : FOLD_WIDEST}
         suppressHydrationWarning
         className={

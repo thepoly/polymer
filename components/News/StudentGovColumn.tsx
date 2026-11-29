@@ -97,7 +97,7 @@ function Nameplate({ body, session }: { body: StudentGovBody; session: StudentGo
  */
 const PHOTO_FLEX = "2,1.5";
 
-function PinnedArticle({ article }: { article: ComponentArticle }) {
+function PinnedArticle({ article, keepSummary }: { article: ComponentArticle; keepSummary: boolean }) {
   return (
     <TransitionLink href={getArticleUrl(article)} className="group block pt-4 @container">
       {article.image && (
@@ -125,7 +125,7 @@ function PinnedArticle({ article }: { article: ComponentArticle }) {
       <Byline authors={article.authorLinks} date={newsBylineDate(article)} size="sm" margin="mt-2" />
       {article.excerpt && (
         <p
-          data-balance-trim
+          data-balance-trim={keepSummary ? undefined : ""}
           className={`mt-1.5 ${SUMMARY_CLASS} leading-[1.45] line-clamp-3`}
           style={{ fontSize: scaled(15) }}
         >
@@ -152,6 +152,7 @@ function DocketRow({
   title,
   text,
   optional,
+  keepSummary = false,
 }: {
   href: string | null;
   date: string;
@@ -160,6 +161,8 @@ function DocketRow({
   text?: string | null;
   /** Only shown when BalanceColumns finds room for it */
   optional?: boolean;
+  /** Never drop the summary, even when the column runs long */
+  keepSummary?: boolean;
 }) {
   const { month, day } = docketDate(date);
   return (
@@ -190,7 +193,7 @@ function DocketRow({
           </span>
           {text && (
             <span
-              data-balance-trim
+              data-balance-trim={keepSummary ? undefined : ""}
               className="mt-1 block font-meta leading-[1.4] text-text-main line-clamp-2"
               style={{ fontSize: scaled(13.5) }}
             >
@@ -212,12 +215,14 @@ function Docket({
   items,
   min,
   headlinesOnly,
+  keepSummaries,
 }: {
   body: StudentGovBody;
   items: TimelineItem[];
   min: number;
   /** Leave out the summaries; the headlines run larger instead */
   headlinesOnly: boolean;
+  keepSummaries: boolean;
 }) {
   if (items.length === 0) {
     return <p className="py-4 font-meta text-[14px] text-text-muted">No business on the record yet.</p>;
@@ -239,6 +244,7 @@ function Docket({
             title={title}
             text={headlinesOnly ? null : text}
             optional={i >= min}
+            keepSummary={keepSummaries}
           />
         );
       })}
@@ -260,11 +266,17 @@ function Docket({
 export default function StudentGovColumn({
   boxes,
   headlinesOnly = false,
+  keepSummaries = false,
   className = "",
 }: {
   boxes: StudentGovBoxContent[];
   /** Bullets as larger headlines with no summary (News Layout editor) */
   headlinesOnly?: boolean;
+  /**
+   * Never drop the summaries to level the columns (the homepage, where the
+   * other columns' photos grow to meet this one instead)
+   */
+  keepSummaries?: boolean;
   className?: string;
 }) {
   return (
@@ -279,9 +291,9 @@ export default function StudentGovColumn({
         <div key={box.body}>
           <Nameplate body={box.body} session={box.session} />
           {box.kind === "article" ? (
-            <PinnedArticle article={box.article} />
+            <PinnedArticle article={box.article} keepSummary={keepSummaries} />
           ) : (
-            <Docket body={box.body} items={box.items} min={box.min} headlinesOnly={headlinesOnly} />
+            <Docket body={box.body} items={box.items} min={box.min} headlinesOnly={headlinesOnly} keepSummaries={keepSummaries} />
           )}
         </div>
       ))}

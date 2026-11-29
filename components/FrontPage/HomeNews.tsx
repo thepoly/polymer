@@ -12,109 +12,152 @@ import type { Article as ComponentArticle } from "./types";
 import type { HomeNewsContent } from "@/lib/homeNewsData";
 import HomeSectionHeading from "./HomeSectionHeading";
 
-/** How far the lead column's type may grow to meet the Student Government column (the lead's headline at half that) */
-const LEAD_COLUMN_SCALE = "1,1.25";
+/**
+ * Height limits for the first story's photo while BalanceColumns levels the
+ * three columns on computers (width ÷ height): 16:9 to 4:5, as on /opinion
+ */
+const STORY_PHOTO_FLEX = "1.7778,0.8";
 
 /**
- * A story under the lead. From 640px up, a card like /news's: 3:2 photo,
- * headline, byline, summary. Phones list the three as rows (headline and
- * byline beside a small square photo, no summary) between thin rules, so
- * the block isn't four full-width photos deep.
+ * The lead photo's limits on computers: 16:9 to square. Taller than /news
+ * allows (5:4), because the Student Government column here keeps its
+ * summaries and on a small laptop runs long; the lead grows to meet it.
  */
-function NewsCard({ article }: { article: ComponentArticle }) {
+const LEAD_PHOTO_FLEX = "1.7778,1";
+
+/**
+ * The first story, beside or under the lead. Phones and tablets: text only,
+ * under the lead (the lead is the block's one photo there). Computers: the
+ * middle column's top story, photo above, its height giving to level the
+ * columns.
+ */
+function FirstStory({ article }: { article: ComponentArticle }) {
   return (
-    <TransitionLink
-      href={getArticleUrl(article)}
-      className="group block border-[var(--rule-color)] py-4 [&:not(:nth-child(2))]:border-t sm:border-t-0! sm:py-0"
-    >
-      <article className={article.image ? "grid grid-cols-[minmax(0,1fr)_96px] items-start gap-x-4 sm:block" : undefined}>
+    <TransitionLink href={getArticleUrl(article)} className="group block">
+      <article>
         {article.image && (
-          <div className="relative order-2 aspect-square overflow-hidden sm:order-none sm:mb-3 sm:aspect-[3/2]">
+          <div
+            data-balance-flex={STORY_PHOTO_FLEX}
+            suppressHydrationWarning
+            // Full width always: with a height set by BalanceColumns, the
+            // aspect ratio would otherwise narrow the box to match
+            className="relative mb-3 hidden aspect-[3/2] w-full overflow-hidden lg:block"
+            style={{ height: "var(--balance-h, auto)" }}
+          >
             <Image
               src={article.image}
               alt={article.imageTitle || ""}
               fill
               className="object-cover"
               style={article.imageFocus ? { objectPosition: article.imageFocus } : undefined}
-              sizes="(max-width: 639px) 96px, (max-width: 1280px) 33vw, 410px"
+              sizes="320px"
             />
           </div>
         )}
-        <div className="order-1 min-w-0 sm:order-none">
-          <h4 className="font-copy text-[20px] font-medium leading-[1.15] text-text-main transition-colors group-hover:text-accent sm:text-[clamp(22px,1.95vw,25px)] sm:leading-[1.12]">
-            {article.richTitle || article.title}
-          </h4>
-          <Byline authors={article.authorLinks} date={newsBylineDate(article)} size="md" margin="mt-2" />
-          {article.excerpt && (
-            <p className={`mt-2 hidden ${SUMMARY_CLASS} text-[15px] leading-[1.45] line-clamp-4 sm:block`}>
-              {article.excerpt}
-            </p>
-          )}
-        </div>
+        <StoryText article={article} />
       </article>
     </TransitionLink>
   );
 }
 
+/** The second story: computers only, text only, under the first in the middle column */
+function SecondStory({ article }: { article: ComponentArticle }) {
+  return (
+    <TransitionLink href={getArticleUrl(article)} className="group block">
+      <article>
+        <StoryText article={article} />
+      </article>
+    </TransitionLink>
+  );
+}
+
+/** Kicker, headline, byline and summary; kicker and summary from tablets up, and the summary goes first if a column runs long */
+function StoryText({ article }: { article: ComponentArticle }) {
+  return (
+    <>
+      {article.kicker && (
+        <span className="mb-1.5 hidden font-meta text-[12px] font-medium uppercase tracking-[0.08em] text-accent dark:text-[#d96b76] md:block">
+          {article.kicker}
+        </span>
+      )}
+      <h3 className="font-copy text-[20px] font-medium leading-[1.15] text-text-main transition-colors group-hover:text-accent md:text-[22px] md:leading-[1.12]">
+        {article.richTitle || article.title}
+      </h3>
+      <Byline authors={article.authorLinks} date={newsBylineDate(article)} size="md" margin="mt-2" />
+      {article.excerpt && (
+        <p data-balance-trim className={`mt-2 hidden ${SUMMARY_CLASS} text-[15px] leading-[1.45] line-clamp-3 md:block`}>
+          {article.excerpt}
+        </p>
+      )}
+    </>
+  );
+}
+
 /**
- * The homepage's News block, a small /news: the lead with its photo on the
- * left two thirds, the Senate and Executive Board boxes on the right, and a
- * row of three story cards under both. Stories come from lib/homeNews.ts
- * (newest first, editor pins for 14 days).
+ * The homepage's News block: the lead with its photo, one or two more
+ * stories, and the Senate and Executive Board boxes (two entries each, or a
+ * box's one pinned article). Stories come from lib/homeNews.ts (newest
+ * first, editor pins for 14 days).
  *
- * On computers the lead and the Student Government column are squared off
- * to end together, as on /news (BalanceColumns): the lead photo's height
- * gives first, then the shorter column's type. Tablets run the lead full
- * width, then the cards, then the two boxes side by side; phones stack
- * everything.
+ * - Computers: one band of three columns (lead | two stories | Student
+ *   Government) levelled to end on one line by BalanceColumns. The photos
+ *   change height; the middle column's summaries go if it still runs long.
+ *   The Student Government summaries always stay.
+ * - Tablets: the lead large on the left with the first story under it
+ *   (photo on the right), and the two Student Government boxes stacked on
+ *   the right.
+ * - Phones: the lead, the first story as a row, then the boxes.
  */
 export default function HomeNews({ content }: { content: HomeNewsContent }) {
-  const { lead, cards, boxes } = content;
-  if (!lead && cards.length === 0) return null;
+  const { lead, cards: stories, boxes } = content;
+  if (!lead && stories.length === 0) return null;
   const hasBoxes = boxes.length > 0;
+  const [first, second] = stories;
 
   return (
     <section data-section="news" aria-labelledby="home-news-heading">
       <HomeSectionHeading id="home-news-heading" title="News" href="/news" />
       <BalanceColumns
         when="(min-width: 1024px)"
-        className={`grid grid-cols-1 gap-y-8 ${hasBoxes ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}
+        className={`grid grid-cols-1 gap-y-8 ${
+          hasBoxes ? "md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-x-6 md:gap-y-0" : ""
+        } lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)] lg:gap-x-[clamp(16px,2vw,24px)]`}
       >
         {lead && (
           <div
             data-balance-col
-            data-balance-art-first
-            data-balance-scale={LEAD_COLUMN_SCALE}
             suppressHydrationWarning
-            className={`flex flex-col lg:col-start-1 lg:row-start-1 ${
-              hasBoxes ? "lg:border-r lg:border-[var(--rule-color)] lg:pr-[clamp(16px,2vw,24px)]" : ""
-            }`}
+            className="flex flex-col md:col-start-1 md:row-start-1 lg:col-start-1 lg:row-start-1"
           >
             <NewsLead
               article={lead}
               position="south"
               frames={leadFrameStyles(null, lead.id, lead.imageFocus)}
               belowFold
+              stackedRange={LEAD_PHOTO_FLEX}
             />
           </div>
         )}
-        {cards.length > 0 && (
+        {first && (
           <div
-            data-home-news-cards
-            className={`border-t border-[var(--rule-color)] sm:grid sm:grid-cols-3 sm:gap-x-5 sm:pt-6 ${
-              hasBoxes ? "lg:col-span-2 lg:row-start-2" : ""
-            }`}
+            data-balance-col
+            data-home-news-stories
+            suppressHydrationWarning
+            className={`flex flex-col border-t border-[var(--rule-color)] pt-5 md:col-start-1 md:row-start-2 md:mt-6 md:pt-6 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-[clamp(16px,2vw,24px)]`}
           >
-            <h3 className="sr-only">More News</h3>
-            {cards.map((article) => (
-              <NewsCard key={article.id} article={article} />
-            ))}
+            <FirstStory article={first} />
+            {second && (
+              <div className="mt-4 hidden border-t border-[var(--rule-color)] pt-4 lg:block">
+                <SecondStory article={second} />
+              </div>
+            )}
           </div>
         )}
         {hasBoxes && (
           <StudentGovColumn
             boxes={boxes}
-            className="md:grid md:grid-cols-2 md:gap-x-8 lg:col-start-2 lg:row-start-1 lg:flex lg:pl-[clamp(16px,2vw,24px)]"
+            keepSummaries
+            className={`md:col-start-2 md:row-span-2 md:row-start-1 md:border-l md:border-[var(--rule-color)] md:pl-6 lg:col-start-3 lg:row-span-1 lg:row-start-1 lg:pl-[clamp(16px,2vw,24px)]`}
           />
         )}
       </BalanceColumns>

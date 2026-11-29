@@ -7,14 +7,14 @@ import { formatArticle } from '@/utils/formatArticle'
 import { ARTICLE_SELECT, getArticlesById } from '@/lib/studentGovTimeline'
 import { getStudentGovBoxes } from '@/lib/studentGovBoxes'
 import {
-  HOME_NEWS_GOV_MIN,
+  HOME_NEWS_GOV_ENTRIES,
   planHomeNews,
   resolveHomeNewsPins,
   type HomeNewsPins,
   type HomeNewsStory,
 } from '@/lib/homeNews'
 
-/** Newest News stories considered for the automatic slots; plenty for a lead, three cards and what the top takes */
+/** Newest News stories considered for the automatic slots; plenty for a lead, two stories and what the top takes */
 const POOL_SIZE = 40
 
 export type HomeNewsContent = {
@@ -34,8 +34,8 @@ const storyOf = (article: ComponentArticle): HomeNewsStory => ({
  * Everything the homepage's News block shows (see lib/homeNews.ts for the
  * rules). `above` is every story the page shows higher up, so nothing
  * appears twice. The Student Government boxes follow the News Layout editor
- * (order, pinned article or timeline), two entries each, a third when the
- * column has room.
+ * (order, pinned article or timeline), at most two entries each, or the
+ * box's one pinned article.
  */
 export async function loadHomeNews(
   payload: Payload,
@@ -84,7 +84,8 @@ export async function loadHomeNews(
       layout: normalizeStudentGovLayout(newsLayout?.studentGov),
       timelinePages: normalizeTimelinePages(newsLayout?.timelinePages),
       exclude: claimed,
-      minEntries: HOME_NEWS_GOV_MIN,
+      maxEntries: HOME_NEWS_GOV_ENTRIES,
+      minEntries: HOME_NEWS_GOV_ENTRIES,
     })
   } catch {
     // Leave the column out rather than failing the homepage

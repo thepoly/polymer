@@ -455,7 +455,7 @@ export default async function Home() {
     const features = notAbove(featuresArticles);
     const opinion = notAbove(opinionArticles);
     return (
-      <div className="relative z-[0] mt-10 flex flex-col gap-12 md:mt-12 lg:gap-14">
+      <div className="relative z-[0] mt-10 flex flex-col gap-10 md:mt-8 md:gap-8 lg:mt-9 lg:gap-9">
         {news && <HomeNews content={news} />}
         {sports.length > 0 && <SectionBlock title="Sports" articles={sports} />}
         {features.length > 0 && <SectionBlock title="Features" articles={features} />}
