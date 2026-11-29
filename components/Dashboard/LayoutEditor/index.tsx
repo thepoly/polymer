@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import Link from 'next/link';
 import {
   DndContext,
   DragOverlay,
@@ -1339,6 +1340,35 @@ function NewsBlockEditor({ layout, articleMap, articles, above, onRemovePin }: {
   );
 }
 
+/**
+ * The homepage's Sports block shows the top of /sports (lib/homeSports.ts),
+ * so it has no pins here: this panel says where to change it.
+ */
+function SportsBlockNote() {
+  const sectionColor = SECTION_COLORS.sports;
+  return (
+    <div className="le-section-editor" style={{ borderColor: sectionColor }}>
+      <div className="le-section-editor-header">
+        <div className="le-section-editor-title">
+          <span className="le-section-dot-lg" style={{ background: sectionColor }} />
+          <span>Sports</span>
+        </div>
+      </div>
+      <div className="le-section-editor-body">
+        <div className="le-section-editor-hint" style={{ fontStyle: 'normal' }}>
+          The homepage shows the top of /sports: the scores banner, the lead with its scoreboard, and the three
+          Headlines stories. Change them in the{' '}
+          {/* "create" opens the one Sports Layout (the editor loads it, or makes it if there's none) */}
+          <Link href="/newsroom/collections/sports-page-layout/create" style={{ color: sectionColor, textDecoration: 'underline' }}>
+            Sports Layout editor
+          </Link>
+          . A story already pinned in the top of the homepage is skipped there, and the next newest takes its place.
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Pool Drop Zone (acts as trash when dragging from layout)
 // ---------------------------------------------------------------------------
@@ -2252,6 +2282,8 @@ export function LayoutEditor() {
                   above={new Set(heroUsedIds)}
                   onRemovePin={(index) => updateSectionPin('news', index, null)}
                 />
+              ) : sec === 'sports' ? (
+                <SportsBlockNote key={sec} />
               ) : (
                 <SectionEditor
                   key={sec}

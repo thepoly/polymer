@@ -77,6 +77,10 @@ cached for 60 seconds.
 
 ## For editors
 
+The homepage's Sports block shows the top of this page (the scores banner,
+the lead with its scoreboard and the three Headlines), so the Sports Layout
+editor runs both. See [`homepage.md`](homepage.md#sports).
+
 **On a sports article** (right under Section; shown only for sports):
 - **Sport.** The kicker follows it: an empty kicker gets the sport's name,
   and changing the sport changes a kicker that still names the old one. A

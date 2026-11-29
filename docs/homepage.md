@@ -8,7 +8,7 @@ bottom:
    editor picks (Aries, Gemini or the custom grid).
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
    order. Each is built in turn; until a section's block is ready it shows
-   the old `SectionBlock`.
+   the old `SectionBlock` (Features and Opinion, as of 2026-11-28).
 
 Nothing appears twice: each section's block skips every story the top
 shows. The route is [`app/(frontend)/page.tsx`](../app/(frontend)/page.tsx)
@@ -79,3 +79,35 @@ the block had three cards, is ignored).
 
 The Student Government boxes are loaded by
 [`lib/studentGovBoxes.ts`](../lib/studentGovBoxes.ts), shared with `/news`.
+
+## Sports
+
+The top of `/sports`, under the section title
+([`components/FrontPage/HomeSports.tsx`](../components/FrontPage/HomeSports.tsx)):
+
+| Part | What it shows |
+| --- | --- |
+| Score strip | RPI's latest finals and next games per sport, as at the top of `/sports` (`SportsScoreStrip`), hung from the title's red bar; edge to edge on phones, like the bar |
+| Lead | The `/sports` lead (`SportsLeadStory`): its scoreboard, 16:9 photo and title |
+| Headlines | The three `/sports` Headlines stories stacked (`HeadlineRow`): photo left; headline, summary, sport, byline and date right |
+
+Computers put the lead and the three Headlines side by side in equal
+columns, as `/sports` does; tablets and phones put the first two Headlines
+under the lead (the third is left out there).
+
+**Which stories.** The same as `/sports`: the Sports Layout editor's lead
+and Headlines pins, and the newest stories (photo first) for empty slots,
+never one pinned elsewhere on `/sports`. The Sports Layout's switches carry
+over too: the scores banner, the scoreboard over the lead, its date played
+and the title overlapping the photo. The one difference: a story the
+homepage's top already shows is skipped, pinned or not, and the next newest
+takes its place, so the homepage can differ from `/sports` there. The rules
+are in [`lib/homeSports.ts`](../lib/homeSports.ts) (tests in
+`tests/lib/homeSports.test.ts`), loaded by
+[`lib/homeSportsData.ts`](../lib/homeSportsData.ts) through `/sports`'s own
+`loadSportsPage`, so the standings and schedule come from the same
+hour-long cache.
+
+There are no homepage pins for Sports: the Homepage Layout editor's Sports
+panel links to the Sports Layout editor instead. Old Sports pins saved there
+(`sectionLayouts.sports`) are no longer read.

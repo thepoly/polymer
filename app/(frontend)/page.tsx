@@ -9,6 +9,8 @@ import { GridLayout, type GridRow } from "@/components/FrontPage/GridLayout";
 import HomeNews from "@/components/FrontPage/HomeNews";
 import { loadHomeNews, type HomeNewsContent } from "@/lib/homeNewsData";
 import { readHomeNewsPins } from "@/lib/homeNews";
+import HomeSports from "@/components/FrontPage/HomeSports";
+import { loadHomeSports, type HomeSportsContent } from "@/lib/homeSportsData";
 import { type LiveArticleStripEntry } from "@/components/LiveStrip";
 import { formatRelativeTime } from "@/components/LiveArticle/relativeTime";
 import { getPayload } from "payload";
@@ -417,7 +419,6 @@ export default async function Home() {
   };
 
   const featuresArticles = buildSectionArticles('features', featuresArticlesRaw);
-  const sportsArticles = buildSectionArticles('sports', sportsArticlesRaw);
   const opinionArticles = buildSectionArticles('opinion', opinionArticlesRaw);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://poly.rpi.edu';
@@ -439,25 +440,27 @@ export default async function Home() {
   };
 
   // The sections under the top, in order: News, Sports, Features, Opinion.
-  // `above` is every story the top shows, so none appears twice. News has its
-  // own block (components/FrontPage/HomeNews.tsx); the others still use the
-  // old SectionBlock until their own blocks are built.
+  // `above` is every story the top shows, so none appears twice. News and
+  // Sports have their own blocks (components/FrontPage/HomeNews.tsx,
+  // HomeSports.tsx); the others still use the old SectionBlock until their own
+  // blocks are built. A block that fails to load is left out rather than
+  // failing the homepage.
   const homeNewsPins = readHomeNewsPins(layout.sectionLayouts);
   const renderSections = async (above: ReadonlySet<string>) => {
     const notAbove = (arts: ComponentArticle[]) => arts.filter((a) => !above.has(String(a.id)));
-    let news: HomeNewsContent | null = null;
-    try {
-      news = await loadHomeNews(payload, { pins: homeNewsPins, above });
-    } catch {
-      // Leave the block out rather than failing the homepage
-    }
-    const sports = notAbove(sportsArticles);
+    const [news, sports] = await Promise.all([
+      loadHomeNews(payload, { pins: homeNewsPins, above }).catch((): HomeNewsContent | null => null),
+      loadHomeSports(payload, above).catch((err: Error): HomeSportsContent | null => {
+        console.warn(`[home] Sports block: ${err.message}`);
+        return null;
+      }),
+    ]);
     const features = notAbove(featuresArticles);
     const opinion = notAbove(opinionArticles);
     return (
       <div className="relative z-[0] mt-10 flex flex-col gap-10 md:mt-8 md:gap-8 lg:mt-9 lg:gap-9">
         {news && <HomeNews content={news} />}
-        {sports.length > 0 && <SectionBlock title="Sports" articles={sports} />}
+        {sports && <HomeSports content={sports} />}
         {features.length > 0 && <SectionBlock title="Features" articles={features} />}
         {opinion.length > 0 && <SectionBlock title="Opinion" articles={opinion} />}
       </div>

@@ -13,16 +13,19 @@ export default function HomeSectionHeading({
   id,
   title,
   href,
+  flush = false,
 }: {
   /** For the section's aria-labelledby */
   id: string;
   title: string;
   href: string;
+  /** No space under the bar: something hangs from it (Sports' score strip) */
+  flush?: boolean;
 }) {
   return (
     // Phones: the bar runs edge to edge, past the page's 16px side padding,
     // like the lead photo under it; the text keeps its place
-    <h2 id={id} className="-mx-4 mb-5 border-b-[3px] border-accent px-4 sm:mx-0 sm:px-0 md:mb-6">
+    <h2 id={id} className={`-mx-4 border-b-[3px] border-accent px-4 sm:mx-0 sm:px-0 ${flush ? "" : "mb-5 md:mb-6"}`}>
       <TransitionLink
         href={href}
         className="group flex items-end justify-between gap-4 pb-2.5 text-text-main transition-colors hover:text-accent"

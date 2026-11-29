@@ -113,7 +113,20 @@ function GameCell({ game, rpiTeam }: { game: ScheduleGame; rpiTeam: GameTeam }) 
  * supports finger and trackpad swipes, plus desktop mouse dragging with a
  * coast. Desktop arrows sit on the cut-off edges.
  */
-export default function SportsScoreStrip({ schedule, rpiTeam }: { schedule: SportSchedule[]; rpiTeam: GameTeam }) {
+export default function SportsScoreStrip({
+  schedule,
+  rpiTeam,
+  edgeClassName = "-mx-4 mb-3 sm:mb-5 md:-mx-6 lg:mx-0",
+}: {
+  schedule: SportSchedule[];
+  rpiTeam: GameTeam;
+  /**
+   * How far the strip reaches and the space under it. /sports: to the screen
+   * edges below 1024px, hung from the header's rule. The homepage passes its
+   * own, to match the section title's red bar above it.
+   */
+  edgeClassName?: string;
+}) {
   const listRef = useRef<HTMLDivElement>(null);
   const { handlers, stopMomentum } = useMomentumScroll(listRef, { mouseDrag: true });
   // Cut-off edges for the arrows, and the visible part of the strip (as
@@ -171,7 +184,7 @@ export default function SportsScoreStrip({ schedule, rpiTeam }: { schedule: Spor
   return (
     <section
       aria-label="RPI scores and schedule"
-      className="relative -mx-4 mb-3 sm:mb-5 md:-mx-6 lg:mx-0"
+      className={`relative ${edgeClassName}`}
       onMouseEnter={() => setRevealed(true)}
     >
       <div

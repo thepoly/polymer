@@ -79,12 +79,13 @@ function MetaLine({
 
 /* ── Lead story: big image with the title box overlapping its bottom-right ── */
 
-function SportsLeadStory({
+export function SportsLeadStory({
   article,
   games,
   gameDate,
   titleOverlay,
   rpiTeam,
+  belowFold = false,
 }: {
   article: ComponentArticle;
   games: GameResult[];
@@ -93,6 +94,8 @@ function SportsLeadStory({
   /** Desktop: title box overlapping the photo's foot, else a plain title below it */
   titleOverlay: boolean;
   rpiTeam: GameTeam;
+  /** Lower down the page (the homepage): the photo loads lazily */
+  belowFold?: boolean;
 }) {
   const href = getArticleUrl(article);
   const image = article.imageFull || article.image;
@@ -118,7 +121,7 @@ function SportsLeadStory({
               src={image}
               alt={article.title}
               fill
-              priority
+              priority={!belowFold}
               sizes="(max-width: 1024px) 100vw, 840px"
               className="object-cover"
             />
@@ -190,13 +193,13 @@ function SportsWideCard({ article, flip = false }: { article: ComponentArticle; 
 // Below desktop the list runs full width, so sizes scale with the screen
 // between a floor and a ceiling (thumbnail capped at 260px) to keep text and
 // photo in proportion; the narrow desktop column keeps fixed sizes.
-function HeadlineRow({ article }: { article: ComponentArticle }) {
+export function HeadlineRow({ article, className = "" }: { article: ComponentArticle; className?: string }) {
   const image = article.image || article.imageFull;
 
   return (
     // The photo fills the row from top to bottom: at least 3:2 (the spacer
     // inside sets that floor), and taller when the headline runs long
-    <div className="group relative flex gap-4 py-5 first:pt-0 last:pb-0 sm:gap-5 lg:gap-3">
+    <div className={`group relative flex gap-4 py-5 first:pt-0 last:pb-0 sm:gap-5 lg:gap-3 ${className}`}>
       {image && (
         <div className="relative w-[40%] max-w-[260px] shrink-0 overflow-hidden bg-rule lg:w-[48%] lg:max-w-none">
           <div aria-hidden="true" className="aspect-[3/2]" />
