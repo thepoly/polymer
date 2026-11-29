@@ -1341,26 +1341,42 @@ function NewsBlockEditor({ layout, articleMap, articles, above, onRemovePin }: {
 }
 
 /**
- * The homepage's Sports block shows the top of /sports (lib/homeSports.ts),
- * so it has no pins here: this panel says where to change it.
+ * Homepage blocks that show the top of their section page (Sports:
+ * lib/homeSports.ts; Features: lib/homeFeatures.ts) have no pins here; this
+ * panel says what the block shows and links to the section's own editor.
  */
-function SportsBlockNote() {
-  const sectionColor = SECTION_COLORS.sports;
+const SECTION_BLOCK_NOTES: Partial<Record<SectionName, { shows: string; editor: string; collection: string }>> = {
+  sports: {
+    shows: 'the top of /sports: the scores banner, the lead with its scoreboard, and the three Headlines stories',
+    editor: 'Sports Layout editor',
+    collection: 'sports-page-layout',
+  },
+  features: {
+    shows: 'the top of /features without its pitch: the cover (its pin holds for 42 days), the two newest photo stories and the next four',
+    editor: 'Features Layout editor',
+    collection: 'features-page-layout',
+  },
+};
+
+function SectionBlockNote({ section }: { section: SectionName }) {
+  const note = SECTION_BLOCK_NOTES[section];
+  if (!note) return null;
+  const sectionColor = SECTION_COLORS[section];
+  const title = section.charAt(0).toUpperCase() + section.slice(1);
   return (
     <div className="le-section-editor" style={{ borderColor: sectionColor }}>
       <div className="le-section-editor-header">
         <div className="le-section-editor-title">
           <span className="le-section-dot-lg" style={{ background: sectionColor }} />
-          <span>Sports</span>
+          <span>{title}</span>
         </div>
       </div>
       <div className="le-section-editor-body">
         <div className="le-section-editor-hint" style={{ fontStyle: 'normal' }}>
-          The homepage shows the top of /sports: the scores banner, the lead with its scoreboard, and the three
-          Headlines stories. Change them in the{' '}
-          {/* "create" opens the one Sports Layout (the editor loads it, or makes it if there's none) */}
-          <Link href="/newsroom/collections/sports-page-layout/create" style={{ color: sectionColor, textDecoration: 'underline' }}>
-            Sports Layout editor
+          The homepage shows {note.shows}. Change them in the{' '}
+          {/* "create" opens the section's one layout (its editor loads it, or makes it if there's none) */}
+          <Link href={`/newsroom/collections/${note.collection}/create`} style={{ color: sectionColor, textDecoration: 'underline' }}>
+            {note.editor}
           </Link>
           . A story already pinned in the top of the homepage is skipped there, and the next newest takes its place.
         </div>
@@ -2282,8 +2298,8 @@ export function LayoutEditor() {
                   above={new Set(heroUsedIds)}
                   onRemovePin={(index) => updateSectionPin('news', index, null)}
                 />
-              ) : sec === 'sports' ? (
-                <SportsBlockNote key={sec} />
+              ) : SECTION_BLOCK_NOTES[sec] ? (
+                <SectionBlockNote key={sec} section={sec} />
               ) : (
                 <SectionEditor
                   key={sec}

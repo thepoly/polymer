@@ -15,6 +15,8 @@ import { getArticleUrl } from '@/utils/getArticleUrl';
 import { shortDate } from '@/utils/articleDates';
 import { FEATURES_DEPARTMENTS, departmentOf, normalizeKicker, type FeaturesDepartmentKey } from '@/lib/featuresDepartments';
 import {
+  FEATURES_POPULATE,
+  FEATURES_STORY_SELECT,
   REEL_MIN_PHOTOS,
   REEL_REST,
   TOP_RIGHT_TABLET,
@@ -73,14 +75,14 @@ type Story = ComponentArticle & { photo: Photo | null; dept: FeaturesDepartmentK
 const deptName = (key: FeaturesDepartmentKey | null) => FEATURES_DEPARTMENTS.find((d) => d.key === key)?.name ?? null;
 const dateOf = (a: ComponentArticle) => shortDate(a.publishedDate || a.isoDate);
 /** The cover's label after "Cover story": its section, or a kicker that isn't just "Features" */
-const labelOf = (s: Story) => {
+export const labelOf = (s: Pick<Story, "dept" | "kicker">) => {
   const label = deptName(s.dept) || s.kicker;
   return label && !['features', 'feature'].includes(normalizeKicker(label)) ? label : null;
 };
-const credit = (name: string | null | undefined) => (name ? `${name}/The Polytechnic` : null);
+export const credit = (name: string | null | undefined) => (name ? `${name}/The Polytechnic` : null);
 
 /** Section label, red small caps, as on the cards; white on the cover */
-function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+export function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
     <p className={`font-meta text-[12px] font-semibold uppercase tracking-[0.12em] ${light ? 'text-white' : 'text-accent'}`}>{children}</p>
   );
@@ -131,7 +133,7 @@ function SectionHead({ sec }: { sec: Section }) {
 }
 
 /** A photo's credit line, as on the cover: "Name/The Polytechnic" */
-function Credit({ children }: { children: React.ReactNode }) {
+export function Credit({ children }: { children: React.ReactNode }) {
   return <p className="mt-2 h-5 truncate font-meta text-[12px] text-text-muted">{children}</p>;
 }
 
@@ -522,16 +524,9 @@ function ReelPhotoStories({ pss }: { pss: PhotoStories }) {
 
 /* ─────────────────────────────── Loading ─────────────────────────────── */
 
-const STORY_SELECT = {
-  title: true, slug: true, subdeck: true, featuredImage: true, section: true, kicker: true,
-  publishedDate: true, createdAt: true, authors: true, writeInAuthors: true, isFollytechnic: true,
-} as const;
-/** Only what bylines and photo credits read from populated authors and photos */
-const POPULATE = {
-  users: { firstName: true, lastName: true, slug: true },
-  // filename: Payload builds an upload's url from it
-  media: { filename: true, url: true, alt: true, width: true, height: true, focalX: true, focalY: true, title: true, photographer: true, writeInPhotographer: true },
-} as const;
+// Shared with the homepage's Features block (lib/homeFeaturesData.ts)
+const STORY_SELECT = FEATURES_STORY_SELECT;
+const POPULATE = FEATURES_POPULATE;
 
 const toFront = (s: Story, photoCount?: number): FrontStory => ({
   id: Number(s.id),

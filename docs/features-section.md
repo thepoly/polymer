@@ -19,6 +19,10 @@ Every story appears once on the page. The page follows the
 site theme (white in light mode, dark in dark mode). On phones each section
 shows three stories in all; its title links to the rest.
 
+The homepage's Features block shows the top of this page without the pitch,
+with the same cover pin, so the Features Layout editor runs both. See
+[`homepage.md`](homepage.md#features).
+
 ## How the page fills itself
 
 Features publishes about 16 stories a year, two or three a month in term

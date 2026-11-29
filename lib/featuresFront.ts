@@ -37,6 +37,18 @@ export const REEL_MIN_PHOTOS = 3
 /** Photo stories listed under the reel */
 export const REEL_REST = 2
 
+/** The fields /features (and the homepage's Features block) read from each story */
+export const FEATURES_STORY_SELECT = {
+  title: true, slug: true, subdeck: true, featuredImage: true, section: true, kicker: true,
+  publishedDate: true, createdAt: true, authors: true, writeInAuthors: true, isFollytechnic: true,
+} as const
+/** Only what bylines and photo credits read from populated authors and photos */
+export const FEATURES_POPULATE = {
+  users: { firstName: true, lastName: true, slug: true },
+  // filename: Payload builds an upload's url from it
+  media: { filename: true, url: true, alt: true, width: true, height: true, focalX: true, focalY: true, title: true, photographer: true, writeInPhotographer: true },
+} as const
+
 export type FrontStory = {
   id: number
   /** ISO date; a story without one is treated as the oldest */

@@ -8,7 +8,7 @@ bottom:
    editor picks (Aries, Gemini or the custom grid).
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
    order. Each is built in turn; until a section's block is ready it shows
-   the old `SectionBlock` (Features and Opinion, as of 2026-11-28).
+   the old `SectionBlock` (Opinion, as of 2026-11-29).
 
 Nothing appears twice: each section's block skips every story the top
 shows. The route is [`app/(frontend)/page.tsx`](../app/(frontend)/page.tsx)
@@ -111,3 +111,44 @@ hour-long cache.
 There are no homepage pins for Sports: the Homepage Layout editor's Sports
 panel links to the Sports Layout editor instead. Old Sports pins saved there
 (`sectionLayouts.sports`) are no longer read.
+
+## Features
+
+The top of `/features` without its pitch
+([`components/FrontPage/HomeFeatures.tsx`](../components/FrontPage/HomeFeatures.tsx),
+the same look as `TopStories` in `components/Features/FeaturesFront.tsx`):
+
+| Part | What it shows |
+| --- | --- |
+| Cover | In the middle: its photo, section, headline, summary and byline, centred |
+| Left | The two newest stories with photos after the cover, photo above headline |
+| Right | The next four, listed with small square photos, bylines (no dates) and two-line summaries. Computers only |
+
+- **Computers:** three columns between thin rules (1 : 2 : 1), ending on one
+  line ([`BalanceColumns`](fit-text.md#three-or-more-columns-opinion),
+  three-column mode). The cover and left photos change height (16:9 to 5:4),
+  and the right column's summaries go if it still runs long (on a small
+  laptop they usually do). `/features` fills that column's slack with its
+  pitch instead.
+- **Tablets:** the cover across the page, the two photo stories side by side
+  under it.
+- **Phones:** the cover, then the two as a list with thumbnails.
+
+**Which stories.** The cover follows the Features Layout editor's cover pin
+by `/features`'s rule: it holds while the story has a photo and is within 42
+days of the newest Features story; otherwise the newest story with a photo.
+Then the two newest photo stories, then the next four, from the year before
+the newest story. A story the homepage's top already shows is skipped, the
+pinned cover too. `/features` also sets aside its film reel's stories and
+pinned section leads before filling its top; the homepage has neither, so
+its list can name a story `/features` shows further down. No story with a
+photo in the window means no block. The rules are in
+[`lib/homeFeatures.ts`](../lib/homeFeatures.ts) (tests in
+`tests/lib/homeFeatures.test.ts`), loaded by
+[`lib/homeFeaturesData.ts`](../lib/homeFeaturesData.ts) with `/features`'s
+own story query (`FEATURES_STORY_SELECT`, `FEATURES_POPULATE` in
+`lib/featuresFront.ts`).
+
+As with Sports, there are no homepage pins for Features: the Homepage Layout
+editor's Features panel links to the Features Layout editor. Old Features
+pins saved there (`sectionLayouts.features`) are no longer read.
