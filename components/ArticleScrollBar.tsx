@@ -7,6 +7,7 @@ import { Moon, Search, Sun } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 import { openSearchOverlay } from '@/components/SearchOverlayHost';
 import ArticleSectionMenu from '@/components/ArticleSectionMenu';
+import ScrolledMasthead from '@/components/ScrolledMasthead';
 import sectionStyles from '@/components/Article/ArticleSectionLabel.module.css';
 import posthog from 'posthog-js';
 
@@ -244,7 +245,8 @@ export default function ArticleScrollBar({ title, richTitle, section, hideUntilS
   const toolbar = (
     <div
       ref={toolbarRef}
-      className="fixed top-0 left-0 right-0 z-[51] bg-bg-main border-b border-border-main"
+      // Home mode hands desktop widths to ScrolledMasthead (below)
+      className={`fixed top-0 left-0 right-0 z-[51] bg-bg-main border-b border-border-main ${isHome ? 'lg:hidden' : ''}`}
       // Invisible until scrolled to: out of the tab order and the
       // accessibility tree until then too
       inert={(isHome || hideUntilScroll) && !visible}
@@ -418,6 +420,7 @@ export default function ArticleScrollBar({ title, richTitle, section, hideUntilS
         />
       )}
       {toolbar}
+      {isHome && <ScrolledMasthead />}
     </>
   );
 }

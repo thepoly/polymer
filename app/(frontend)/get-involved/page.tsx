@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import DeskList from '@/components/GetInvolved/DeskList';
 import CopyButton from '@/components/GetInvolved/CopyButton';
+import WaveHeading from '@/components/GetInvolved/WaveHeading';
 import PhotoWindow from '@/components/PhotoWindow';
 import Peephole, { PHOTO_POSITION_CLASSES, type PagePhoto } from '@/components/GetInvolved/Peephole';
 import { getInvolvedPage } from '@/lib/getInvolvedPage';
@@ -136,7 +137,7 @@ export default async function GetInvolvedPage() {
           <div className="grid min-w-0 grid-cols-1">
             <section id="opinion" aria-labelledby="opinion-heading" className="min-w-0 scroll-mt-24 pb-0 pt-8 md:pt-10 lg:pt-6">
               <PathLabel>Submit an op-ed or letter</PathLabel>
-              <h2 id="opinion-heading" className="mb-[18px] mt-4 font-copy text-[30px] font-normal leading-[1.1] md:text-[34px]">Share your view</h2>
+              <WaveHeading as="h2" id="opinion-heading" text="Share your view" hash="opinion" className="mb-[18px] mt-4 font-copy text-[30px] font-normal leading-[1.1] md:text-[34px]" />
               <p className="font-copy text-[18px] leading-[1.55]">Our editors review every submission and will be in touch.</p>
               <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
                 <div>
@@ -172,8 +173,9 @@ export default async function GetInvolvedPage() {
                   <CopyButton photo={photo} value="features@poly.rpi.edu" targetId="get-involved-events-email" label="Copy Features desk email address" />
                 </div>
               </div>
-              <div className="min-w-0">
-                <h3 className="font-copy text-[22px] font-normal leading-[1.15]">Advertise with The Poly</h3>
+              {/* The scrolled masthead's Advertise link lands here */}
+              <div id="advertise" className="min-w-0 scroll-mt-6">
+                <WaveHeading text="Advertise with The Poly" hash="advertise" className="font-copy text-[22px] font-normal leading-[1.15]" />
                 <p className="mt-2 font-copy text-[16px] leading-[1.45] text-text-muted">Ad rates and placements in the print edition.</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <span id="get-involved-ads-email" className="select-all font-copy text-[18px]">business@poly.rpi.edu</span>

@@ -2,6 +2,7 @@ import React from 'react';
 import { getPayload } from 'payload';
 import config from '@/payload.config';
 import Header from '@/components/Header';
+import ScrolledMasthead from '@/components/ScrolledMasthead';
 import Footer from '@/components/Footer';
 import SectionPage from '@/components/SectionPage';
 import OpinionSectionPage from '@/components/Opinion/OpinionSectionPage';
@@ -153,6 +154,7 @@ export default async function SectionPageRoute({ params }: Args) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
         />
         {/* Phones: FeaturesFront sets the space under the date rule (28px, the rule's own height) */}
+        <ScrolledMasthead />
         <Header flushMobileBottom="phone" />
         <FeaturesFront pins={pinsOf(layout)} pitchPhotoId={layout.pitch} pitchPositions={layout.pitchPositions} />
         <Footer />
@@ -546,6 +548,7 @@ export default async function SectionPageRoute({ params }: Args) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
       {/* Opinion, on phones: the page sets the space under the date rule (28px, the rule's own height) */}
+      <ScrolledMasthead />
       <Header flushMobileBottom={isNews || Boolean(sportsPage?.schedule.length) || (isOpinion ? "phone" : false)} />
       {isOpinion ? (
         <OpinionSectionPage
