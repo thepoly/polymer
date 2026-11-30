@@ -64,7 +64,7 @@ export default function HomeFeatures({ content }: { content: HomeFeaturesContent
           {cover.imagePhotographer && <Credit>{credit(cover.imagePhotographer)}</Credit>}
           <TransitionLink href={getArticleUrl(cover)} className={`group mt-2 block text-center ${focus}`}>
             {label && <Kicker>{label}</Kicker>}
-            <h3 className="mx-auto mt-2 max-w-[24ch] text-balance font-copy text-[30px] font-normal leading-[1.1] tracking-[-0.015em] text-text-main transition-colors group-hover:text-accent md:text-[36px] lg:text-[38px]">
+            <h3 className="mx-auto mt-2 max-w-[24ch] text-balance font-copy text-[30px] font-normal leading-[1.1] tracking-[-0.015em] text-text-main transition-colors group-hover:text-accent md:text-[36px] lg:text-[32px]">
               {cover.richTitle || cover.title}
             </h3>
             {cover.excerpt && (

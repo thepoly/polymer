@@ -17,8 +17,8 @@ shows. The route is [`app/(frontend)/page.tsx`](../app/(frontend)/page.tsx)
 (`renderSections`). The sections are 36px apart on computers, 32px on
 tablets and 40px on phones (the same space above News, under the top). Each block opens with the shared heading
 [`HomeSectionHeading`](../components/FrontPage/HomeSectionHeading.tsx): the
-section's name in the serif (medium weight: 56px on computers, 48px on tablets,
-40px on phones) on a 3px red bar, with a chevron at the far end; the whole heading
+section's name in the serif (medium weight: 44px on tablets and computers, 40px on
+phones; kept compact so a block's heading and lead fit on a laptop screen) on a 3px red bar, with a chevron at the far end; the whole heading
 links to the section. It's the Student Government nameplates' style without
 their kicker, larger and a weight lighter, so a section heading outranks the
 boxes inside it. On phones (below 640px) the bar runs edge to edge, like the
@@ -122,7 +122,7 @@ the same look as `TopStories` in `components/Features/FeaturesFront.tsx`):
 
 | Part | What it shows |
 | --- | --- |
-| Cover | In the middle: its photo, section, headline, summary and byline, centred |
+| Cover | In the middle: its photo, section, headline, summary and byline, centred. The headline is 32px on computers, a step under `/features`'s 38px, so the whole block fits a laptop screen |
 | Left | The two newest stories with photos after the cover, photo above headline |
 | Right | The next four, listed with small square photos, bylines (no dates) and two-line summaries. Computers only |
 
