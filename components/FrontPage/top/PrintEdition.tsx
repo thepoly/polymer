@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Download, Expand, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Download, Expand, X } from "lucide-react";
+import { PRINT_ARCHIVE_URL } from "@/lib/printArchive";
 import type { PrintIssue, PrintPage } from "@/lib/printIssue";
 import { usePageTurn } from "./usePageTurn";
 
@@ -41,8 +42,55 @@ const SPINE_SAFE_PX = 20;
 const actionClass =
   "inline-flex items-center gap-1.5 font-semibold text-text-main transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent";
 
-const arrowClass =
-  "absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-rule bg-bg-main/95 text-text-main shadow-sm transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-accent";
+/** Arrows beside the spread, centred on its height */
+const SIDE_ARROW = "absolute top-1/2 z-10 -translate-y-1/2";
+
+/**
+ * A bare chevron: no disc, border or shadow. It never sits on the paper
+ * (beside the spread, in the phone's footer, in the reader's margin), so it
+ * needs nothing behind it. Red on hover, nudged the way it turns; hidden
+ * when there's no page that way. 44px to hit, whatever the drawn size.
+ */
+function ArrowButton({
+  dir,
+  label,
+  onClick,
+  disabled,
+  size = "h-8 w-8",
+  light = false,
+  className = "",
+}: {
+  dir: -1 | 1;
+  label: string;
+  onClick: () => void;
+  disabled: boolean;
+  /** The chevron's drawn size */
+  size?: string;
+  /** White, for the reader's dark backdrop */
+  light?: boolean;
+  className?: string;
+}) {
+  const Icon = dir < 0 ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      // With no page that way, it fades out sliding off the way it points,
+      // and glides back in when there is one again
+      className={`group/arrow flex h-11 w-11 shrink-0 items-center justify-center transition-[color,opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-accent disabled:pointer-events-none disabled:opacity-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-accent ${
+        dir < 0 ? "disabled:-translate-x-2" : "disabled:translate-x-2"
+      } ${light ? "text-white" : "text-text-main"} ${className}`}
+    >
+      <Icon
+        aria-hidden="true"
+        strokeWidth={1.25}
+        className={`${size} transition-transform motion-reduce:transition-none ${dir < 0 ? "group-hover/arrow:-translate-x-0.5" : "group-hover/arrow:translate-x-0.5"}`}
+      />
+    </button>
+  );
+}
 
 /** Turns with the arrow keys while focus is inside `ref` */
 function useArrowKeys(ref: React.RefObject<HTMLElement | null>, prev: () => void, next: () => void) {
@@ -76,40 +124,97 @@ function useSwipe(prev: () => void, next: () => void) {
   };
 }
 
-/** Left of the front page: which issue this is. The actions live under the pages. */
-function IssueCard({ issue, compact }: { issue: PrintIssue; compact: boolean }) {
+/**
+ * Left of the front page: which issue this is, volume and edition first,
+ * then the date. Type scales with the card (`cqw`), so it fills the half
+ * page in Layout I's column and in the wider band alike. The actions live
+ * under the pages.
+ */
+function IssueCard({ issue }: { issue: PrintIssue }) {
+  const hasVolume = Boolean(issue.volume && issue.edition);
   return (
-    <div className="flex h-full flex-col justify-center bg-bg-main p-[10%]">
-      <p className="font-meta text-[11px] font-semibold uppercase tracking-[0.1em] text-accent dark:text-[#d96b76]">Print edition</p>
-      <p
-        className={`mt-2 font-copy font-medium leading-[1.1] text-text-main ${
-          compact ? "text-[20px]" : "text-[clamp(22px,2.4vw,30px)]"
-        }`}
-      >
-        {longDate(issue.date)}
+    <div className="@container flex h-full flex-col justify-center bg-bg-main p-[10%]">
+      <p className="font-meta text-[clamp(11px,6.5cqw,15px)] font-semibold uppercase tracking-[0.1em] text-accent dark:text-[#d96b76]">
+        Current edition
       </p>
-      {issue.label && <p className="mt-1 font-meta text-[13px] text-text-muted">{issue.label}</p>}
+      <p className="mt-[0.35em] font-copy text-[clamp(22px,17cqw,48px)] font-medium leading-[1.05] text-text-main">
+        {hasVolume ? (
+          <>
+            <span className="block">Vol. {issue.volume}</span>
+            <span className="block">Ed. {issue.edition}</span>
+          </>
+        ) : (
+          longDate(issue.date)
+        )}
+      </p>
+      {hasVolume && <p className="mt-[0.5em] font-meta text-[clamp(13px,8cqw,20px)] text-text-muted">{longDate(issue.date)}</p>}
     </div>
   );
 }
 
-/** Right of the last page */
-function EndCard({ onRestart, compact }: { onRestart: () => void; compact: boolean }) {
+/**
+ * Hover (or keyboard focus) on the `group/back` around it: a red underline
+ * draws in from the left and each letter turns red as the line reaches it,
+ * the way the masthead's section bar inks the sections it slides under
+ * (components/slidingBar.ts, same 420ms and easing). A red copy of the text
+ * sits over it, cut to the line's span.
+ */
+function InkSweep({ children }: { children: string }) {
+  const timing = "duration-[420ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none";
   return (
-    <div className="flex h-full flex-col items-start justify-center gap-3 bg-bg-main p-[10%]">
-      <p className={`font-copy font-medium leading-[1.15] text-text-main ${compact ? "text-[20px]" : "text-[clamp(20px,2.2vw,28px)]"}`}>
-        That&rsquo;s the issue.
+    <span className="relative inline-block">
+      {/* The line: a background on each line of text (box-decoration-clone),
+          so it draws under every line when the words wrap */}
+      <span
+        className={`box-decoration-clone bg-[linear-gradient(var(--color-accent),var(--color-accent))] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-[0.2em] transition-[background-size] group-hover/back:bg-[length:100%_2px] group-focus-visible/back:bg-[length:100%_2px] dark:bg-[linear-gradient(#d96b76,#d96b76)] ${timing}`}
+      >
+        {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 select-none text-accent [clip-path:inset(0_100%_0_0)] transition-[clip-path] group-hover/back:[clip-path:inset(0_0_0_0)] group-focus-visible/back:[clip-path:inset(0_0_0_0)] dark:text-[#d96b76] ${timing}`}
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Right of the last page: where to read older issues (the Folsom Library's
+ * scans until past issues live on the site), sized like `IssueCard`.
+ * Clicks here aren't also clicks on the book behind it.
+ */
+function EndCard({ onRestart }: { onRestart: () => void }) {
+  return (
+    <div className="@container flex h-full flex-col items-start justify-center bg-bg-main p-[10%]">
+      <p className="font-meta text-[clamp(11px,6.5cqw,15px)] font-semibold uppercase tracking-[0.1em] text-accent dark:text-[#d96b76]">
+        Past issues
       </p>
+      <a
+        href={PRINT_ARCHIVE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className="group mt-[0.35em] font-copy text-[clamp(22px,17cqw,48px)] font-medium leading-[1.05] text-text-main transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        {/* Two set lines, the arrow ending the first, so it never wraps alone */}
+        <span className="block whitespace-nowrap">
+          Browse the
+          <ArrowUpRight aria-hidden="true" className="ml-[0.15em] inline h-[0.7em] w-[0.7em] align-baseline transition-transform group-hover:-translate-y-[0.06em] group-hover:translate-x-[0.06em]" />
+        </span>
+        <span className="block whitespace-nowrap">print archive</span>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
       <button
         type="button"
-        // Not also a click on the page behind it
         onClick={(e) => {
           e.stopPropagation();
           onRestart();
         }}
-        className="font-meta text-[13px] font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+        className="group/back mt-[0.9em] text-left font-meta text-[clamp(13px,8cqw,20px)] font-semibold text-text-muted focus-visible:outline-2 focus-visible:outline-accent"
       >
-        Back to the front page
+        <InkSweep>Back to the front page</InkSweep>
       </button>
     </div>
   );
@@ -213,12 +318,8 @@ function Reader({
             />
           ))}
         </div>
-        <button type="button" onClick={prev} disabled={at === 0} aria-label="Previous pages" className={`${arrowClass} left-2 border-white/30 bg-black/60 text-white`}>
-          <ChevronLeft aria-hidden="true" className="h-6 w-6" />
-        </button>
-        <button type="button" onClick={next} disabled={at === count - 1} aria-label="Next pages" className={`${arrowClass} right-2 border-white/30 bg-black/60 text-white`}>
-          <ChevronRight aria-hidden="true" className="h-6 w-6" />
-        </button>
+        <ArrowButton dir={-1} label="Previous pages" onClick={prev} disabled={at === 0} light size="h-10 w-10" className={`${SIDE_ARROW} left-2`} />
+        <ArrowButton dir={1} label="Next pages" onClick={next} disabled={at === count - 1} light size="h-10 w-10" className={`${SIDE_ARROW} right-2`} />
       </div>
     </div>
   );
@@ -227,9 +328,8 @@ function Reader({
 const isPage = (side: Spread["left"] | undefined): side is PrintPage => !!side && typeof side === "object";
 
 /**
- * `compact`: Layout I's middle column. The spread is inset 48px each side so
- * the arrows sit beside the pages (and the spread is shorter); smaller type
- * on the cards and under the pages.
+ * `compact`: Layout I's middle column: smaller type under the pages. (The
+ * cards scale with their own width either way.)
  */
 export default function PrintEdition({ issue, compact = false }: { issue: PrintIssue; compact?: boolean }) {
   const spreads = spreadsOf(issue.pages);
@@ -289,8 +389,8 @@ export default function PrintEdition({ issue, compact = false }: { issue: PrintI
     spreadPages.length === 0 ? "" : `Page${spreadPages.length > 1 ? "s" : ""} ${spreadPages.map((p) => p.number).join("–")} of ${issue.pages.length}`;
 
   const half = (side: Spread["left"], key: string) => {
-    if (side === "info") return <IssueCard key={key} issue={issue} compact={compact} />;
-    if (side === "end") return <EndCard key={key} compact={compact} onRestart={() => goSpread(0)} />;
+    if (side === "info") return <IssueCard key={key} issue={issue} />;
+    if (side === "end") return <EndCard key={key} onRestart={() => goSpread(0)} />;
     if (!side) return <div key={key} />;
     return <PageImage key={key} page={side} issue={issue} priority={false} />;
   };
@@ -316,17 +416,17 @@ export default function PrintEdition({ issue, compact = false }: { issue: PrintI
       </a>
     </span>
   );
-  const footerClass = `flex items-center justify-between font-meta text-text-muted ${compact ? "mt-2 text-[12px]" : "mt-3 text-[13px]"}`;
+  const footerClass = `flex items-center justify-between font-meta text-text-muted ${compact ? "text-[12px]" : "text-[13px]"}`;
 
   return (
     <div>
-      {/* Tablets and computers: facing pages. Compact (Layout I's middle
-          column) narrows them so the arrows sit beside the pages, not on them. */}
+      {/* Tablets and computers: facing pages, inset 48px a side so the
+          arrows sit beside them, never on the paper. */}
       <div ref={wideRef} tabIndex={-1} className="hidden outline-none md:block" aria-roledescription="print edition">
-        <div className={`relative ${compact ? "px-12" : ""}`}>
+        <div className="relative px-12">
           <div
             ref={wideBook}
-            className="relative grid cursor-pointer touch-pan-y select-none grid-cols-2 border border-rule shadow-[0_1px_0_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.25)]"
+            className="relative grid cursor-pointer touch-pan-y select-none grid-cols-2 border border-rule shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
             style={{ aspectRatio: `${(issue.pages[0].width * 2) / issue.pages[0].height}` }}
             onClick={(e) => turnOnClick(e, wide, true)}
             {...wide.gesture}
@@ -335,14 +435,10 @@ export default function PrintEdition({ issue, compact = false }: { issue: PrintI
             {half(shown.right, "r")}
             <canvas ref={wideCanvas} aria-hidden="true" className="pointer-events-none invisible absolute z-[5]" />
           </div>
-          <button type="button" onClick={wide.prev} disabled={spread === 0} aria-label="Previous pages" className={`${arrowClass} ${compact ? "left-0" : "-left-5"}`}>
-            <ChevronLeft aria-hidden="true" className="h-6 w-6" />
-          </button>
-          <button type="button" onClick={wide.next} disabled={spread === spreads.length - 1} aria-label="Next pages" className={`${arrowClass} ${compact ? "right-0" : "-right-5"}`}>
-            <ChevronRight aria-hidden="true" className="h-6 w-6" />
-          </button>
+          <ArrowButton dir={-1} label="Previous pages" onClick={wide.prev} disabled={spread === 0} className={`${SIDE_ARROW} left-0`} />
+          <ArrowButton dir={1} label="Next pages" onClick={wide.next} disabled={spread === spreads.length - 1} className={`${SIDE_ARROW} right-0`} />
         </div>
-        <div className={`${footerClass} ${compact ? "mx-12" : ""}`}>
+        <div className={`${footerClass} mx-12 ${compact ? "mt-2" : "mt-3"}`}>
           <span aria-live="polite">{spreadLabel || "The cover"}</span>
           {actions(false)}
         </div>
@@ -359,15 +455,14 @@ export default function PrintEdition({ issue, compact = false }: { issue: PrintI
           <PageImage page={issue.pages[shownPage]} issue={issue} />
           <canvas ref={narrowCanvas} aria-hidden="true" className="pointer-events-none invisible absolute z-[5]" />
         </div>
-        <button type="button" onClick={narrow.prev} disabled={page === 0} aria-label="Previous page" className={`${arrowClass} left-2`}>
-          <ChevronLeft aria-hidden="true" className="h-6 w-6" />
-        </button>
-        <button type="button" onClick={narrow.next} disabled={page === issue.pages.length - 1} aria-label="Next page" className={`${arrowClass} right-2`}>
-          <ChevronRight aria-hidden="true" className="h-6 w-6" />
-        </button>
-        <div className={footerClass}>
-          <span aria-live="polite">
-            Page {page + 1} of {issue.pages.length}
+        {/* The arrows bracket the page count, off the paper */}
+        <div className={`${footerClass} mt-1`}>
+          <span className="-ml-3 flex items-center">
+            <ArrowButton dir={-1} label="Previous page" onClick={narrow.prev} disabled={page === 0} size="h-6 w-6" />
+            <span aria-live="polite" className="tabular-nums">
+              Page {page + 1} of {issue.pages.length}
+            </span>
+            <ArrowButton dir={1} label="Next page" onClick={narrow.next} disabled={page === issue.pages.length - 1} size="h-6 w-6" />
           </span>
           {actions(true)}
         </div>

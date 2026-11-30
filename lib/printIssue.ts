@@ -15,8 +15,10 @@ export type PrintPage = {
 export type PrintIssue = {
   /** ISO date the issue came out */
   date: string
-  /** "Vol. CXLIV, Ed. VII" */
-  label: string | null
+  /** Roman numerals as printed on the issue: "CXLIV" */
+  volume: string | null
+  /** "VII" */
+  edition: string | null
   pdfUrl: string
   pages: PrintPage[]
 }
@@ -41,7 +43,8 @@ export async function loadCurrentPrintIssue(): Promise<PrintIssue | null> {
     if (!Array.isArray(pages) || pages.length === 0) return null
     return {
       date: issue.date,
-      label: issue.volume && issue.edition ? `Vol. ${issue.volume}, Ed. ${issue.edition}` : null,
+      volume: issue.volume || null,
+      edition: issue.edition || null,
       pdfUrl: '/print-prototype/issue.pdf',
       pages: pages.map((p) => ({
         number: p.number,

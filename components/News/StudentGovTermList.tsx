@@ -5,6 +5,7 @@ import TransitionLink from "@/components/TransitionLink";
 import StudentGovBodySwitch from "./StudentGovBodySwitch";
 import { STUDENT_GOV, type StudentGovBody } from "./studentGov";
 import { LEADER_TITLE } from "./studentGovTerms";
+import { PRINT_ARCHIVE_URL } from "@/lib/printArchive";
 
 /** One covered term in the list, newest first */
 export type TermRow = {
@@ -30,7 +31,6 @@ export type TermRow = {
 const SHOWN = 4;
 
 /** Print issues, at the Institute Archives (same link as the search pages) */
-const PRINT_ARCHIVE_URL = "https://digitalassets.archives.rpi.edu/do/235be3d2-f018-48af-a413-b50e16dd6dc7";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

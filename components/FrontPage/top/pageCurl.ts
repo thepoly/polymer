@@ -404,6 +404,10 @@ export class PageCurl {
       (m.material as MeshBasicMaterial | ShaderMaterial).dispose();
     }
     this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    // Free the GPU context only once the canvas has left the page. A canvas
+    // that stays (Fast Refresh, an effect re-run) hands its context to the
+    // next PageCurl, and a context lost on purpose never comes back: three
+    // would fail with "Cannot read properties of null (reading 'precision')".
+    if (!this.canvas.isConnected) this.renderer.forceContextLoss();
   }
 }

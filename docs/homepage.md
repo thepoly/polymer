@@ -94,7 +94,11 @@ news@poly.rpi.edu; op-eds go to `/submit`; "Join The Poly" to
 `/get-involved`) and social links (Instagram, X, Facebook, as on
 `/contact`). The print edition shows two facing pages on tablets and
 computers (the front page opens on the right with a plain card on the left:
-"Print edition", the date and the volume; the last page closes with a card
+"Current edition", then the volume and edition large, then the date; its
+type scales with the card; the last page closes with a "Past issues" card
+linking the Folsom Library's scanned print archive (`lib/printArchive.ts`,
+shared with `/archive` and the Student Senate list; point it at an on-site
+`/print` page once past issues live in the CMS) and back to the front page,
 on the right) and one page on phones. Under the pages: the page count, then
 "Full screen" (the reader) and "PDF" (a download). No grey, no buttons on
 the cards (2026-11-30: the issue is not weekly, so no "this week").
@@ -102,8 +106,10 @@ the cards (2026-11-30: the issue is not weekly, so no "this week").
 **Page turns.** Pages turn like paper: click the left or right page (on
 facing pages, clicks within 20px of the spine do nothing), drag one by hand
 (it follows the pointer and finishes on release past halfway, or on a
-flick), or use the arrows or keys. In Layout I the spread is inset 48px a
-side so the arrows sit beside the pages. On phones the page turns away to the left with plain paper
+flick), or use the arrows or keys. The arrows are bare chevrons that never
+sit on the paper: the spread is inset 48px a side so they sit beside it, on
+phones they bracket the page count under the page, and in the full-screen
+reader they sit in the dark margin. On phones the page turns away to the left with plain paper
 behind it. The viewer stays plain images; during a turn a WebGL canvas
 (`top/pageCurl.ts`, three.js, loaded only when the viewer nears the screen)
 draws the turning sheet over the pages beneath it, and `top/usePageTurn.ts`
@@ -286,7 +292,8 @@ has a photo, the newest leads without one. The Opinion Layout's column pins
 and IMG switches don't apply here (they run `/opinion` only). Opinion's
 Choice is the editors' picks, kept out of the lead and stories. A story the
 homepage's top already shows is skipped and the next newest takes its
-place; a skipped Opinion's Choice pick is just left out. The rules are in
+place. Opinion's Choice picks show even if the top shows them too (the
+editors chose them; Most Read repeats the top the same way). The rules are in
 [`lib/homeOpinion.ts`](../lib/homeOpinion.ts) (tests in
 `tests/lib/homeOpinion.test.ts`), loaded by
 [`lib/homeOpinionData.ts`](../lib/homeOpinionData.ts).

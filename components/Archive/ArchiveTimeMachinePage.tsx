@@ -10,6 +10,7 @@ import { Byline } from "@/components/FrontPage/Byline";
 import type { Article } from "@/components/FrontPage/types";
 import { getArticleUrl } from "@/utils/getArticleUrl";
 import { useTheme } from "@/components/ThemeProvider";
+import { PRINT_ARCHIVE_URL } from "@/lib/printArchive";
 import { resolveArchiveDateQuery } from "@/lib/archiveDateQuery";
 
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
@@ -123,7 +124,6 @@ const archiveJumpControls = [
   { label: "Month", unit: "month" as const },
   { label: "Day", unit: "day" as const },
 ];
-const FOLSOM_ARCHIVE_URL = "https://digitalassets.archives.rpi.edu/do/235be3d2-f018-48af-a413-b50e16dd6dc7";
 
 function ArchiveJumpButton({
   direction,
@@ -655,7 +655,7 @@ export default function ArchiveTimeMachinePage({
             >
               {isAtEarliestEdge && earliestArchiveYear && timelineData.offsets.length > 0 && (
                 <a
-                  href={FOLSOM_ARCHIVE_URL}
+                  href={PRINT_ARCHIVE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="absolute left-0 top-1/2 z-20 -translate-y-1/2 -translate-x-full pr-2 max-w-[200px] text-right font-meta text-[12px] font-semibold leading-tight tracking-[0.02em] text-[#d6001c]"
@@ -881,7 +881,7 @@ export default function ArchiveTimeMachinePage({
               <p className="mt-2 font-meta text-[12px] tracking-[0.02em] text-[#d6001c]">
                 You can access our archives pre-{earliestArchiveYear} at{" "}
                 <a
-                  href={FOLSOM_ARCHIVE_URL}
+                  href={PRINT_ARCHIVE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline"
