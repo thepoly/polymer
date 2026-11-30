@@ -4,8 +4,9 @@
 // Choice is the Opinion Layout editor's picks, kept out of the lead and the
 // stories. /opinion's column pins and photo switches don't apply here. A
 // story the homepage's top already shows is skipped and the next newest
-// takes its place; a skipped Opinion's Choice pick is just left out. If no
-// story in the pool has a photo, the newest leads without one.
+// takes its place. Opinion's Choice picks show even when the top shows them
+// too (the editors chose them; Most Read may repeat the top the same way).
+// If no story in the pool has a photo, the newest leads without one.
 
 /** Stories the block shows beside the lead */
 export const HOME_OPINION_STORIES = 2
@@ -35,7 +36,8 @@ export function planHomeOpinion<T extends Story>(
   above: ReadonlySet<string>,
 ): HomeOpinionPlan<T> {
   const shownAbove = (a: T) => above.has(String(a.id))
-  const choice = choicePicks.filter((a): a is T => a !== null && !shownAbove(a))
+  // Picks may repeat the top
+  const choice = choicePicks.filter((a): a is T => a !== null)
   const inChoice = new Set(choice.map((a) => String(a.id)))
   const pool = articles.filter((a) => !shownAbove(a) && !inChoice.has(String(a.id)))
   const lead = pool.find((a) => Boolean(a.image)) ?? pool[0] ?? null

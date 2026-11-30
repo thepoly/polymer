@@ -40,10 +40,13 @@ export default function EditorsChoice({
   label,
   articles,
   style = DEFAULT_CHOICE_STYLE,
+  flush = false,
 }: {
   label: string;
   articles: Article[];
   style?: ChoiceStyle;
+  /** Keyline: the frame (not its label) sits where the box starts, as on the homepage */
+  flush?: boolean;
 }) {
   if (articles.length === 0) return null;
 
@@ -72,7 +75,8 @@ export default function EditorsChoice({
   return (
     // The label sits on the frame's top edge, its own background cutting the
     // line; the top margin makes room for the half of it above the frame
-    <section aria-label={label} className="relative mt-2.5 border border-rule-strong px-5 pb-5 pt-6">
+    // (`flush` drops it, so the frame itself keeps the column's spacing)
+    <section aria-label={label} className={`relative border border-rule-strong px-5 pb-5 pt-6 ${flush ? "" : "mt-2.5"}`}>
       <h2 className={`${INK_LABEL} absolute -top-[0.7em] left-3.5 bg-bg-main px-1.5 leading-none`}>{label}</h2>
       <Picks articles={articles} />
     </section>

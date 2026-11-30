@@ -33,11 +33,11 @@ describe('planHomeOpinion', () => {
     expect(ids(plan.stories)).toEqual([3, 5])
   })
 
-  it('skips stories the homepage top shows, picks too', () => {
+  it("skips stories the homepage top shows, but keeps Opinion's Choice picks it shows", () => {
     const plan = planHomeOpinion(articles, [byId.get(4)!], new Set(['2', '4', '3']))
     expect(plan.lead?.id).toBe(5)
     expect(ids(plan.stories)).toEqual([1])
-    expect(plan.choice).toEqual([])
+    expect(ids(plan.choice)).toEqual([4])
   })
 
   it('shows nothing when there are no stories', () => {

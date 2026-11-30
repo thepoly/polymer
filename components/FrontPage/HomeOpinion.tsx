@@ -50,7 +50,7 @@ export default function HomeOpinion({ content }: { content: HomeOpinionContent }
                 <OpinionCard article={article} balance spacing="" />
               </div>
             ))}
-            {choice.length > 0 && <EditorsChoice articles={choice} label={choiceLabel} style={choiceStyle} />}
+            {choice.length > 0 && <EditorsChoice articles={choice} label={choiceLabel} style={choiceStyle} flush />}
           </div>
         )}
       </BalanceColumns>

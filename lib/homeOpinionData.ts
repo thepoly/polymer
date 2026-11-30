@@ -24,8 +24,8 @@ export type HomeOpinionContent = {
 
 /**
  * Everything the homepage's Opinion block shows (rules in lib/homeOpinion.ts):
- * the newest opinion stories and the Opinion Layout's Opinion's Choice, less
- * any story `above` (the homepage's top) shows.
+ * the newest opinion stories, less any story `above` (the homepage's top)
+ * shows, and the Opinion Layout's Opinion's Choice, which may repeat the top.
  */
 export async function loadHomeOpinion(payload: Payload, above: Iterable<number | string>): Promise<HomeOpinionContent> {
   const [layout, recent] = await Promise.all([
