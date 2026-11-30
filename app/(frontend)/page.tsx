@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import ArticleScrollBar from "@/components/ArticleScrollBar";
 import Footer from "@/components/Footer";
-import FrontPage, { SectionBlock } from "@/components/FrontPage";
+import FrontPage from "@/components/FrontPage";
 import { GeminiHomepage } from "@/components/FrontPage/GeminiHomepage";
 import { GridLayout, type GridRow } from "@/components/FrontPage/GridLayout";
 import HomeNews from "@/components/FrontPage/HomeNews";
@@ -13,6 +13,8 @@ import HomeSports from "@/components/FrontPage/HomeSports";
 import { loadHomeSports } from "@/lib/homeSportsData";
 import HomeFeatures from "@/components/FrontPage/HomeFeatures";
 import { loadHomeFeatures } from "@/lib/homeFeaturesData";
+import HomeOpinion from "@/components/FrontPage/HomeOpinion";
+import { loadHomeOpinion } from "@/lib/homeOpinionData";
 import { type LiveArticleStripEntry } from "@/components/LiveStrip";
 import { formatRelativeTime } from "@/components/LiveArticle/relativeTime";
 import { getPayload } from "payload";
@@ -275,20 +277,10 @@ export default async function Home() {
     for (const id of (g.bottom || [])) if (id) ariesGridIds.push(id);
   }
 
-  // Collect section pinned article IDs
-  const sectionPinnedIds: number[] = [];
-  if (layout.sectionLayouts) {
-    for (const sec of Object.values(layout.sectionLayouts)) {
-      if (sec.pinnedArticles) {
-        for (const id of sec.pinnedArticles) if (id) sectionPinnedIds.push(id);
-      }
-    }
-  }
-
-  // Collect all article IDs we need to fetch
+  // Collect all article IDs the top needs (the section blocks load their own)
   const gridArticleIds = hasGrid ? getGridArticleIds(gridRows) : [];
   const legacyArticleIds = getLayoutArticleIds(layout);
-  const allLayoutIds = [...new Set([...gridArticleIds, ...legacyArticleIds, ...ariesGridIds, ...sectionPinnedIds])];
+  const allLayoutIds = [...new Set([...gridArticleIds, ...legacyArticleIds, ...ariesGridIds])];
 
   // Fetch layout articles
   const layoutArticles = allLayoutIds.length > 0
@@ -334,94 +326,6 @@ export default async function Home() {
     fetchRecent('opinion'),
   ]);
 
-  // IDs used in the hero area (exclude from section auto-fill, but section pins are fine)
-  const heroUsedIds = [...new Set([...gridArticleIds, ...legacyArticleIds, ...ariesGridIds])];
-
-  // Track all IDs shown so far (hero + earlier sections) to avoid repeats
-  const pageUsedIds = new Set<string>(heroUsedIds.map(String));
-
-  // Build section articles respecting:
-  // 1. Pinned articles stay in their exact slot position
-  // 2. Empty slots auto-fill from recent articles
-  // 3. Taurus shape: slot 0 = feature (prefer image), slots 1+ = text-only preferred
-  // 4. Articles already shown elsewhere on the page are excluded from auto-fill
-  const buildSectionArticles = (
-    section: string,
-    recentArticles: ComponentArticle[],
-  ): ComponentArticle[] => {
-    const sectionConfig = layout.sectionLayouts?.[section];
-    const skel = sectionConfig?.skeleton || 'taurus';
-    const rawPins = sectionConfig?.pinnedArticles || [];
-    const totalSlots = Math.max(9, rawPins.length);
-
-    // Build the slot array: pinned articles in their positions, null for empty slots
-    const slots: (ComponentArticle | null)[] = [];
-    for (let i = 0; i < totalSlots; i++) {
-      const pinnedId = rawPins[i];
-      if (pinnedId) {
-        const article = layoutArticleMap.get(pinnedId);
-        slots.push(article ?? null);
-      } else {
-        slots.push(null);
-      }
-    }
-
-    // Collect IDs already placed (pinned + elsewhere on page) for exclusion
-    const excludeSet = new Set<string>([...pageUsedIds]);
-    for (const slot of slots) {
-      if (slot) excludeSet.add(String(slot.id));
-    }
-
-    // Available articles for auto-fill, excluding already-used
-    const available = recentArticles.filter((a) => !excludeSet.has(String(a.id)));
-
-    if (skel === 'taurus') {
-      const withImages = available.filter((a) => a.image);
-      const withoutImages = available.filter((a) => !a.image);
-      let imgIdx = 0;
-      let txtIdx = 0;
-
-      for (let i = 0; i < totalSlots; i++) {
-        if (slots[i]) continue; // pinned — skip
-        if (i === 0) {
-          // Feature slot: prefer article with image
-          if (imgIdx < withImages.length) {
-            slots[i] = withImages[imgIdx++];
-          } else if (txtIdx < withoutImages.length) {
-            slots[i] = withoutImages[txtIdx++];
-          }
-        } else {
-          // Supporting/list slots: prefer text-only
-          if (txtIdx < withoutImages.length) {
-            slots[i] = withoutImages[txtIdx++];
-          } else if (imgIdx < withImages.length) {
-            slots[i] = withImages[imgIdx++];
-          }
-        }
-      }
-    } else {
-      let availIdx = 0;
-      for (let i = 0; i < totalSlots; i++) {
-        if (slots[i]) continue;
-        if (availIdx < available.length) {
-          slots[i] = available[availIdx++];
-        }
-      }
-    }
-
-    // Collect all IDs used in this section into pageUsedIds
-    const result: ComponentArticle[] = [];
-    for (const slot of slots) {
-      if (slot) {
-        result.push(slot);
-        pageUsedIds.add(String(slot.id));
-      }
-    }
-    return result;
-  };
-
-  const opinionArticles = buildSectionArticles('opinion', opinionArticlesRaw);
-
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://poly.rpi.edu';
 
   const websiteJsonLd = {
@@ -440,31 +344,29 @@ export default async function Home() {
     foundingDate: '1885',
   };
 
-  // The sections under the top, in order: News, Sports, Features, Opinion.
-  // `above` is every story the top shows, so none appears twice. News,
-  // Sports and Features have their own blocks (components/FrontPage/
-  // HomeNews.tsx, HomeSports.tsx, HomeFeatures.tsx); Opinion still uses the
-  // old SectionBlock until its block is built. A block that fails to load is
-  // left out rather than failing the homepage.
+  // The sections under the top, in order: News, Sports, Features, Opinion,
+  // each its own block (components/FrontPage/HomeNews.tsx, HomeSports.tsx,
+  // HomeFeatures.tsx, HomeOpinion.tsx; see docs/homepage.md). `above` is
+  // every story the top shows, so none appears twice. A block that fails to
+  // load is left out rather than failing the homepage.
   const homeNewsPins = readHomeNewsPins(layout.sectionLayouts);
   const renderSections = async (above: ReadonlySet<string>) => {
-    const notAbove = (arts: ComponentArticle[]) => arts.filter((a) => !above.has(String(a.id)));
     const leftOut = (block: string) => (err: Error) => {
       console.warn(`[home] ${block} block: ${err.message}`);
       return null;
     };
-    const [news, sports, features] = await Promise.all([
+    const [news, sports, features, opinion] = await Promise.all([
       loadHomeNews(payload, { pins: homeNewsPins, above }).catch(leftOut('News')),
       loadHomeSports(payload, above).catch(leftOut('Sports')),
       loadHomeFeatures(payload, above).catch(leftOut('Features')),
+      loadHomeOpinion(payload, above).catch(leftOut('Opinion')),
     ]);
-    const opinion = notAbove(opinionArticles);
     return (
       <div className="relative z-[0] mt-10 flex flex-col gap-10 md:mt-8 md:gap-8 lg:mt-9 lg:gap-9">
         {news && <HomeNews content={news} />}
         {sports && <HomeSports content={sports} />}
         {features && <HomeFeatures content={features} />}
-        {opinion.length > 0 && <SectionBlock title="Opinion" articles={opinion} />}
+        {opinion && <HomeOpinion content={opinion} />}
       </div>
     );
   };
@@ -662,8 +564,8 @@ export default async function Home() {
     topStories = { lead: mainArticle, list: topStoryList };
   }
 
-  // Exclude all articles already shown in the hero from the section blocks.
-  // heroUsedIds only covers pinned IDs; fillArticles may have auto-filled others.
+  // Exclude all articles already shown in the hero from the section blocks,
+  // including those fillArticles auto-filled, not just the pinned ones.
   const heroArticleIds = new Set<string>([
     String(topStories.lead.id),
     ...(topStories.heroLeft || []).map((a) => String(a.id)),

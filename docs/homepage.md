@@ -7,8 +7,10 @@ bottom:
    rebuilt yet; for now it is still the old skeleton the Homepage Layout
    editor picks (Aries, Gemini or the custom grid).
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
-   order. Each is built in turn; until a section's block is ready it shows
-   the old `SectionBlock` (Opinion, as of 2026-11-29).
+   order (all four built as of 2026-11-29; the old `SectionBlock` is gone).
+   News has its own homepage pins; Sports and Features each show the top of
+   their section page, run from that section's own layout editor; Opinion
+   shows its newest stories and the Opinion Layout's Opinion's Choice.
 
 Nothing appears twice: each section's block skips every story the top
 shows. The route is [`app/(frontend)/page.tsx`](../app/(frontend)/page.tsx)
@@ -152,3 +154,39 @@ own story query (`FEATURES_STORY_SELECT`, `FEATURES_POPULATE` in
 As with Sports, there are no homepage pins for Features: the Homepage Layout
 editor's Features panel links to the Features Layout editor. Old Features
 pins saved there (`sectionLayouts.features`) are no longer read.
+
+## Opinion
+
+The newest opinion stories
+([`components/FrontPage/HomeOpinion.tsx`](../components/FrontPage/HomeOpinion.tsx)),
+with `/opinion`'s own cards (`components/Opinion/OpinionCard.tsx`) and
+Opinion's Choice (`components/Opinion/EditorsChoice.tsx`):
+
+| Part | What it shows |
+| --- | --- |
+| Lead | The newest opinion story with a photo: its photo, the opinion type in red, a larger headline, byline with date and summary |
+| Stories | The next two newest stories, photo or not: type, headline, byline, summary, no photos. Phones show the first only |
+| Opinion's Choice | The editors' picks, with the label and frame style chosen in the Opinion Layout editor |
+
+- **Tablets and computers:** two columns between a thin rule, the lead on
+  the left (three fifths), the stories and Opinion's Choice stacked on the
+  right, ending on one line (`BalanceColumns` from 768px: the lead's photo
+  changes height, 16:9 to 4:5, and summaries go from a column still far too
+  long).
+- **Phones:** the lead, one story, then Opinion's Choice.
+
+**Which stories.** The lead is always the newest opinion story that has a
+photo, and the two stories beside it are the newest of the rest, so a newer
+story without a photo sits beside an older lead. If none of the 30 newest
+has a photo, the newest leads without one. The Opinion Layout's column pins
+and IMG switches don't apply here (they run `/opinion` only). Opinion's
+Choice is the editors' picks, kept out of the lead and stories. A story the
+homepage's top already shows is skipped and the next newest takes its
+place; a skipped Opinion's Choice pick is just left out. The rules are in
+[`lib/homeOpinion.ts`](../lib/homeOpinion.ts) (tests in
+`tests/lib/homeOpinion.test.ts`), loaded by
+[`lib/homeOpinionData.ts`](../lib/homeOpinionData.ts).
+
+No homepage pins: the Homepage Layout editor's Opinion panel links to the
+Opinion Layout editor. Old Opinion pins saved there (`sectionLayouts.opinion`)
+are no longer read.

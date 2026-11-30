@@ -4,7 +4,12 @@
 
 `/opinion` is `components/Opinion/OpinionSectionPage.tsx`, rendered by the
 `opinion` branch of `app/(frontend)/[section]/page.tsx` (which reads the
-Opinion Layout and adds the header and footer). Top to bottom:
+Opinion Layout and adds the header and footer). Its story cards are
+`components/Opinion/OpinionCard.tsx`, shared with the homepage, whose
+Opinion block shows the newest opinion stories (the newest with a photo
+leads) and this page's Opinion's Choice; the column pins and IMG switches
+run this page only. See
+[`homepage.md`](homepage.md#opinion). Top to bottom:
 
 | Part | What it shows |
 | --- | --- |

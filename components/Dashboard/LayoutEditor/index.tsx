@@ -1356,6 +1356,11 @@ const SECTION_BLOCK_NOTES: Partial<Record<SectionName, { shows: string; editor: 
     editor: 'Features Layout editor',
     collection: 'features-page-layout',
   },
+  opinion: {
+    shows: "the newest opinion story with a photo as its lead, the next two newest stories, and Opinion’s Choice (the Opinion Layout's column pins don't apply)",
+    editor: 'Opinion Layout editor',
+    collection: 'opinion-page-layout',
+  },
 };
 
 function SectionBlockNote({ section }: { section: SectionName }) {
