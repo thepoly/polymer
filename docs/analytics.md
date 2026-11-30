@@ -21,6 +21,8 @@ client never talks to a third-party origin directly.
 | --- | --- |
 | `NEXT_PUBLIC_POSTHOG_KEY` (or `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`) | If unset, **all** PostHog wiring is disabled — both client and server. Use this in local dev unless you're actively debugging analytics. |
 | `NEXT_PUBLIC_POSTHOG_HOST` | Defaults to `https://t.poly.rpi.edu` |
+| `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID` | Server only. A personal API key with only `query:read`, for the homepage's Most Read (`lib/mostRead.ts`, see `docs/homepage.md`). Unset: Most Read shows the newest stories. |
+| `POSTHOG_API_HOST` | Defaults to `https://us.posthog.com`; where those queries go |
 
 The server-side `getPostHogClient()` returns `null` when the key is
 unset, so every call site has the form `getPostHogClient()?.capture(...)`.

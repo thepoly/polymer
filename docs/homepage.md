@@ -3,9 +3,10 @@
 The homepage is being rebuilt for the December launch. Its new shape, top to
 bottom:
 
-1. **The top**: recent and highlighted stories from every section. Not
-   rebuilt yet; for now it is still the old skeleton the Homepage Layout
-   editor picks (Aries, Gemini or the custom grid).
+1. **The top**: recent and highlighted stories from every section, in one
+   of four layouts (I to IV), then the print edition band (see
+   [The top](#the-top) below). `/` shows Layout I (since 2026-11-30); the
+   old skeletons (Aries, Gemini, the custom grid) no longer render.
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
    order (all four built as of 2026-11-29; the old `SectionBlock` is gone).
    News has its own homepage pins; Sports and Features each show the top of
@@ -14,7 +15,7 @@ bottom:
 
 Nothing appears twice: each section's block skips every story the top
 shows. The route is [`app/(frontend)/page.tsx`](../app/(frontend)/page.tsx)
-(`renderSections`). The sections are 36px apart on computers, 32px on
+(`HomeSections`). The sections are 36px apart on computers, 32px on
 tablets and 40px on phones (the same space above News, under the top). Each block opens with the shared heading
 [`HomeSectionHeading`](../components/FrontPage/HomeSectionHeading.tsx): the
 section's name in the serif (medium weight: 44px on tablets and computers, 40px on
@@ -23,6 +24,109 @@ links to the section. It's the Student Government nameplates' style without
 their kicker, larger and a weight lighter, so a section heading outranks the
 boxes inside it. On phones (below 640px) the bar runs edge to edge, like the
 lead photo under it.
+
+## The top
+
+`/` shows Layout I (`HOME_TOP_DEFAULT_LAYOUT`, since 2026-11-30). Layouts
+II to IV are built but have no way onto the page until the Homepage Layout
+editor gets a picker. The `/preview/home/<layout>` comparison pages were
+removed the same day.
+
+**Layouts** ([`lib/homeTop.ts`](../lib/homeTop.ts), drawn by
+[`components/FrontPage/top/HomeTop.tsx`](../components/FrontPage/top/HomeTop.tsx)).
+They share their parts on purpose: the story cards
+(`components/FrontPage/top/TopStory.tsx`), Most Read in the right-hand rail,
+and the band under them. What changes is the arrangement of the stories:
+
+| Layout | For | Computers |
+| --- | --- | --- |
+| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones and tablets get it at the end of the top). Left: two photo stories, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) between two photo stories. Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
+| II | Photo day | The lead (photo, headline, summary) with two photo stories under it; rail: three headlines, then Most Read |
+| III | Two big stories | Two leads side by side, three headlines under them; rail: two headlines, then Most Read |
+| IV | One huge story | The lead's photo across the page (as tall as the window allows with the headline still on the first screen), headline left, summary right; under it three columns of a photo story over a headline, and Most Read |
+
+Columns end on one line (`BalanceColumns`): photos change height, rail
+summaries show when there's room, and story summaries go when a column runs
+long; the lead keeps its summary. The lead's photo also gives way so its
+headline is on the first screen (`data-balance-fold`). Phones and tablets
+get one arrangement for every layout: the lead (both leads in III), the
+other stories as a list with small photos, then Most Read (one copy per
+width, CSS-hidden; the lead photo has the same `sizes` in both so it loads
+once).
+
+**Which stories.** The lead is the story editors pin as the lead in the
+Homepage Layout editor today (Gemini's lead, otherwise the main story Aries
+and the older layouts use), when it's published and has a photo. Every other
+slot, and the lead when there's no usable pin, fills itself from the 40
+newest published stories in all sections: photo slots (leads first) take
+the newest stories with a photo, then text slots take the newest left
+(`planHomeTop`, tests in `tests/lib/homeTop.test.ts`). The editor's other
+slots (Aries' columns, Gemini's stacks, the grid) are ignored. The section blocks
+below skip every story the top's slots show.
+
+**Most Read** (`lib/mostRead.ts`, tests in `tests/lib/mostRead.test.ts`):
+five stories, ranked by opens (distinct sessions with an `article_viewed`
+event, staff excluded) over the last 60 days, counting only stories
+published in the last 60 days. It shows the real top five even when the
+top of the homepage shows some of them too: skipping those left a list of
+what was left over rather than the standouts. The publish limit matters:
+most reading is of archive stories found through search, which would
+otherwise fill the list. It is 60 days rather than 30 so the list keeps real
+standouts through a month without new stories (winter break); in the
+November 2026 data both gave the same top five, all 12 to 26 days old. From May 1 through
+August 31 (New York time) the list freezes as it stood at the end of April,
+because traffic and publishing drop over the summer. The ranking comes from
+PostHog's query API with a read-only personal API key
+(`POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, optional
+`POSTHOG_API_HOST`, default `https://us.posthog.com`), cached in memory for
+the hour (5-second timeout, retried 5 minutes after a failure). Without the
+key, or if the query fails, or if fewer than five qualify, the newest
+stories not already in the top or the list fill it (a stand-in, so it
+doesn't repeat the top). Decided 2026-11-29 from a month
+of readership data: a 24-hour list was too thin (the top story had 10
+readers), and counting only finished reads (85% scrolled) gave nearly the
+same order from a seventh of the data.
+
+**The band** (every layout): the print edition (`PrintEdition.tsx`) beside
+the newsletter sign-up (in Layout I, whose top holds the print edition,
+just the newsletter and the links side by side, headed "Stay Connected"), tips ("Send the newsroom a tip" mails
+news@poly.rpi.edu; op-eds go to `/submit`; "Join The Poly" to
+`/get-involved`) and social links (Instagram, X, Facebook, as on
+`/contact`). The print edition shows two facing pages on tablets and
+computers (the front page opens on the right with a plain card on the left:
+"Print edition", the date and the volume; the last page closes with a card
+on the right) and one page on phones. Under the pages: the page count, then
+"Full screen" (the reader) and "PDF" (a download). No grey, no buttons on
+the cards (2026-11-30: the issue is not weekly, so no "this week").
+
+**Page turns.** Pages turn like paper: click the left or right page (on
+facing pages, clicks within 20px of the spine do nothing), drag one by hand
+(it follows the pointer and finishes on release past halfway, or on a
+flick), or use the arrows or keys. In Layout I the spread is inset 48px a
+side so the arrows sit beside the pages. On phones the page turns away to the left with plain paper
+behind it. The viewer stays plain images; during a turn a WebGL canvas
+(`top/pageCurl.ts`, three.js, loaded only when the viewer nears the screen)
+draws the turning sheet over the pages beneath it, and `top/usePageTurn.ts`
+hides the canvas only once those images have decoded. The sheet's shape is
+in `lib/pageCurlMath.ts` (the free edge lifts first and lands first). The
+sheet must match the image it covers, or the page jumps and blurs when picked
+up: `PageCurl.fit` works in device pixels, rounds each page edge the way
+Chrome draws images (to a whole CSS pixel in the document, then to a device
+pixel), and runs again at the start of every turn; each page is scaled by the
+browser to exactly that size before it becomes a texture, so a flat sheet is
+one texel per pixel. There is no sound. Without WebGL, with reduced motion, or before a page's image
+has loaded, pages change at once. The full-screen reader doesn't turn pages
+yet; arrows and swipe change them there.
+
+**Placeholders, to replace before launch:**
+
+- **Print issue**: `lib/printIssue.ts` reads a hand-rendered issue from
+  `public/print-prototype/` (kept out of git). Editors will upload each
+  week's PDF in the CMS, with the pages rendered to images on upload.
+- **Newsletter**: the form says the newsletter is launching soon and sends
+  nothing, until an email service is chosen.
+- **Editor**: picking the layout and pinning stories, in the Homepage
+  Layout editor, replacing the zodiac skeletons.
 
 ## News
 

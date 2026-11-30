@@ -3,24 +3,17 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import ArticleScrollBar from "@/components/ArticleScrollBar";
 import Footer from "@/components/Footer";
-import FrontPage from "@/components/FrontPage";
-import { GeminiHomepage } from "@/components/FrontPage/GeminiHomepage";
-import { GridLayout, type GridRow } from "@/components/FrontPage/GridLayout";
-import HomeNews from "@/components/FrontPage/HomeNews";
-import { loadHomeNews } from "@/lib/homeNewsData";
+import HomeTop from "@/components/FrontPage/top/HomeTop";
+import HomeSections from "@/components/FrontPage/HomeSections";
 import { readHomeNewsPins } from "@/lib/homeNews";
-import HomeSports from "@/components/FrontPage/HomeSports";
-import { loadHomeSports } from "@/lib/homeSportsData";
-import HomeFeatures from "@/components/FrontPage/HomeFeatures";
-import { loadHomeFeatures } from "@/lib/homeFeaturesData";
-import HomeOpinion from "@/components/FrontPage/HomeOpinion";
-import { loadHomeOpinion } from "@/lib/homeOpinionData";
+import { HOME_TOP_DEFAULT_LAYOUT, isHomeTopLayout, type HomeTopLayout } from "@/lib/homeTop";
+// TEMP (remove before merging #182), with `devLayout` below
+import TempLayoutPicker from "@/components/FrontPage/top/TempLayoutPicker";
+import { loadHomeTop } from "@/lib/homeTopData";
 import { type LiveArticleStripEntry } from "@/components/LiveStrip";
 import { formatRelativeTime } from "@/components/LiveArticle/relativeTime";
 import { getPayload } from "payload";
 import config from "@/payload.config";
-import { Article as ComponentArticle } from "@/components/FrontPage/types";
-import { formatArticle } from "@/utils/formatArticle";
 import { getSeo } from "@/lib/getSeo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,44 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const dedupeArticles = (articles: (ComponentArticle | null | undefined)[], excludeIDs: Array<string | number> = []) => {
-  const seen = new Set<string>(excludeIDs.map(String));
-  const result: ComponentArticle[] = [];
-
-  for (const article of articles) {
-    if (!article) continue;
-    const key = String(article.id);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    result.push(article);
-  }
-
-  return result;
-};
-
-const fillArticles = (
-  preferred: (ComponentArticle | null | undefined)[],
-  fallback: ComponentArticle[],
-  count: number,
-  excludeIDs: Array<string | number> = [],
-) => dedupeArticles([...preferred, ...fallback], excludeIDs).slice(0, count);
-
-
-const ARTICLE_CARD_SELECT = {
-  title: true,
-  slug: true,
-  subdeck: true,
-  featuredImage: true,
-  imageCaption: true,
-  section: true,
-  kicker: true,
-  publishedDate: true,
-  createdAt: true,
-  authors: true,
-  writeInAuthors: true,
-  isFollytechnic: true,
-} as const;
-
 type LayoutArticleRelation = number | { id: number } | null | undefined;
 
 type SectionLayoutConfig = {
@@ -83,20 +38,12 @@ type SectionLayoutConfig = {
   pinnedArticles: number[];
 };
 
+/** The parts of the Homepage Layout document the homepage still reads */
 type HomepageLayout = {
   skeleton?: string | null;
-  grid?: GridRow[] | null;
+  grid?: unknown;
   sectionLayouts?: Record<string, SectionLayoutConfig> | null;
   mainArticle?: LayoutArticleRelation;
-  top1?: LayoutArticleRelation;
-  top2?: LayoutArticleRelation;
-  top3?: LayoutArticleRelation;
-  top4?: LayoutArticleRelation;
-  op1?: LayoutArticleRelation;
-  op2?: LayoutArticleRelation;
-  op3?: LayoutArticleRelation;
-  op4?: LayoutArticleRelation;
-  special?: LayoutArticleRelation;
   // `liveArticles` is provided by the parallel-agent-authored `live-articles`
   // collection + layout field. We type it defensively here since its schema
   // is not yet merged into this worktree's generated payload-types.
@@ -117,37 +64,34 @@ type HomepageLayout = {
 const getRelationId = (value: LayoutArticleRelation) =>
   typeof value === "number" ? value : value && typeof value.id === "number" ? value.id : null;
 
-const getLayoutArticleIds = (layout: HomepageLayout) =>
-  [
-    layout.mainArticle,
-    layout.top1,
-    layout.top2,
-    layout.top3,
-    layout.top4,
-    layout.op1,
-    layout.op2,
-    layout.op3,
-    layout.op4,
-    layout.special,
-  ]
-    .map(getRelationId)
-    .filter((value): value is number => typeof value === "number");
-
-const getGridArticleIds = (grid: GridRow[]): number[] => {
-  const ids: number[] = [];
-  const walkCells = (cells: GridRow['cells']) => {
-    for (const cell of cells) {
-      if (cell.articleId) ids.push(cell.articleId);
-      if (cell.children) walkCells(cell.children);
-    }
-  };
-  for (const row of grid) {
-    walkCells(row.cells);
+/**
+ * The lead editors pinned in the Homepage Layout editor: Gemini keeps it in
+ * its grid, Aries and the older layouts in `mainArticle`. The new top uses it
+ * as Layout I's lead until the editor gets its own picker (lib/homeTop.ts).
+ */
+const getPinnedLeadId = (layout: HomepageLayout | undefined): number | null => {
+  if (!layout) return null;
+  const grid = layout.grid;
+  if (layout.skeleton === "gemini" && grid && typeof grid === "object" && !Array.isArray(grid) && "lead" in grid) {
+    const lead = (grid as { lead?: unknown }).lead;
+    if (typeof lead === "number") return lead;
   }
-  return ids;
+  return getRelationId(layout.mainArticle);
 };
 
-export default async function Home() {
+/**
+ * TEMP (remove before merging #182): on a dev server, `/?top=ii` (iii, iv)
+ * shows another layout and the corner picker appears. Production builds never
+ * read the query, so `/` stays a cached page there.
+ */
+async function devLayout(searchParams: Promise<{ top?: string | string[] }>): Promise<HomeTopLayout | null> {
+  if (process.env.NODE_ENV === "production") return null;
+  const { top } = await searchParams;
+  return isHomeTopLayout(top) ? top : HOME_TOP_DEFAULT_LAYOUT;
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ top?: string | string[] }> }) {
+  const pickedLayout = await devLayout(searchParams);
   const payload = await getPayload({ config });
   const seo = await getSeo();
 
@@ -162,15 +106,6 @@ export default async function Home() {
       grid: true,
       sectionLayouts: true,
       mainArticle: true,
-      top1: true,
-      top2: true,
-      top3: true,
-      top4: true,
-      op1: true,
-      op2: true,
-      op3: true,
-      op4: true,
-      special: true,
       // liveArticles is not yet in this worktree's generated Payload types
       // (the backend agent is adding it in parallel). Cast to satisfy TS.
       ...({ liveArticles: true } as Record<string, true>),
@@ -178,6 +113,7 @@ export default async function Home() {
   });
 
   const layout = layoutResponse.docs[0] as HomepageLayout | undefined;
+
 
   // Defensive mapping: the `liveArticles` relationship may not yet exist in
   // this worktree's schema; only populated object entries contribute.
@@ -249,82 +185,11 @@ export default async function Home() {
       };
     });
 
-  if (!layout) {
-    return (
-      <main className="min-h-screen flex flex-col bg-bg-main transition-colors duration-300">
-        <ArticleScrollBar />
-        <Header liveEntries={liveStripEntries} />
-        <div className="flex flex-col items-center justify-center flex-1 px-4 text-center">
-          <h1 className="font-display text-[28px] md:text-[36px] font-bold text-text-main mb-3">We&apos;ll be right back</h1>
-          <p className="font-copy text-[15px] md:text-[17px] text-text-muted max-w-md">The Polytechnic is currently under maintenance. Please check back shortly.</p>
-        </div>
-        <Footer />
-      </main>
-    );
-  }
 
-  // Determine if we have a grid layout
-  const hasGrid = layout.grid && Array.isArray(layout.grid) && layout.grid.length > 0;
-  const gridRows = hasGrid ? layout.grid as GridRow[] : [];
-
-  // Extract IDs from aries grid JSON (object format: { lead, left, right, bottom })
-  const ariesGridIds: number[] = [];
-  if (layout.grid && typeof layout.grid === 'object' && !Array.isArray(layout.grid) && 'lead' in layout.grid) {
-    const g = layout.grid as { lead?: number | null; left?: (number | null)[]; right?: (number | null)[]; bottom?: (number | null)[] };
-    if (g.lead) ariesGridIds.push(g.lead);
-    for (const id of (g.left || [])) if (id) ariesGridIds.push(id);
-    for (const id of (g.right || [])) if (id) ariesGridIds.push(id);
-    for (const id of (g.bottom || [])) if (id) ariesGridIds.push(id);
-  }
-
-  // Collect all article IDs the top needs (the section blocks load their own)
-  const gridArticleIds = hasGrid ? getGridArticleIds(gridRows) : [];
-  const legacyArticleIds = getLayoutArticleIds(layout);
-  const allLayoutIds = [...new Set([...gridArticleIds, ...legacyArticleIds, ...ariesGridIds])];
-
-  // Fetch layout articles
-  const layoutArticles = allLayoutIds.length > 0
-    ? await payload.find({
-        collection: "articles",
-        where: {
-          and: [
-            { id: { in: allLayoutIds } },
-            { _status: { equals: "published" } },
-          ],
-        },
-        sort: "-publishedDate",
-        limit: allLayoutIds.length,
-        depth: 2,
-        select: ARTICLE_CARD_SELECT,
-      })
-    : { docs: [] };
-
-  const layoutArticleMap = new Map(
-    layoutArticles.docs.map((article) => [article.id, formatArticle(article)]),
-  );
-
-  // Fetch section articles
-  const fetchRecent = async (section: 'news' | 'features' | 'sports' | 'opinion') => {
-    const res = await payload.find({
-      collection: 'articles',
-      where: {
-        _status: { equals: 'published' },
-        section: { equals: section },
-      },
-      sort: '-publishedDate',
-      limit: 20,
-      depth: 2,
-      select: ARTICLE_CARD_SELECT,
-    });
-    return res.docs.map((a) => formatArticle(a)).filter(Boolean) as ComponentArticle[];
-  };
-
-  const [newsArticlesRaw, featuresArticlesRaw, sportsArticlesRaw, opinionArticlesRaw] = await Promise.all([
-    fetchRecent('news'),
-    fetchRecent('features'),
-    fetchRecent('sports'),
-    fetchRecent('opinion'),
-  ]);
+  // The top (Layout I; rules in lib/homeTop.ts), then the section blocks,
+  // which skip every story the top shows
+  const top = await loadHomeTop(payload, pickedLayout ?? HOME_TOP_DEFAULT_LAYOUT, { leadId: getPinnedLeadId(layout) });
+  const homeNewsPins = readHomeNewsPins(layout?.sectionLayouts);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://poly.rpi.edu';
 
@@ -344,249 +209,20 @@ export default async function Home() {
     foundingDate: '1885',
   };
 
-  // The sections under the top, in order: News, Sports, Features, Opinion,
-  // each its own block (components/FrontPage/HomeNews.tsx, HomeSports.tsx,
-  // HomeFeatures.tsx, HomeOpinion.tsx; see docs/homepage.md). `above` is
-  // every story the top shows, so none appears twice. A block that fails to
-  // load is left out rather than failing the homepage.
-  const homeNewsPins = readHomeNewsPins(layout.sectionLayouts);
-  const renderSections = async (above: ReadonlySet<string>) => {
-    const leftOut = (block: string) => (err: Error) => {
-      console.warn(`[home] ${block} block: ${err.message}`);
-      return null;
-    };
-    const [news, sports, features, opinion] = await Promise.all([
-      loadHomeNews(payload, { pins: homeNewsPins, above }).catch(leftOut('News')),
-      loadHomeSports(payload, above).catch(leftOut('Sports')),
-      loadHomeFeatures(payload, above).catch(leftOut('Features')),
-      loadHomeOpinion(payload, above).catch(leftOut('Opinion')),
-    ]);
-    return (
-      <div className="relative z-[0] mt-10 flex flex-col gap-10 md:mt-8 md:gap-8 lg:mt-9 lg:gap-9">
-        {news && <HomeNews content={news} />}
-        {sports && <HomeSports content={sports} />}
-        {features && <HomeFeatures content={features} />}
-        {opinion && <HomeOpinion content={opinion} />}
-      </div>
-    );
-  };
-
-  // --- Gemini skeleton: centered hero + cluster of 4 aux headlines ---
-  if (
-    layout.skeleton === 'gemini' &&
-    layout.grid &&
-    typeof layout.grid === 'object' &&
-    !Array.isArray(layout.grid) &&
-    'lead' in layout.grid
-  ) {
-    const g = layout.grid as {
-      lead?: number | null;
-      leadImportant?: boolean;
-      left?: (number | null)[];
-      right?: (number | null)[];
-      bottom?: (number | null)[];
-      showSubdeck?: Record<string, boolean>;
-      leadPhotoPosition?: 'above' | 'below';
-    };
-    const lead = g.lead ? layoutArticleMap.get(g.lead) ?? null : null;
-    if (lead) {
-      const resolve = (ids: (number | null)[] | undefined): ComponentArticle[] =>
-        (ids || [])
-          .map((id) => (id ? layoutArticleMap.get(id) ?? null : null))
-          .filter((a): a is ComponentArticle => Boolean(a));
-
-      // Gemini slot shape:
-      //   left[0..5]    -> left-column text-only stack (up to 6, all optional)
-      //   right[0..4]   -> right-column feature stack (up to 5, all optional)
-      //   bottom[0..1]  -> bottom row under left + center (2)
-      const leftPinned = resolve((g.left || []).slice(0, 6));
-      const rightPinned = resolve((g.right || []).slice(0, 5));
-      const bottomPinned = resolve((g.bottom || []).slice(0, 2));
-
-      const recentPool = dedupeArticles(
-        [
-          ...newsArticlesRaw,
-          ...featuresArticlesRaw,
-          ...sportsArticlesRaw,
-          ...opinionArticlesRaw,
-        ],
-        [
-          lead.id,
-          ...leftPinned.map((a) => a.id),
-          ...rightPinned.map((a) => a.id),
-          ...bottomPinned.map((a) => a.id),
-        ],
-      );
-      // Left stack: pinned only (all 6 slots are optional — no recent-pool fill).
-      const leftStack: ComponentArticle[] = leftPinned.slice(0, 6);
-      // Right features: pinned only (all 5 slots are optional — no recent-pool fill).
-      const rightFeatures: ComponentArticle[] = rightPinned.slice(0, 5);
-      const bottomRow: ComponentArticle[] = [
-        ...bottomPinned,
-        ...recentPool.slice(0, Math.max(0, 2 - bottomPinned.length)),
-      ].slice(0, 2);
-
-      const heroUsedForSections = new Set<string>([
-        String(lead.id),
-        ...leftStack.map((a) => String(a.id)),
-        ...rightFeatures.map((a) => String(a.id)),
-        ...bottomRow.map((a) => String(a.id)),
-      ]);
-      const gemSectionBlocks = await renderSections(heroUsedForSections);
-
-      return (
-        <main className="min-h-screen bg-bg-main transition-colors duration-300">
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }} />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }} />
-          <ArticleScrollBar />
-        <Header liveEntries={liveStripEntries} />
-          <GeminiHomepage
-            lead={lead}
-            leftStack={leftStack}
-            rightFeatures={rightFeatures}
-            bottomRow={bottomRow}
-            leadImportant={!!g.leadImportant}
-            leadPhotoPosition={g.leadPhotoPosition === 'below' ? 'below' : 'above'}
-            showSubdeckLead={g.showSubdeck?.lead !== false}
-            showSubdeckLeft={Array.from({ length: 6 }, (_, i) => g.showSubdeck?.[`left-${i}`] !== false)}
-            showSubdeckRight={Array.from({ length: 5 }, (_, i) => g.showSubdeck?.[`right-${i}`] !== false)}
-            showSubdeckBottom={Array.from({ length: 2 }, (_, i) => g.showSubdeck?.[`bottom-${i}`] === true)}
-            sectionBlocks={gemSectionBlocks}
-          />
-          <Footer />
-        </main>
-      );
-    }
-  }
-
-  // --- Custom grid skeleton ---
-  if (layout.skeleton === 'custom' && hasGrid && gridArticleIds.length > 0) {
-    const gridArticleMap = new Map<number, ComponentArticle>();
-    for (const [id, article] of layoutArticleMap) {
-      if (article) gridArticleMap.set(id as number, article);
-    }
-    const sectionBlocks = await renderSections(new Set(gridArticleIds.map(String)));
-
-    return (
-      <main className="min-h-screen bg-bg-main transition-colors duration-300">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }} />
-        <ArticleScrollBar />
-        <Header liveEntries={liveStripEntries} />
-        <div className="w-full bg-bg-main text-text-main transition-colors duration-300">
-          <div className="mx-auto max-w-[1280px] px-4 pb-14 md:px-6 xl:px-[30px]">
-            <div data-frontpage-top className="pt-5 md:pt-7">
-              <GridLayout rows={gridRows} articleMap={gridArticleMap} />
-            </div>
-            {sectionBlocks}
-          </div>
-        </div>
-        <Footer />
-      </main>
-    );
-  }
-
-  // --- Aries skeleton OR legacy slot-based layout (fallback) ---
-  const getLayoutArticle = (value: LayoutArticleRelation) => {
-    const relationId = getRelationId(value);
-    return relationId ? layoutArticleMap.get(relationId) ?? null : null;
-  };
-
-  const mainArticle = getLayoutArticle(layout.mainArticle);
-
-  if (!mainArticle) {
-    return (
-      <main className="min-h-screen flex flex-col bg-bg-main transition-colors duration-300">
-        <ArticleScrollBar />
-        <Header liveEntries={liveStripEntries} />
-        <div className="flex flex-col items-center justify-center flex-1 px-4 text-center">
-          <h1 className="font-display text-[28px] md:text-[36px] font-bold text-text-main mb-3">We&apos;ll be right back</h1>
-          <p className="font-copy text-[15px] md:text-[17px] text-text-muted max-w-md">The Polytechnic is currently under maintenance. Please check back shortly.</p>
-        </div>
-        <Footer />
-      </main>
-    );
-  }
-
-  const recentPool = dedupeArticles([
-    ...newsArticlesRaw,
-    ...featuresArticlesRaw,
-    ...sportsArticlesRaw,
-    ...opinionArticlesRaw,
-  ]);
-
-  // Check for aries grid JSON with left/right column data
-  const ariesGrid = layout.skeleton === 'aries' && layout.grid && typeof layout.grid === 'object' && !Array.isArray(layout.grid) && 'lead' in layout.grid
-    ? layout.grid as { lead?: number | null; leadImportant?: boolean; left?: (number | null)[]; right?: (number | null)[]; bottom?: (number | null)[] }
-    : null;
-
-  type TopStories = { lead: NonNullable<typeof mainArticle>; list: NonNullable<typeof mainArticle>[]; heroLeft?: NonNullable<typeof mainArticle>[]; heroRight?: NonNullable<typeof mainArticle>[]; bottomRow?: (NonNullable<typeof mainArticle> | null)[]; leadImportant?: boolean };
-  let topStories: TopStories;
-
-  if (ariesGrid) {
-    // Aries mode: build left/right columns from grid JSON
-    const resolveIds = (ids: (number | null)[] | undefined) =>
-      (ids || []).map((id) => id ? layoutArticleMap.get(id) ?? null : null);
-    const heroLeft = resolveIds(ariesGrid.left);
-    const heroRight = resolveIds(ariesGrid.right);
-    const bottomRow = resolveIds(ariesGrid.bottom);
-    topStories = {
-      lead: mainArticle,
-      list: [...heroLeft, ...heroRight].filter((article): article is NonNullable<typeof mainArticle> => article !== null),
-      heroLeft: fillArticles(
-        heroLeft.filter((article): article is NonNullable<typeof mainArticle> => article !== null),
-        recentPool,
-        heroLeft.filter((article) => article !== null).length || 2,
-        [mainArticle.id],
-      ),
-      heroRight: fillArticles(
-        heroRight.filter((article): article is NonNullable<typeof mainArticle> => article !== null),
-        recentPool,
-        heroRight.filter((article) => article !== null).length || 2,
-        [mainArticle.id, ...heroLeft.filter((article): article is NonNullable<typeof mainArticle> => article !== null).map(a => a.id)],
-      ),
-      ...(bottomRow.length > 0 ? { bottomRow } : {}),
-      leadImportant: !!ariesGrid.leadImportant,
-    };
-  } else {
-    // Legacy: 4 fixed hero slots
-    const topStoryList = fillArticles(
-      [
-        getLayoutArticle(layout.top1),
-        getLayoutArticle(layout.top2),
-        getLayoutArticle(layout.top3),
-        getLayoutArticle(layout.top4),
-      ],
-      recentPool,
-      4,
-      [mainArticle.id],
-    );
-    topStories = { lead: mainArticle, list: topStoryList };
-  }
-
-  // Exclude all articles already shown in the hero from the section blocks,
-  // including those fillArticles auto-filled, not just the pinned ones.
-  const heroArticleIds = new Set<string>([
-    String(topStories.lead.id),
-    ...(topStories.heroLeft || []).map((a) => String(a.id)),
-    ...(topStories.heroRight || []).map((a) => String(a.id)),
-    ...(topStories.list || []).map((a) => String(a.id)),
-    ...(topStories.bottomRow || []).filter((a) => a !== null).map((a) => String(a.id)),
-  ]);
-  const ariesSectionBlocks = await renderSections(heroArticleIds);
-
   return (
     <main className="min-h-screen bg-bg-main transition-colors duration-300">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\u003c') }} />
       <ArticleScrollBar />
-        <Header liveEntries={liveStripEntries} />
-      <FrontPage
-        topStories={topStories}
-        layoutName={layout.skeleton === 'taurus' ? 'taurus' : 'aries'}
-        sectionBlocks={ariesSectionBlocks}
-      />
+      <Header liveEntries={liveStripEntries} />
+      <div className="w-full bg-bg-main text-text-main transition-colors duration-300">
+        <div className="mx-auto max-w-[1280px] px-4 pb-14 md:px-6 xl:px-[30px]">
+          <HomeTop content={top} />
+          <HomeSections payload={payload} above={top.above} newsPins={homeNewsPins} />
+        </div>
+      </div>
       <Footer />
+      {pickedLayout && <TempLayoutPicker current={pickedLayout} />}
     </main>
   );
 }

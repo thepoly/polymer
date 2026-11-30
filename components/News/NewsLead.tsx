@@ -62,7 +62,7 @@ const zoomedSizes = (sizes: string, frames: LeadFrames) => {
 };
 
 /** "Name/The Polytechnic" for staff photographers; write-in credits as typed */
-function photoCredit(article: ComponentArticle): string | null {
+export function photoCredit(article: ComponentArticle): string | null {
   if (!article.imagePhotographer) return null;
   return article.imagePhotographerId != null
     ? `${article.imagePhotographer}/The Polytechnic`

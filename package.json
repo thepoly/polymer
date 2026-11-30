@@ -54,7 +54,8 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-window": "^2.2.7",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
@@ -64,6 +65,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-window": "^2.0.0",
+    "@types/three": "^0.187.0",
     "esbuild": "^0.25.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.7",

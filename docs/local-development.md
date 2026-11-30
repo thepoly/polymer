@@ -56,6 +56,8 @@ will prompt you to create the first admin user.
 | `PLAYWRIGHT_WEB_SERVER_COMMAND` | `pnpm dev` | What Playwright runs to bring the app up |
 | `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | unset | PostHog client key. Without it, analytics is fully disabled. |
 | `NEXT_PUBLIC_POSTHOG_HOST` | `https://t.poly.rpi.edu` | PostHog ingest host |
+| `POSTHOG_PERSONAL_API_KEY` / `POSTHOG_PROJECT_ID` | unset | Read-only PostHog key (`query:read`) and project id for the homepage's Most Read. Without them it shows the newest stories. |
+| `POSTHOG_API_HOST` | `https://us.posthog.com` | Where Most Read sends its PostHog queries |
 | `INTERNAL_PUSH_SECRET` | unset | Shared secret between the article hook and `/api/push/send`. Without it the hook becomes a no-op. |
 | `FCM_SERVICE_ACCOUNT_JSON` | unset | Raw JSON of a Firebase service account. Without it, FCM sends are no-ops. |
 | `PAYLOAD_DISABLE_PUSH` | unset | Set to `1` to disable Payload's dev-mode `db.push` (run migrations manually) |

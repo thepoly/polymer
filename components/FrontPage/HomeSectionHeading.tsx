@@ -18,7 +18,8 @@ export default function HomeSectionHeading({
   /** For the section's aria-labelledby */
   id: string;
   title: string;
-  href: string;
+  /** The section page; none for a heading with nowhere to go (no chevron) */
+  href?: string;
   /** No space under the bar: something hangs from it (Sports' score strip) */
   flush?: boolean;
 }) {
@@ -26,6 +27,11 @@ export default function HomeSectionHeading({
     // Phones: the bar runs edge to edge, past the page's 16px side padding,
     // like the lead photo under it; the text keeps its place
     <h2 id={id} className={`-mx-4 border-b-[3px] border-accent px-4 sm:mx-0 sm:px-0 ${flush ? "" : "mb-5 md:mb-3"}`}>
+      {!href ? (
+        <span className="block pb-2.5 font-copy text-[40px] font-medium leading-[0.95] tracking-[-0.01em] text-text-main md:pb-1.5 md:text-[44px]">
+          {title}
+        </span>
+      ) : (
       <TransitionLink
         href={href}
         className="group flex items-end justify-between gap-4 pb-2.5 md:pb-1.5 text-text-main transition-colors hover:text-accent"
@@ -40,6 +46,7 @@ export default function HomeSectionHeading({
           &rsaquo;
         </span>
       </TransitionLink>
+      )}
     </h2>
   );
 }
