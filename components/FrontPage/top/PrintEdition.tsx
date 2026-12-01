@@ -390,7 +390,8 @@ export default function PrintEdition({ issue, compact = false }: { issue: PrintI
 
   const half = (side: Spread["left"], key: string) => {
     if (side === "info") return <IssueCard key={key} issue={issue} />;
-    if (side === "end") return <EndCard key={key} onRestart={() => goSpread(0)} />;
+    // Riffles back to the front page (usePageTurn's rewind)
+    if (side === "end") return <EndCard key={key} onRestart={wide.rewind} />;
     if (!side) return <div key={key} />;
     return <PageImage key={key} page={side} issue={issue} priority={false} />;
   };

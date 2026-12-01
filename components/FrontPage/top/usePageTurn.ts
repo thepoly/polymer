@@ -61,6 +61,25 @@ const FLICK = 0.35; // px per ms
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const easeIn = (t: number) => t * t * t;
+const linear = (t: number) => t;
+
+/**
+ * Rewind: ms per sheet at full speed. The first sheet eases in over three
+ * of these and the last eases out over three, which keeps the speed even
+ * where one sheet hands over to the next (a cubic ease is 3x as fast at its
+ * fast end). About 1.5s in all for a 12-page issue.
+ */
+const REWIND_BUDGET_MS = 1500;
+const rewindStep = (sheets: number) => Math.min(180, Math.max(110, REWIND_BUDGET_MS / (sheets + 4)));
+/** Longest the rewind waits for pages to load before jumping instead */
+const REWIND_LOAD_MS = 1500;
+
+function decodeImage(url: string) {
+  const img = new Image();
+  img.src = url;
+  return img.decode().catch(() => undefined);
+}
 
 /** Waits until the images in `el` have decoded (or half a second), then a frame */
 async function imagesSettled(el: HTMLElement) {
@@ -262,6 +281,55 @@ export function usePageTurn(options: Options) {
   const next = useCallback(() => request(1), [request]);
   const prev = useCallback(() => request(-1), [request]);
 
+  /**
+   * Back to position 0 by turning every sheet back in one run, as if
+   * riffling the paper back to its front. The sheets hand over without a
+   * stop: the first eases in, the middle ones turn at an even speed, the
+   * last eases out (rewindStep). Every sheet and the pages beneath them load
+   * first, so no turn waits mid-run; if they can't (no WebGL, reduced
+   * motion, a page that won't load in time), it jumps there at once.
+   */
+  const rewind = useCallback(async () => {
+    if (busy.current || drag.current) return;
+    const { index, setIndex, faces } = live.current;
+    if (index <= 0) return;
+    const e = engine.current;
+    const sheets = Array.from({ length: index }, (_, i) => index - 1 - i);
+    const jump = () => setIndex(0);
+    if (!e || window.matchMedia("(prefers-reduced-motion: reduce)").matches || sheets.some((a) => !faces(a))) return jump();
+
+    busy.current = true;
+    queued.current = 0;
+    const loads = sheets.flatMap((a) => {
+      const f = faces(a)!;
+      return [e.load(f.front), f.back ? e.load(f.back) : null, ...f.under.map(decodeImage)];
+    });
+    const ready = await Promise.race([
+      Promise.all(loads).then(() => true, () => false),
+      new Promise<boolean>((r) => setTimeout(() => r(false), REWIND_LOAD_MS)),
+    ]);
+    if (!ready || engine.current !== e) {
+      busy.current = false;
+      return jump();
+    }
+
+    const step = rewindStep(sheets.length);
+    const shape = { ...AUTO_SHAPE, tilt: -AUTO_SHAPE.tilt };
+    for (let i = 0; i < sheets.length; i++) {
+      const only = sheets.length === 1;
+      const first = i === 0;
+      const last = i === sheets.length - 1;
+      const ease = only ? easeInOut : first ? easeIn : last ? easeOut : linear;
+      const ms = only ? 760 : first || last ? step * 3 : step;
+      begin(sheets[i], 1, shape);
+      await animate(1, 0, ms, ease, shape);
+    }
+    await finish(0);
+    // Turns asked for mid-rewind (keys, clicks) are dropped, not played after it
+    queued.current = 0;
+    busy.current = false;
+  }, [animate, begin, finish]);
+
   const onPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
     suppressClick.current = false;
     if (busy.current || !e.isPrimary || e.button !== 0) return;
@@ -370,6 +438,7 @@ export function usePageTurn(options: Options) {
     pair,
     next,
     prev,
+    rewind,
     gesture: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onClickCapture, onDragStart },
   };
 }
