@@ -36,6 +36,9 @@ import {
   type HomeNewsPinStatus,
   type HomeNewsStory,
 } from '@/lib/homeNews';
+import { PitchPositionsEditor, pitchInfoOf, type PitchMediaInfo, type PitchPhotoInfo } from '@/components/admin/PitchPositionsEditor';
+import { NO_PITCH_POSITIONS } from '@/lib/pitchPhoto';
+import { NO_HOME_NEWSLETTER, readHomeNewsletter, type HomeNewsletterSetting } from '@/lib/homeNewsletter';
 import './layout-editor.css';
 
 // ---------------------------------------------------------------------------
@@ -1407,6 +1410,90 @@ function PoolDropZone({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * The homepage newsletter box's photo (components/FrontPage/top/NewsletterSignup):
+ * drop a story to use its featured photo, then place it per screen below.
+ * Empty, the box uses the Get involved page's photo. Saved in
+ * `sectionLayouts.newsletter` (lib/homeNewsletter.ts).
+ */
+function NewsletterPhotoEditor({
+  preview,
+  missing,
+  positions,
+  onClear,
+  onPositions,
+}: {
+  preview: PitchPhotoInfo | null;
+  /** The saved photo couldn't be loaded (deleted from Media); the page falls back */
+  missing: boolean;
+  positions: HomeNewsletterSetting['positions'];
+  onClear: () => void;
+  onPositions: (next: HomeNewsletterSetting['positions']) => void;
+}) {
+  const { isOver, setNodeRef } = useDroppable({ id: 'drop-newsletter-photo', data: { slotId: 'newsletter-photo' } });
+  return (
+    <div className="le-section-editor" style={{ borderColor: '#6b7280' }}>
+      <div className="le-section-editor-header">
+        <div className="le-section-editor-title">
+          <span className="le-section-dot-lg" style={{ background: '#6b7280' }} />
+          <span>Newsletter box</span>
+        </div>
+      </div>
+      <div className="le-section-editor-body">
+        <div
+          ref={setNodeRef}
+          className={`le-tau-slot le-tau-slot-feature ${isOver ? 'le-cell-over' : ''} ${preview ? 'le-cell-filled' : ''}`}
+          style={{ maxWidth: 360 }}
+        >
+          <div className="le-tau-slot-label">Photo</div>
+          {(preview || missing) && (
+            <button className="le-tau-slot-clear" onClick={onClear} title="Remove photo">✕</button>
+          )}
+          {preview ? (
+            <div className="le-tau-slot-preview">
+              <div className="le-tau-slot-image">
+                <img src={preview.url} alt="" />
+              </div>
+              {preview.title && (
+                <div className="le-cell-text">
+                  <div className="le-cell-author">From: {preview.title}</div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="le-cell-empty">
+              <div className="le-cell-empty-inner">
+                <span>
+                  {missing
+                    ? 'The picked photo was deleted: the box uses the Get involved photo'
+                    : 'Drop a story to use its photo (empty: the Get involved photo)'}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+        {preview && (
+          <PitchPositionsEditor
+            photo={preview}
+            positions={positions}
+            onChange={onPositions}
+            page="/"
+            pageName="home"
+            heading="Newsletter photo position"
+            labelClassName="le-tau-slot-label"
+            boxSelector="[data-newsletter-box]"
+          />
+        )}
+        <div className="le-section-editor-hint">
+          The box asking readers to join the newsletter waitlist, second in the top&rsquo;s left column (after the lead on
+          phones and tablets). Its photo stays put while the page scrolls past, as on Get involved. Press Save to keep a new
+          photo or position.
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Main Editor
 // ---------------------------------------------------------------------------
@@ -1416,6 +1503,8 @@ export function LayoutEditor() {
   const [grid, setGrid] = useState<GridRow[]>([]);
   const [aries, setAries] = useState<AriesData>({ ...EMPTY_ARIES });
   const [sectionLayouts, setSectionLayouts] = useState<AllSectionLayouts>({ ...EMPTY_SECTION_LAYOUTS });
+  const [newsletter, setNewsletter] = useState<HomeNewsletterSetting>(NO_HOME_NEWSLETTER);
+  const [newsletterPreview, setNewsletterPreview] = useState<PitchPhotoInfo | null>(null);
   const [articles, setArticles] = useState<ArticleData[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -1573,6 +1662,17 @@ export function LayoutEditor() {
               }
             }
             setSectionLayouts(loaded);
+          }
+
+          // The newsletter box's photo and its positions
+          const nl = readHomeNewsletter(sectionLayoutsData);
+          setNewsletter(nl);
+          // A photo that won't load shows as missing in its slot, not as a failed editor
+          if (nl.photo != null) {
+            const media = await fetch(`/api/media/${nl.photo}?depth=0`)
+              .then((r) => (r.ok ? (r.json() as Promise<PitchMediaInfo>) : null))
+              .catch(() => null);
+            if (media) setNewsletterPreview(pitchInfoOf(media));
           }
         }
       } catch (err) { setError('Failed to load data'); console.error(err); } finally { setLoading(false); }
@@ -1813,6 +1913,27 @@ export function LayoutEditor() {
       return;
     }
 
+    // The newsletter box takes the story's featured photo; the story stays where it is
+    if (overData?.slotId === 'newsletter-photo') {
+      const dragged = activeData.article as ArticleData;
+      const image = dragged.featuredImage;
+      const media = image && typeof image === 'object' ? (image as PitchMediaInfo & { id?: number }) : null;
+      const info = media?.id ? pitchInfoOf(media, dragged.plainTitle) : null;
+      if (!media?.id || !info) {
+        setError(`"${dragged.plainTitle || 'Untitled'}" has no featured image, so it can't give the newsletter box its photo.`);
+        return;
+      }
+      const photoId = media.id;
+      setNewsletter((prev) => ({
+        photo: photoId,
+        positions: prev.photo === photoId ? prev.positions : { ...NO_PITCH_POSITIONS },
+      }));
+      setNewsletterPreview(info);
+      setError(null);
+      markDirty();
+      return;
+    }
+
     if (!overData?.cellId) return;
 
     const targetCellId = overData.cellId as string;
@@ -1961,13 +2082,15 @@ export function LayoutEditor() {
     try {
       // Save section layouts — preserve array length so extra slots auto-fill on frontend.
       // Trim only trailing zeros (slots removed by user), keep internal zeros (empty = auto-fill).
-      const cleanSectionLayouts: Record<string, SectionLayoutData> = {};
+      const cleanSectionLayouts: Record<string, SectionLayoutData | HomeNewsletterSetting> = {};
       for (const sec of SECTION_NAMES) {
         const pins = [...sectionLayouts[sec].pinnedArticles];
         // Remove trailing zeros only
         while (pins.length > 0 && pins[pins.length - 1] === 0) pins.pop();
         cleanSectionLayouts[sec] = { skeleton: sectionLayouts[sec].skeleton, pinnedArticles: pins };
       }
+      // Not a section: the newsletter box's photo (lib/homeNewsletter.ts), kept here so no migration is needed
+      cleanSectionLayouts.newsletter = newsletter;
 
       const layoutName = 'Homepage Layout';
       const commonFields = { name: layoutName, sectionLayouts: cleanSectionLayouts };
@@ -2287,6 +2410,23 @@ export function LayoutEditor() {
                 {grid.length > 0 && <RowPresets onAdd={addRow} />}
               </>
             )}
+
+            <div className="le-section-editors">
+              <NewsletterPhotoEditor
+                preview={newsletterPreview}
+                missing={newsletter.photo != null && !newsletterPreview}
+                positions={newsletter.positions}
+                onClear={() => {
+                  setNewsletter({ photo: null, positions: { ...NO_PITCH_POSITIONS } });
+                  setNewsletterPreview(null);
+                  markDirty();
+                }}
+                onPositions={(next) => {
+                  setNewsletter((prev) => ({ ...prev, positions: next }));
+                  markDirty();
+                }}
+              />
+            </div>
 
             {/* Section layouts */}
             <div className="le-section-editors">

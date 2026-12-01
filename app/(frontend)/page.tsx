@@ -10,6 +10,7 @@ import { HOME_TOP_DEFAULT_LAYOUT, isHomeTopLayout, type HomeTopLayout } from "@/
 // TEMP (remove before merging #182), with `devLayout` below
 import TempLayoutPicker from "@/components/FrontPage/top/TempLayoutPicker";
 import { loadHomeTop } from "@/lib/homeTopData";
+import { readHomeNewsletter } from "@/lib/homeNewsletter";
 import { type LiveArticleStripEntry } from "@/components/LiveStrip";
 import { formatRelativeTime } from "@/components/LiveArticle/relativeTime";
 import { getPayload } from "payload";
@@ -188,7 +189,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
 
   // The top (Layout I; rules in lib/homeTop.ts), then the section blocks,
   // which skip every story the top shows
-  const top = await loadHomeTop(payload, pickedLayout ?? HOME_TOP_DEFAULT_LAYOUT, { leadId: getPinnedLeadId(layout) });
+  const top = await loadHomeTop(payload, pickedLayout ?? HOME_TOP_DEFAULT_LAYOUT, {
+    leadId: getPinnedLeadId(layout),
+    newsletter: readHomeNewsletter(layout?.sectionLayouts),
+  });
   const homeNewsPins = readHomeNewsPins(layout?.sectionLayouts);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://poly.rpi.edu';

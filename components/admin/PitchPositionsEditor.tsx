@@ -32,9 +32,9 @@ export const pitchInfoOf = (m: PitchMediaInfo, title?: string): PitchPhotoInfo |
     ? { url: m.url, title: title ?? (m.alt || undefined), width: m.width, height: m.height, focalX: m.focalX ?? 50, focalY: m.focalY ?? 50 }
     : null
 
-/** Brings the pitch box showing at this screen size into the middle of the framed page */
-function scrollToPitch(win: Window) {
-  const box = [...win.document.querySelectorAll<HTMLElement>('[data-pitch]')].find((el) => el.getClientRects().length > 0)
+/** Brings the box showing at this screen size into the middle of the framed page */
+function scrollToBox(win: Window, selector: string) {
+  const box = [...win.document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0)
   if (!box) return
   const rect = box.getBoundingClientRect()
   win.scrollTo({ top: Math.max(0, rect.top + win.scrollY - (win.innerHeight - rect.height) / 2) })
@@ -48,6 +48,7 @@ export function PitchPositionsEditor({
   pageName,
   heading = 'Pitch photo position',
   labelClassName,
+  boxSelector = '[data-pitch]',
 }: {
   photo: PitchPhotoInfo
   positions: PitchPositions
@@ -59,18 +60,21 @@ export function PitchPositionsEditor({
   heading?: string
   /** The editor's own slot-label class, so the heading matches its other slots */
   labelClassName: string
+  /** How to find the box in the framed page: PhotoPitch's `data-pitch` unless another box is placed (the homepage newsletter) */
+  boxSelector?: string
 }) {
   const aim = `${photo.focalX}% ${photo.focalY}%`
   const vars = JSON.stringify(pitchPositionVars(positions, aim))
   const apply = useCallback(
     (doc: Document) => {
-      doc.querySelectorAll<HTMLElement>('[data-pitch]').forEach((box) => {
+      doc.querySelectorAll<HTMLElement>(boxSelector).forEach((box) => {
         for (const [name, value] of Object.entries(JSON.parse(vars) as Record<string, string>)) box.style.setProperty(name, value)
         swapPhotos(box, photo.url)
       })
     },
-    [vars, photo.url],
+    [vars, photo.url, boxSelector],
   )
+  const home = useCallback((win: Window) => scrollToBox(win, boxSelector), [boxSelector])
   const focal: PhotoPosition = { x: photo.focalX, y: photo.focalY, zoom: 1 }
   return (
     <div style={{ marginTop: 16 }}>
@@ -90,7 +94,7 @@ export function PitchPositionsEditor({
             src={page}
             title={`${screen.label} preview of the ${pageName} page`}
             apply={apply}
-            home={scrollToPitch}
+            home={home}
             homeLabel="Show the box"
             onChange={(next) => onChange({ ...positions, [screen.key]: next })}
             onReset={() => onChange({ ...positions, [screen.key]: null })}

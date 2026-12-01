@@ -696,3 +696,32 @@ html.standalone-pwa body::after {
   .archive-loading-wave { animation-duration: 4s, 12s; }
   .archive-loading-row { animation: none; opacity: 0.7; }
 }
+
+/* ── Homepage newsletter box: the sign-up rainbow ──
+   After a reader signs up, PolyWave sweeps a wave through "The Poly
+   newsletter" and marks each letter it lifts `data-poly-rainbow`. Each
+   letter sits a step further round the colour wheel (`--i`, its place), and
+   the whole heading's hue turns slowly (`--poly-hue`, animated on the
+   heading's letters' wrapper once `data-joined`), so the rainbow flows until
+   the page is left or reloaded. `--poly-l` is the lightness PolyWave sets:
+   bright on the photo's dark tint, deeper on the page. Reduced motion: a
+   still rainbow. */
+@property --poly-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes poly-rainbow-flow {
+  to { --poly-hue: 360; }
+}
+[data-poly-root][data-joined] {
+  animation: poly-rainbow-flow 9s linear infinite;
+}
+[data-poly-rainbow] {
+  /* The 0 fallback keeps a still rainbow where --poly-hue can't animate (no @property) */
+  color: hsl(calc(var(--poly-hue, 0) + var(--i) * 21) 92% var(--poly-l, 60%));
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-poly-root][data-joined] { animation: none; }
+}

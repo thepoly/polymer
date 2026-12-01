@@ -4,7 +4,8 @@ The homepage is being rebuilt for the December launch. Its new shape, top to
 bottom:
 
 1. **The top**: recent and highlighted stories from every section, in one
-   of four layouts (I to IV), then the print edition band (see
+   of four layouts (I to IV), then a band of Get Involved and a photo story
+   (see
    [The top](#the-top) below). `/` shows Layout I (since 2026-11-30); the
    old skeletons (Aries, Gemini, the custom grid) no longer render.
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
@@ -40,7 +41,7 @@ and the band under them. What changes is the arrangement of the stories:
 
 | Layout | For | Computers |
 | --- | --- | --- |
-| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones and tablets get it at the end of the top). Left: two photo stories, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) between two photo stories. Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
+| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones and tablets get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) between two photo stories. Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
 | II | Photo day | The lead (photo, headline, summary) with two photo stories under it; rail: three headlines, then Most Read |
 | III | Two big stories | Two leads side by side, three headlines under them; rail: two headlines, then Most Read |
 | IV | One huge story | The lead's photo across the page (as tall as the window allows with the headline still on the first screen), headline left, summary right; under it three columns of a photo story over a headline, and Most Read |
@@ -87,18 +88,59 @@ of readership data: a 24-hour list was too thin (the top story had 10
 readers), and counting only finished reads (85% scrolled) gave nearly the
 same order from a seventh of the data.
 
-**The band** (every layout): the print edition (`PrintEdition.tsx`) beside
-the newsletter sign-up (in Layout I, whose top holds the print edition,
-just the newsletter and the links side by side, headed "Stay Connected"), tips ("Send the newsroom a tip" mails
-news@poly.rpi.edu; op-eds go to `/submit`; "Join The Poly" to
-`/get-involved`) and social links (Instagram, X, Facebook, as on
-`/contact`). The print edition shows two facing pages on tablets and
+**The band** (every layout, `ReaderBand.tsx`; replaced "Stay Connected"
+and its tips and social links on 2026-11-30): no heading, a rule above.
+Computers use the top's 3-6-3 columns: Get Involved on the left ("Join The
+Poly", "Write, shoot or design for the paper", a red "Get involved" button
+to `/get-involved`), the newest photo story in the middle (its photo beside
+its kicker, headline, byline and summary); the right is empty for now (the
+newsletter moved into the top on 2026-12-01; to be filled later). The
+photo story is
+the newest published Features story whose kicker makes it one
+(`departmentOf`, as on `/features`) with a photo and not already in the
+top; the section blocks below skip it. Tablets: the photo story across,
+Get Involved under it. Phones: one after another.
+
+**The newsletter box** (`NewsletterSignup.tsx` + `NewsletterForm.tsx`) is
+second in Layout I's left column, and right after the lead on phones and
+tablets (edge to edge on phones). It's a window onto a photo pinned to the
+screen, as on Get involved (`components/PhotoWindow`). Editors pick the
+photo in the Homepage Layout editor's "Newsletter box" panel (drop a story
+to use its featured photo) and place it per screen with the same phone,
+tablet and computer previews as the Features and Opinion pitch photos
+(`PitchPositionsEditor`, finding the box by `data-newsletter-box`). It's
+saved in the layout's `sectionLayouts.newsletter` JSON
+(`lib/homeNewsletter.ts`; no migration). With no photo picked, or the
+picked one deleted, the box shows the Get involved page's photo at that
+page's positions. On a dark tint: "Coming soon",
+"The Poly newsletter", then one ruled line: the email ("Your email") on a
+hairline with "Notify me →" in small capitals at its end, no boxes.
+While the reader types, a wave runs back and forth through "The Poly",
+turning letters red; leaving the field or scrolling turns them back white
+(`PolyWave.tsx`). The address is checked before it's sent
+(`lib/newsletterEmail.ts`, the same check the API makes), with the problem
+said in plain words under the line. A sign-up sets off a rainbow wave
+through the whole heading, which then stays a slowly flowing rainbow until
+the page is left or reloaded (globals.css, poly-rainbow). The newsletter
+hasn't launched, so this is a waitlist (2026-12-01): the form posts to
+`POST /api/newsletter`, which checks the address, lowercases it, skips
+duplicates and a hidden honeypot field without saying so, rate-limits each
+IP to 5 tries per 10 minutes, and stores it in the `newsletter-signups`
+collection. Admins and the EIC see the list in the admin to export it once
+an email service is chosen. Layouts II to IV don't show it on computers.
+
+**The print edition** (`PrintEdition.tsx`) is in Layout I's top only,
+under the two photo stories below the lead (moved above them on
+2026-11-30, back under them on 2026-12-01); layouts II to IV show none. It shows two facing pages on tablets and
 computers (the front page opens on the right with a plain card on the left:
 "Current edition", then the volume and edition large, then the date; its
 type scales with the card; the last page closes with a "Past issues" card
 linking the Folsom Library's scanned print archive (`lib/printArchive.ts`,
 shared with `/archive` and the Student Senate list; point it at an on-site
 `/print` page once past issues live in the CMS) and back to the front page,
+which riffles every sheet back in one continuous run, about 1.5s, easing in
+and out (`usePageTurn`'s `rewind`; it jumps instead with reduced motion,
+without WebGL, or if the pages don't load within 1.5s),
 on the right) and one page on phones. Under the pages: the page count, then
 "Full screen" (the reader) and "PDF" (a download). No grey, no buttons on
 the cards (2026-11-30: the issue is not weekly, so no "this week").
@@ -129,8 +171,8 @@ yet; arrows and swipe change them there.
 - **Print issue**: `lib/printIssue.ts` reads a hand-rendered issue from
   `public/print-prototype/` (kept out of git). Editors will upload each
   week's PDF in the CMS, with the pages rendered to images on upload.
-- **Newsletter**: the form says the newsletter is launching soon and sends
-  nothing, until an email service is chosen.
+- **Newsletter**: the box collects a waitlist (`newsletter-signups`); the
+  newsletter itself waits on an email service, then the list is exported.
 - **Editor**: picking the layout and pinning stories, in the Homepage
   Layout editor, replacing the zodiac skeletons.
 

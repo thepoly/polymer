@@ -9,16 +9,16 @@ import { leadDate, recentAge } from "@/utils/articleDates";
 import type { HomeTopContent } from "@/lib/homeTopData";
 import type { Article } from "../types";
 import { Byline } from "../Byline";
-import HomeSectionHeading from "../HomeSectionHeading";
 import MostRead from "./MostRead";
 import NewsletterSignup from "./NewsletterSignup";
 import PrintEdition from "./PrintEdition";
-import ReaderLinks from "./ReaderLinks";
+import ReaderBand from "./ReaderBand";
 import { Kicker, LeadStory, PhotoStory, RailStory, TextStory } from "./TopStory";
 
 /**
  * The homepage's top: the editors' chosen layout (I to IV, lib/homeTop.ts),
- * then the print edition band. docs/homepage.md has the full description.
+ * then the band under it (Get Involved and a photo story: ReaderBand).
+ * docs/homepage.md has the full description.
  *
  * Computers get the layout's own arrangement; phones and tablets get one
  * shared arrangement for every layout (the lead, then the rest as a list),
@@ -36,7 +36,15 @@ const STORY_FLEX = "2,1.3333";
 /** I's outer columns are narrow, so their photos may go as tall as square to meet the middle */
 const SIDE_FLEX = "1.7778,1";
 const colRule = "lg:border-l lg:border-rule lg:pl-6";
-const stack = "flex flex-col [&>*+*]:mt-5 [&>*+*]:border-t [&>*+*]:border-rule [&>*+*]:pt-5";
+/**
+ * A column of items with a rule between each. An item marked `data-bare`
+ * (something with its own edge: the newsletter's photo box, Most Read under
+ * its red-ruled heading, the print edition's paper) gets no rule above or
+ * below it, just the gap: a rule beside an edge only doubles it (2026-12-01).
+ */
+const stack =
+  "flex flex-col [&>*+*]:mt-5 [&>*+*]:border-t [&>*+*]:border-rule [&>*+*]:pt-5 " +
+  "[&>[data-bare]]:border-t-0 [&>[data-bare]]:pt-0 [&>[data-bare]+*]:border-t-0 [&>[data-bare]+*]:pt-0";
 
 const present = (list: (Article | undefined)[]) => list.filter((a): a is Article => Boolean(a));
 
@@ -52,7 +60,7 @@ function InPrint({ id, issue }: { id: string; issue: NonNullable<HomeTopContent[
   );
 }
 
-/** Layouts whose top holds the print edition, so the band under it doesn't */
+/** Layouts whose top holds the print edition (the others show none) */
 const PRINT_IN_TOP: ReadonlySet<HomeTopContent["layout"]> = new Set(["i"]);
 
 /** A photo story in I's narrow outer columns; a headline if no photo story was left to fill it */
@@ -67,20 +75,28 @@ function SideColumnStory({ article }: { article: Article }) {
 /**
  * I: three columns, the lead in the middle (Daily Bruin style). Middle: the
  * lead's kicker and headline over its photo, two photo stories side by side,
- * then the print edition (compact). Left: two photo stories, then a headline without its photo. Right:
+ * then the print edition (compact). Left: a photo story, the newsletter box
+ * (NewsletterSignup), a photo story, then a headline without its photo. Right:
  * a compact Most Read between two photo stories.
  */
 function LayoutI({ content }: { content: HomeTopContent }) {
-  const { plan, mostRead, printIssue } = content;
+  const { plan, mostRead, printIssue, newsletterPhoto } = content;
   const left = present([plan["left-0"], plan["left-1"], plan["left-2"]]);
   const under = present([plan["under-0"], plan["under-1"]]);
+  const leftStory = (a: Article, i: number) =>
+    i < 2 ? <SideColumnStory key={a.id} article={a} /> : <TextStory key={a.id} article={a} />;
   return (
     <BalanceColumns
       when="(min-width: 1024px)"
       className="grid grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)] gap-x-6"
     >
       <div data-balance-col suppressHydrationWarning className={stack}>
-        {left.map((a, i) => (i < 2 ? <SideColumnStory key={a.id} article={a} /> : <TextStory key={a.id} article={a} />))}
+        {left.slice(0, 1).map(leftStory)}
+        {/* Wrapped so the stack's gap sits outside the photo box, not inside it */}
+        <div data-bare>
+          <NewsletterSignup photo={newsletterPhoto} />
+        </div>
+        {left.slice(1).map((a, i) => leftStory(a, i + 1))}
       </div>
       <div data-balance-col suppressHydrationWarning className={`flex flex-col ${colRule}`}>
         <div className={stack}>
@@ -94,13 +110,19 @@ function LayoutI({ content }: { content: HomeTopContent }) {
               ))}
             </div>
           )}
-          {printIssue && <InPrint id="home-print" issue={printIssue} />}
+          {printIssue && (
+            <div data-bare>
+              <InPrint id="home-print" issue={printIssue} />
+            </div>
+          )}
         </div>
       </div>
       <div data-balance-col suppressHydrationWarning className={`flex flex-col ${colRule}`}>
         <div className={stack}>
           {plan["right-0"] && <SideColumnStory article={plan["right-0"]} />}
-          <MostRead id="home-most-read" articles={mostRead} compact />
+          <div data-bare>
+            <MostRead id="home-most-read" articles={mostRead} compact />
+          </div>
           {plan["right-1"] && <SideColumnStory article={plan["right-1"]} />}
         </div>
       </div>
@@ -261,7 +283,7 @@ const DESKTOP = { i: LayoutI, ii: LayoutII, iii: LayoutIII, iv: LayoutIV } as co
  * then Most Read. Without Most Read, tablets split the list over both columns.
  */
 function CompactTop({ content }: { content: HomeTopContent }) {
-  const { plan, mostRead, layout, printIssue } = content;
+  const { plan, mostRead, layout, printIssue, newsletterPhoto } = content;
   const leads = present(layout === "iii" ? [plan.lead, plan["lead-2"]] : [plan.lead]);
   const leadIds = new Set(leads.map((a) => String(a.id)));
   const rest = present(Object.values(plan)).filter((a) => !leadIds.has(String(a.id)));
@@ -273,6 +295,8 @@ function CompactTop({ content }: { content: HomeTopContent }) {
           <LeadStory article={a} size={layout === "iv" ? "banner" : "lead"} sizes={LEAD_SIZES} />
         </div>
       ))}
+      {/* Phones: edge to edge, as the Get involved page's windows are */}
+      <NewsletterSignup id="home-newsletter-compact" photo={newsletterPhoto} className="max-md:mx-[calc(50%_-_50vw)]" />
       {mostRead.length > 0 ? (
         <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
           <div className={stack}>
@@ -283,7 +307,7 @@ function CompactTop({ content }: { content: HomeTopContent }) {
           <MostRead
             id="home-most-read-compact"
             articles={mostRead}
-            className="mt-8 border-t border-rule pt-6 md:mt-0 md:border-l md:border-t-0 md:pl-8 md:pt-0"
+            className="mt-8 md:mt-0 md:border-l md:border-rule md:pl-8"
           />
         </div>
       ) : (
@@ -304,38 +328,11 @@ function CompactTop({ content }: { content: HomeTopContent }) {
         </div>
       )}
       {PRINT_IN_TOP.has(layout) && printIssue && (
-        <div className="border-t border-rule pt-6">
+        <div>
           <InPrint id="home-print-compact" issue={printIssue} />
         </div>
       )}
     </div>
-  );
-}
-
-/**
- * Print edition beside the newsletter, tips and social links. In layouts
- * that hold the print edition in the top (I), just the newsletter and the
- * links, side by side.
- */
-function PrintBand({ content }: { content: HomeTopContent }) {
-  const printIssue = PRINT_IN_TOP.has(content.layout) ? null : content.printIssue;
-  return (
-    <section aria-labelledby="home-print-heading" className="mt-10 md:mt-8 lg:mt-9">
-      <HomeSectionHeading id="home-print-heading" title={printIssue ? "In Print" : "Stay Connected"} />
-      <div className={`grid grid-cols-1 gap-8 ${printIssue ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10" : ""}`}>
-        {printIssue && <PrintEdition issue={printIssue} />}
-        <div className={`grid grid-cols-1 gap-7 md:grid-cols-2 ${printIssue ? "lg:flex lg:flex-col lg:justify-center lg:gap-8" : "lg:gap-10"}`}>
-          <NewsletterSignup />
-          <div
-            className={`flex flex-col gap-6 border-t border-rule pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0 ${
-              printIssue ? "lg:border-l-0 lg:border-t lg:pl-0 lg:pt-7" : "lg:pl-10"
-            }`}
-          >
-            <ReaderLinks />
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -351,7 +348,7 @@ export default function HomeTop({ content }: { content: HomeTopContent }) {
           <CompactTop content={content} />
         </div>
       </div>
-      <PrintBand content={content} />
+      <ReaderBand photoStory={content.photoStory} />
     </div>
   );
 }

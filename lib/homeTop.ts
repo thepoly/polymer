@@ -1,7 +1,7 @@
 // The homepage's top: the layouts editors choose between (I to IV) and how
 // their story slots fill. Every layout has the same right-hand rail (Most
-// Read), and the same band under it (the print edition, the newsletter, tips
-// and social links); what changes is how the stories above are arranged.
+// Read), and the same band under it (Get Involved, the newest photo story,
+// the newsletter); what changes is how the stories above are arranged.
 //
 // Slots fill from the newest published stories in every section: the slots
 // that show a photo take the newest stories that have one, leads first, and
