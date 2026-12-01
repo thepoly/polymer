@@ -151,6 +151,8 @@ export default function ThemeProvider({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Chrome's autofill (picking a saved email, say) sends keydown events with no `key`
+      if (typeof event.key !== "string") return;
       const key = normalizeKonamiKey(event.key);
       const currentIndex = konamiIndexRef.current;
 

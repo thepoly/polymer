@@ -129,13 +129,16 @@ export default function StaffBoard({ rows }: { rows: BoardMember[][] }) {
       (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isTyping(event.target)) return
+      // Chrome's autofill sends keydown events with no `key`
+      if (isTyping(event.target) || typeof event.key !== 'string') return
       down.add(event.key.toLowerCase())
       if (CHORD.every((key) => down.has(key))) {
         setFaces(assignFaces(rows, (member) => member.title))
       }
     }
-    const onKeyUp = (event: KeyboardEvent) => down.delete(event.key.toLowerCase())
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (typeof event.key === 'string') down.delete(event.key.toLowerCase())
+    }
     // A window blur mid-chord would otherwise leave keys stuck down.
     const onBlur = () => down.clear()
 
