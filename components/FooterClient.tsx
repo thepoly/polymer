@@ -51,8 +51,8 @@ export default function FooterClient({
   return (
     <footer className={`safe-area-bottom bg-bg-main ${flush ? "" : "mt-3"}`}>
       <div className="safe-area-mobile-page-x mx-auto max-w-[1280px] md:px-6 xl:px-[30px]">
-        {/* The same line as the header's rule: same weight and colour, and
-            like its square caps it runs half its weight past each side (a
+        {/* The header rule's colour (its weight: see Footer.tsx), and like
+            its square caps it runs half its weight past each side (a
             translate, since Chrome snaps half-pixel offsets) */}
         <div
           className="bg-rule-strong origin-left dark:bg-[#DDDDDD]"

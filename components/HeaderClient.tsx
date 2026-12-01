@@ -669,7 +669,7 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
                   {primaryNavItems.map((item) => (
                     <span
                       key={item.label}
-                      className="py-0.5 text-[16px] font-semibold uppercase tracking-[0.08em] text-accent"
+                      className="py-0.5 text-[18px] font-semibold uppercase tracking-[0.08em] text-accent"
                     >
                       {item.label}
                     </span>
@@ -691,7 +691,7 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
                       onFocus={() => prefetchLink(item.href)}
                       // No color fade on the active link: it swaps with the
                       // red copy the instant a slide ends
-                      className={`relative py-0.5 text-[16px] font-semibold uppercase tracking-[0.08em] ${
+                      className={`relative py-0.5 text-[18px] font-semibold uppercase tracking-[0.08em] ${
                         active
                           ? "text-accent group-data-[sliding]/sections:text-text-main"
                           : "text-text-main transition-colors hover:text-accent"

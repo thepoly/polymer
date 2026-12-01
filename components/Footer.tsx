@@ -10,8 +10,11 @@ export default async function Footer({ flush = false }: { flush?: boolean } = {}
       volume={edition.volume}
       edition={edition.issue}
       flush={flush}
-      // Same weight as the header's rule (Theme → header animation → line weight)
-      lineWeight={theme.headerAnimation.lineWeight}
+      // Half again the header rule's weight (Theme → header animation → line
+      // weight): the header's 1px rule usually straddles two device pixels on
+      // scaled screens, so the footer's, drawn as a box, read thinner at the
+      // same weight (2026-12-01)
+      lineWeight={theme.headerAnimation.lineWeight * 1.5}
     />
   )
 }
