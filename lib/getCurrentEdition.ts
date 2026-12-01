@@ -108,10 +108,35 @@ async function countPublishedWeeksBetween(fromStart: Date, untilStart: Date): Pr
 }
 
 /**
- * Compute the edition (volume + issue) as of `now`.
- * Defaults to `new Date()`.
+ * How long an edition is reused before it's counted again. The count only
+ * covers weeks before the current one, so it changes once a week (or when a
+ * story is backdated into an earlier week). The header and footer both show
+ * it on every page, and counting reads every story's date since the anchor,
+ * so before 2026-12-01 each page read them two to five times.
  */
-export async function getCurrentEdition(now: Date = new Date()): Promise<Edition> {
+const REUSE_MS = 10 * 60 * 1000
+
+let reused: { week: number; at: number; edition: Promise<Edition> } | null = null
+
+/**
+ * Compute the edition (volume + issue) as of `now`.
+ * Defaults to `new Date()`. Reused for REUSE_MS within the same week.
+ */
+export function getCurrentEdition(now: Date = new Date()): Promise<Edition> {
+  const week = weekStart(now).getTime()
+  const at = Date.now()
+  if (reused && reused.week === week && at - reused.at < REUSE_MS) return reused.edition
+  const edition = countEdition(now)
+  const entry = { week, at, edition }
+  reused = entry
+  // A failed count isn't kept: the next page tries again
+  edition.catch(() => {
+    if (reused === entry) reused = null
+  })
+  return edition
+}
+
+async function countEdition(now: Date): Promise<Edition> {
   const currentWeekStart = weekStart(now)
   // Delta = #published weeks strictly between the anchor week and the current week
   const delta = await countPublishedWeeksBetween(ANCHOR_WEEK_START, currentWeekStart)

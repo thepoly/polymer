@@ -4,7 +4,7 @@ import { collectPages } from './collectPages'
 import type { Article as ComponentArticle } from '@/components/FrontPage/types'
 import { STUDENT_GOV, matchesKicker, type StudentGovBody, type TimelineItem } from '@/components/News/studentGov'
 import { entryKey } from '@/components/News/timelinePage'
-import { dropDuplicateStories } from '@/components/News/studentGovTerms'
+import { dropDuplicateStories, troyDayKey } from '@/components/News/studentGovTerms'
 
 export const ARTICLE_SELECT = {
   title: true,
@@ -35,21 +35,45 @@ export async function getStudentGovTimeline(
   payload: Payload,
   body: StudentGovBody,
   limit: number | null,
-  {
-    hidden = new Set(),
-    included = [],
-  }: {
-    /** `entryKey`s hidden in the page editor; left out of the result */
-    hidden?: ReadonlySet<string>
-    /** Article ids added from the archive in the page editor */
-    included?: readonly number[]
-  } = {},
+  options: TimelineOptions = {},
 ): Promise<TimelineItem[]> {
+  return hydrateTimeline(payload, await getStudentGovTimelineEntries(payload, body, limit, options))
+}
+
+type TimelineOptions = {
+  /** `entryKey`s hidden in the page editor; left out of the result */
+  hidden?: ReadonlySet<string>
+  /** Article ids added from the archive in the page editor */
+  included?: readonly number[]
+}
+
+/** A timeline entry before its story is loaded: an article's id and date, or a whole update */
+export type TimelineEntry = Awaited<ReturnType<typeof getStudentGovTimelineEntries>>[number]
+
+/**
+ * The timeline's entries in order (getStudentGovTimeline's rules), with
+ * articles as ids and dates only: a timeline page shows one term's stories
+ * but needs every entry's date for its terms and their counts, so it loads
+ * only the viewed term's stories (hydrateTimeline). Every entry is a
+ * published article with a slug, so each one loads.
+ */
+export async function getStudentGovTimelineEntries(
+  payload: Payload,
+  body: StudentGovBody,
+  limit: number | null,
+  { hidden = new Set(), included = [] }: TimelineOptions = {},
+) {
   const meta = STUDENT_GOV[body]
-  // Scan lightweight candidates to EOF: neither false-positive kickers nor
-  // duplicate archive copies may consume a visible slot or erase older terms.
+  // The timeline pages (no limit) scan the lightweight candidates to EOF:
+  // neither false-positive kickers nor duplicate archive copies may consume a
+  // visible slot or erase older terms. The boxes (a limit) need only the
+  // newest few, so they stop once there are enough, with room for hidden
+  // entries, and the day they end on is finished (see newestMatching). Only
+  // the newest updates can reach a box either, so they stop at the same count.
+  const enough = limit === null ? Infinity : limit + hidden.size + 1
+  const updatePageSize = Number.isFinite(enough) ? enough : 500
   const [articles, extra, updates] = await Promise.all([
-    collectPages((page) => payload.find({
+    newestMatching((page, pageSize) => payload.find({
       collection: 'articles',
       where: {
         and: [
@@ -59,11 +83,11 @@ export async function getStudentGovTimeline(
         ],
       },
       sort: ['-publishedDate', '-id'],
-      limit: 500,
+      limit: pageSize,
       page,
       depth: 0,
       select: ARTICLE_CANDIDATE_SELECT,
-    }), (doc) => matchesKicker(body, doc.kicker)),
+    }), (doc) => matchesKicker(body, doc.kicker), enough),
     included.length > 0
       ? collectPages((page) => payload.find({
           collection: 'articles',
@@ -79,11 +103,11 @@ export async function getStudentGovTimeline(
         collection: 'student-gov-updates',
         where: { body: { equals: body } },
         sort: ['-date', '-id'],
-        limit: 500,
+        limit: updatePageSize,
         page,
         depth: 0,
         select: { title: true, blurb: true, date: true },
-      }))
+      }), undefined, enough)
       // Table may not exist yet (before the migration runs)
       .catch(() => []),
   ])
@@ -98,18 +122,53 @@ export async function getStudentGovTimeline(
     id: doc.id, title: extractTextFromLexical(doc.title),
     date: doc.publishedDate || doc.createdAt, hasImage: Boolean(doc.featuredImage),
   }))
-  const ranked = [
+  return [
     ...stories.map(doc => ({ kind: 'article' as const, id: doc.id, date: doc.publishedDate || doc.createdAt })),
     ...updates.map(doc => ({ kind: 'update' as const, ...doc })),
   ].filter((item) => !hidden.has(entryKey(item.kind, item.id)))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, limit ?? undefined)
-  const hydrated = await getArticlesById(payload, ranked.filter(item => item.kind === 'article').map(item => item.id))
-  return ranked.flatMap((item): TimelineItem[] => {
+}
+
+/** Timeline entries with their stories loaded (authors, photos); an article that no longer loads is left out */
+export async function hydrateTimeline(payload: Payload, entries: TimelineEntry[]): Promise<TimelineItem[]> {
+  const hydrated = await getArticlesById(payload, entries.filter(item => item.kind === 'article').map(item => item.id))
+  return entries.flatMap((item): TimelineItem[] => {
     if (item.kind === 'update') return [item]
     const article = hydrated.get(item.id)
     return article ? [{ ...item, article }] : []
   })
+}
+
+/**
+ * Newest-first candidates `accept` takes, read a page at a time: all of them
+ * when `enough` is Infinity, else until `enough` are found and the day the
+ * last of those falls on is finished. Copies of one story share their day
+ * (`storyKey`), and which copy dropDuplicateStories keeps depends on all of
+ * them, so a day is never cut in half. Before 2026-12-01 the boxes read
+ * every candidate (about 250 per body) to show three.
+ */
+export async function newestMatching<T extends { publishedDate?: string | null; createdAt: string }>(
+  fetchPage: (page: number, pageSize: number) => Promise<{ docs: T[]; hasNextPage?: boolean }>,
+  accept: (doc: T) => boolean,
+  enough: number,
+): Promise<T[]> {
+  // A box needs about four, so a page of ten (or twice what's needed) rarely
+  // needs a second; the timeline pages read everything in big pages
+  const pageSize = Number.isFinite(enough) ? Math.max(10, enough * 2) : 500
+  const docs: T[] = []
+  let lastDay: string | null = null
+  for (let page = 1; ; page += 1) {
+    const result = await fetchPage(page, pageSize)
+    for (const doc of result.docs) {
+      const day = troyDayKey(doc.publishedDate || doc.createdAt)
+      if (lastDay !== null && day !== lastDay) return docs
+      if (!accept(doc)) continue
+      docs.push(doc)
+      if (docs.length === enough) lastDay = day
+    }
+    if (!result.hasNextPage || result.docs.length === 0) return docs
+  }
 }
 
 /** Published articles by id (for pinned boxes), keyed by id */

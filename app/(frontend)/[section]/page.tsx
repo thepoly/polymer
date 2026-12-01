@@ -48,9 +48,13 @@ import { getSectionSeoDescription, getSeo } from '@/lib/getSeo';
 
 export const revalidate = 60;
 
-// Slots the news layout can place (columns + "More in News"). The page prefers
-// recent stories but backfills to this many so no column comes up empty.
-const NEWS_LAYOUT_CAPACITY = 26;
+// Newest News stories to read for /news. The page places only a handful from
+// this list (the lead, up to two strips under it, three more on tablets); the
+// topic rows, Senate / Executive Board boxes and pins load their own. The rest
+// is room for stories the boxes or pins already show, which the list skips.
+// It was 200 until 2026-12-01: reading that many (with authors and photos)
+// was most of the page's render time in development.
+const NEWS_STORY_POOL = 30;
 
 type Args = {
   params: Promise<{
@@ -165,9 +169,6 @@ export default async function SectionPageRoute({ params }: Args) {
   const isOpinion = section === 'opinion';
   const isNews = section === 'news';
 
-  const eightWeeksAgo = new Date();
-  eightWeeksAgo.setDate(eightWeeksAgo.getDate() - 56);
-
   const articlesResponse = await payload.find({
     collection: 'articles',
     where: {
@@ -179,7 +180,7 @@ export default async function SectionPageRoute({ params }: Args) {
       },
     },
     sort: '-publishedDate',
-    limit: isNews ? 200 : isOpinion ? 63 : 30,
+    limit: isNews ? NEWS_STORY_POOL : isOpinion ? 63 : 30,
     // Opinion needs authors' headshots
     depth: isOpinion ? 2 : 1,
     select: {
@@ -206,23 +207,7 @@ export default async function SectionPageRoute({ params }: Args) {
     return renderPlaceholder('No articles found in this section yet.');
   }
 
-  const allFormattedArticles = articles.map((a) => formatArticle(a)).filter(Boolean) as ComponentArticle[];
-
-  // News prefers the last eight weeks, but backfills with older stories rather
-  // than leaving the section page empty over breaks.
-  let formattedArticles = allFormattedArticles;
-  let hasOlderNewsArticles = false;
-  if (isNews) {
-    const recent = allFormattedArticles.filter((a) => {
-      const iso = a.publishedDate || a.isoDate;
-      return Boolean(iso) && new Date(iso as string) >= eightWeeksAgo;
-    });
-    formattedArticles =
-      recent.length >= NEWS_LAYOUT_CAPACITY
-        ? recent
-        : allFormattedArticles.slice(0, Math.max(NEWS_LAYOUT_CAPACITY, recent.length));
-    hasOlderNewsArticles = allFormattedArticles.length > formattedArticles.length;
-  }
+  const formattedArticles = articles.map((a) => formatArticle(a)).filter(Boolean) as ComponentArticle[];
 
   // Fetch opinion page layout — pinned articles per column + editors choice
   let pinnedCol1: (ComponentArticle | null)[] = [];
@@ -355,55 +340,6 @@ export default async function SectionPageRoute({ params }: Args) {
           // silently skip if spotlight fetch fails
         }
       }
-    }
-  }
-
-  // Fetch news pinned articles — they lead the section page's centre column
-  let newsPinnedArticles: ComponentArticle[] = [];
-  if (isNews) {
-    try {
-      const layoutResponse = await payload.find({
-        collection: 'layout',
-        limit: 1,
-        depth: 0,
-        select: { sectionLayouts: true },
-      });
-      const layoutDoc = layoutResponse.docs[0] as { sectionLayouts?: Record<string, { pinnedArticles?: number[] }> } | undefined;
-      const pinnedIds = (layoutDoc?.sectionLayouts?.news?.pinnedArticles || []).filter(Boolean);
-
-      if (pinnedIds.length > 0) {
-        const pinnedResponse = await payload.find({
-          collection: 'articles',
-          where: {
-            and: [
-              { id: { in: pinnedIds } },
-              { _status: { equals: 'published' } },
-            ],
-          },
-          limit: pinnedIds.length,
-          depth: 1,
-          select: {
-            title: true,
-            slug: true,
-            subdeck: true,
-            featuredImage: true,
-            section: true,
-            kicker: true,
-            publishedDate: true,
-            createdAt: true,
-            authors: true,
-            writeInAuthors: true,
-            isFollytechnic: true,
-          },
-        });
-        const pinnedMap = new Map(pinnedResponse.docs.map((a) => [a.id, formatArticle(a)]));
-        // Keep the editor's pin order
-        newsPinnedArticles = pinnedIds
-          .map((id) => pinnedMap.get(id) ?? null)
-          .filter((a): a is ComponentArticle => a !== null);
-      }
-    } catch {
-      // Layout may not exist yet
     }
   }
 
@@ -584,8 +520,6 @@ export default async function SectionPageRoute({ params }: Args) {
           topicPins={newsTopicPins}
           bulletsHeadlinesOnly={newsBulletsHeadlinesOnly}
           studentGovBoxes={newsStudentGovBoxes}
-          pinnedArticles={newsPinnedArticles}
-          hasOlderArticles={hasOlderNewsArticles}
         />
       ) : (
         <SectionPage title={sectionTitle} articles={formattedArticles} />

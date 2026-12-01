@@ -120,8 +120,6 @@ export default function NewsPage({
   bulletsHeadlinesOnly?: boolean;
   /** Senate and Executive Board boxes, top one first */
   studentGovBoxes?: StudentGovBoxContent[];
-  pinnedArticles?: ComponentArticle[];
-  hasOlderArticles?: boolean;
 }) {
   // Government boxes claim their stories before automatic lead selection.
   const shown = new Set<number | string>();

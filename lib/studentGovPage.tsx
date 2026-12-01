@@ -36,7 +36,12 @@ import {
   type TimelinePageConfig,
   type TimelinePhoto,
 } from '@/components/News/timelinePage'
-import { getArticlesById, getStudentGovTimeline } from '@/lib/studentGovTimeline'
+import {
+  getArticlesById,
+  getStudentGovTimelineEntries,
+  hydrateTimeline,
+  type TimelineEntry,
+} from '@/lib/studentGovTimeline'
 import { getStoredTerms } from '@/lib/studentGovTerms'
 import { getArticleUrl } from '@/utils/getArticleUrl'
 import { focalObjectPosition } from '@/utils/focalPoint'
@@ -193,8 +198,10 @@ export async function StudentGovTimelinePage({ body, segment }: { body: StudentG
   const now = new Date()
   const today = troyDayKey(now)
   const page = await getPageConfig(payload, body)
+  // Every entry's date places the terms and counts their stories; only the
+  // viewed term's stories are loaded in full, below
   const [items, stored] = await Promise.all([
-    getStudentGovTimeline(payload, body, null, { hidden: new Set(page.hidden), included: page.included }),
+    getStudentGovTimelineEntries(payload, body, null, { hidden: new Set(page.hidden), included: page.included }),
     getStoredTerms(payload),
   ])
 
@@ -205,7 +212,7 @@ export async function StudentGovTimelinePage({ body, segment }: { body: StudentG
 
   // Each entry goes in the term whose first meeting it follows; anything
   // before the oldest term is left off
-  const termItems = terms.map((): TimelineItem[] => [])
+  const termItems = terms.map((): TimelineEntry[] => [])
   for (const item of items) {
     const i = termIndexOf(terms, item.date)
     if (i >= 0) termItems[i].push(item)
@@ -223,19 +230,16 @@ export async function StudentGovTimelinePage({ body, segment }: { body: StudentG
   }
   const term = terms[viewedIndex]
   const next = terms[viewedIndex + 1] ?? null
-  const viewedItems = termItems[viewedIndex]
 
-  // The election story linked from the GM Week marker, if it isn't already
-  // on the timeline
+  // The viewed term's stories, and the election story linked from the GM
+  // Week marker (on the timeline or not)
   const gmWeekStoryId = next?.gmWeekStoryId ?? null
-  let gmWeekStory: ComponentArticle | undefined
-  if (gmWeekStoryId !== null) {
-    const onTimeline = items.find((item) => item.kind === 'article' && Number(item.id) === gmWeekStoryId)
-    gmWeekStory =
-      onTimeline?.kind === 'article'
-        ? onTimeline.article
-        : (await getArticlesById(payload, [gmWeekStoryId])).get(gmWeekStoryId)
-  }
+  const [viewedItems, gmWeekStories] = await Promise.all([
+    hydrateTimeline(payload, termItems[viewedIndex]),
+    gmWeekStoryId !== null ? getArticlesById(payload, [gmWeekStoryId]) : null,
+  ])
+  const gmWeekStory: ComponentArticle | undefined =
+    gmWeekStoryId !== null ? gmWeekStories?.get(gmWeekStoryId) : undefined
   const gmWeekHref = gmWeekStory ? getArticleUrl(gmWeekStory) : null
 
   const media = await getChosenPhotos(payload, page, term.slug)
