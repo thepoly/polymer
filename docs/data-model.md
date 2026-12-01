@@ -113,6 +113,10 @@ One Senate or E-Board term, GM Week to GM Week: `body`, Senate `number`, `starts
 
 Short tracked links at `poly.rpi.edu/<path>`. `path` is one lowercase segment (validated against the site's own top-level routes in [`lib/redirects.ts`](../lib/redirects.ts)); `destination` is a full URL or a site-relative path. `middleware.ts` holds the table in memory (30s refresh), answers a match with a `302` + `Cache-Control: no-store`, and captures a `redirect_followed` PostHog event (`redirect_path`, `redirect_destination`, referrer, user agent, any `utm_*` params). Staff (`admin`, `eic`, `editor`) manage them in the admin.
 
+### `newsletter-signups` — [`collections/NewsletterSignups.ts`](../collections/NewsletterSignups.ts)
+
+The newsletter waitlist: emails readers leave in the homepage's newsletter box before the newsletter launches. `email` (email, unique, indexed, stored lowercase) and `source` (where they signed up, `homepage`), plus timestamps. Written only by `POST /api/newsletter` ([`app/api/newsletter/route.ts`](../app/api/newsletter/route.ts)), which validates the address, skips duplicates and a honeypot field, and rate-limits by IP; the collection's own `create` and `update` are closed. `admin` and `eic` read (to export the list once an email service is chosen); `admin` deletes. Migration `20261201_000000_add_newsletter_signups` (deploy batch 40).
+
 ### `device-tokens` — [`collections/DeviceTokens.ts`](../collections/DeviceTokens.ts)
 
 Registered Android FCM tokens. Schema:

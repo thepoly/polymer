@@ -92,6 +92,7 @@ import Theme from './collections/Theme.ts'
 import GetInvolvedPage from './collections/GetInvolvedPage.ts'
 import DeviceTokens from './collections/DeviceTokens.ts'
 import Redirects from './collections/Redirects.ts'
+import NewsletterSignups from './collections/NewsletterSignups.ts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -126,7 +127,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Logos, Articles, LiveArticles, JobTitles, Layout, OpinionPageLayout, FeaturesPageLayout, SportsPageLayout, NewsPageLayout, StudentGovUpdates, StudentGovTerms, Schools, StaffPageLayout, Submissions, EventSubmissions, DeviceTokens, Redirects],
+  collections: [Users, Media, Logos, Articles, LiveArticles, JobTitles, Layout, OpinionPageLayout, FeaturesPageLayout, SportsPageLayout, NewsPageLayout, StudentGovUpdates, StudentGovTerms, Schools, StaffPageLayout, Submissions, EventSubmissions, DeviceTokens, Redirects, NewsletterSignups],
   globals: [Theme, Seo, GetInvolvedPage],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
