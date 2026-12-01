@@ -279,6 +279,12 @@ function balance(root: HTMLElement | null) {
       const median = naturals[Math.floor(naturals.length / 2)];
       const line = floor <= ceiling ? Math.max(floor, Math.min(ceiling, median)) : floor;
       for (let i = 0; i < cols.length; i++) flexBy(cols[i], line - height(cols[i]));
+      // The line is an estimate: boxes side by side (two photos in a row)
+      // are counted as if stacked, so a column may not get down to it. The
+      // others then grow to meet the tallest as it actually ends.
+      let tallest = 0;
+      for (let i = 0; i < cols.length; i++) tallest = Math.max(tallest, height(cols[i]));
+      for (let i = 0; i < cols.length; i++) flexBy(cols[i], tallest - height(cols[i]));
     };
     const ends = () => {
       let tallest = cols[0];

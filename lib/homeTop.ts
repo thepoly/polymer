@@ -40,13 +40,14 @@ const slots = (prefix: string, count: number, photo: boolean): SlotSpec[] =>
 export const HOME_TOP_LAYOUT_SPECS: Record<HomeTopLayout, HomeTopLayoutSpec> = {
   i: {
     numeral: 'I',
-    use: 'Everyday: the lead in the middle, headline over its photo, two photo stories side by side underneath; two photo stories and a headline on the left; a compact Most Read between two photo stories on the right',
+    use: 'Everyday: the lead in the middle, headline over its photo, two photo stories side by side underneath; two photo stories and a headline on the left; a compact Most Read, two photo stories and a headline on the right',
     slots: [
       { id: 'lead', photo: true },
       ...slots('left', 2, true),
       ...slots('under', 2, true),
       ...slots('right', 2, true),
       { id: 'left-2', photo: false },
+      { id: 'right-2', photo: false },
     ],
     mostRead: true,
   },

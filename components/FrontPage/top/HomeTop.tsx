@@ -12,12 +12,10 @@ import { Byline } from "../Byline";
 import MostRead from "./MostRead";
 import NewsletterSignup from "./NewsletterSignup";
 import PrintEdition from "./PrintEdition";
-import ReaderBand from "./ReaderBand";
 import { Kicker, LeadStory, PhotoStory, RailStory, TextStory } from "./TopStory";
 
 /**
- * The homepage's top: the editors' chosen layout (I to IV, lib/homeTop.ts),
- * then the band under it (Get Involved and a photo story: ReaderBand).
+ * The homepage's top: the editors' chosen layout (I to IV, lib/homeTop.ts).
  * docs/homepage.md has the full description.
  *
  * Computers get the layout's own arrangement; phones and tablets get one
@@ -77,7 +75,7 @@ function SideColumnStory({ article }: { article: Article }) {
  * lead's kicker and headline over its photo, two photo stories side by side,
  * then the print edition (compact). Left: a photo story, the newsletter box
  * (NewsletterSignup), a photo story, then a headline without its photo. Right:
- * a compact Most Read between two photo stories.
+ * a compact Most Read, two photo stories, then a headline without its photo.
  */
 function LayoutI({ content }: { content: HomeTopContent }) {
   const { plan, mostRead, printIssue, newsletterPhoto } = content;
@@ -119,11 +117,12 @@ function LayoutI({ content }: { content: HomeTopContent }) {
       </div>
       <div data-balance-col suppressHydrationWarning className={`flex flex-col ${colRule}`}>
         <div className={stack}>
-          {plan["right-0"] && <SideColumnStory article={plan["right-0"]} />}
           <div data-bare>
             <MostRead id="home-most-read" articles={mostRead} compact />
           </div>
+          {plan["right-0"] && <SideColumnStory article={plan["right-0"]} />}
           {plan["right-1"] && <SideColumnStory article={plan["right-1"]} />}
+          {plan["right-2"] && <TextStory article={plan["right-2"]} />}
         </div>
       </div>
     </BalanceColumns>
@@ -348,7 +347,6 @@ export default function HomeTop({ content }: { content: HomeTopContent }) {
           <CompactTop content={content} />
         </div>
       </div>
-      <ReaderBand photoStory={content.photoStory} />
     </div>
   );
 }

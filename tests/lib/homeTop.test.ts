@@ -15,11 +15,11 @@ describe('planHomeTop', () => {
     expect([plan['rail-0']?.id, plan['rail-1']?.id, plan['rail-2']?.id]).toEqual([1, 4, 6])
   })
 
-  it('fills I’s photo slots in order (lead, left column, under the lead, right column) before its headline', () => {
+  it('fills I’s photo slots in order (lead, left column, under the lead, right column) before its headlines', () => {
     const plan = planHomeTop('i', pool)
     expect([plan.lead?.id, plan['left-0']?.id, plan['left-1']?.id, plan['under-0']?.id, plan['under-1']?.id, plan['right-0']?.id, plan['right-1']?.id]).toEqual([2, 3, 5, 6, 7, 8, 9])
     expect(plan['left-2']?.id).toBe(1)
-    expect(plan['right-2']).toBeUndefined()
+    expect(plan['right-2']?.id).toBe(4)
   })
 
   it('shows Most Read in every layout', () => {

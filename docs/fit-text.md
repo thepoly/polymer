@@ -159,6 +159,11 @@ the columns, where different sizes would read as a mistake), only:
    middle column's natural end (the median, so the photos change least) that
    every column can reach. If no line suits them all, they meet on the lowest
    line the tallest column can shrink to, and the others grow toward it.
+   That line is an estimate (two photos side by side in one column are
+   counted as if stacked, so the column can't always shrink to it), so the
+   others then grow again to meet the tallest column where it actually ends.
+   Without this, the homepage top's right column stopped ~45 px short
+   (2026-12-01).
 2. **Trim.** A column still more than `feather` px longer than the shortest
    drops its `data-balance-trim` content, and they meet again.
 3. **Spacing.** A leftover of `feather` px or less is spread through each

@@ -4,10 +4,9 @@ The homepage is being rebuilt for the December launch. Its new shape, top to
 bottom:
 
 1. **The top**: recent and highlighted stories from every section, in one
-   of four layouts (I to IV), then a band of Get Involved and a photo story
-   (see
-   [The top](#the-top) below). `/` shows Layout I (since 2026-11-30); the
-   old skeletons (Aries, Gemini, the custom grid) no longer render.
+   of four layouts, I to IV (see [The top](#the-top) below). `/` shows
+   Layout I (since 2026-11-30); the old skeletons (Aries, Gemini, the custom
+   grid) no longer render.
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
    order (all four built as of 2026-11-29; the old `SectionBlock` is gone).
    News has its own homepage pins; Sports and Features each show the top of
@@ -36,12 +35,12 @@ removed the same day.
 **Layouts** ([`lib/homeTop.ts`](../lib/homeTop.ts), drawn by
 [`components/FrontPage/top/HomeTop.tsx`](../components/FrontPage/top/HomeTop.tsx)).
 They share their parts on purpose: the story cards
-(`components/FrontPage/top/TopStory.tsx`), Most Read in the right-hand rail,
-and the band under them. What changes is the arrangement of the stories:
+(`components/FrontPage/top/TopStory.tsx`), and Most Read in the right-hand
+rail. What changes is the arrangement of the stories:
 
 | Layout | For | Computers |
 | --- | --- | --- |
-| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones and tablets get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) between two photo stories. Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
+| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones and tablets get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) at the top, two photo stories, then a headline (shown without its photo). Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
 | II | Photo day | The lead (photo, headline, summary) with two photo stories under it; rail: three headlines, then Most Read |
 | III | Two big stories | Two leads side by side, three headlines under them; rail: two headlines, then Most Read |
 | IV | One huge story | The lead's photo across the page (as tall as the window allows with the headline still on the first screen), headline left, summary right; under it three columns of a photo story over a headline, and Most Read |
@@ -88,18 +87,8 @@ of readership data: a 24-hour list was too thin (the top story had 10
 readers), and counting only finished reads (85% scrolled) gave nearly the
 same order from a seventh of the data.
 
-**The band** (every layout, `ReaderBand.tsx`; replaced "Stay Connected"
-and its tips and social links on 2026-11-30): no heading, a rule above.
-Computers use the top's 3-6-3 columns: Get Involved on the left ("Join The
-Poly", "Write, shoot or design for the paper", a red "Get involved" button
-to `/get-involved`), the newest photo story in the middle (its photo beside
-its kicker, headline, byline and summary); the right is empty for now (the
-newsletter moved into the top on 2026-12-01; to be filled later). The
-photo story is
-the newest published Features story whose kicker makes it one
-(`departmentOf`, as on `/features`) with a photo and not already in the
-top; the section blocks below skip it. Tablets: the photo story across,
-Get Involved under it. Phones: one after another.
+The band that sat under the top (Get Involved and the newest photo story,
+`ReaderBand.tsx`) was removed on 2026-12-01; git history has it.
 
 **The newsletter box** (`NewsletterSignup.tsx` + `NewsletterForm.tsx`) is
 second in Layout I's left column, and right after the lead on phones and
