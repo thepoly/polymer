@@ -36,7 +36,7 @@ export default async function HomeSections({
     loadHomeOpinion(payload, above).catch(leftOut("Opinion")),
   ]);
   return (
-    <div className="relative z-[0] mt-10 flex flex-col gap-10 md:mt-8 md:gap-8 lg:mt-9 lg:gap-9">
+    <div className="relative z-[0] mt-10 flex flex-col gap-[27px] md:mt-8 md:gap-[21px] lg:mt-9 lg:gap-6">
       {news && <HomeNews content={news} />}
       {sports && <HomeSports content={sports} />}
       {features && <HomeFeatures content={features} />}

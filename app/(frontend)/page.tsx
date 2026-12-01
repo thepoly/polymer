@@ -220,7 +220,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
       <ArticleScrollBar />
       <Header liveEntries={liveStripEntries} />
       <div className="w-full bg-bg-main text-text-main transition-colors duration-300">
-        <div className="mx-auto max-w-[1280px] px-4 pb-14 md:px-6 xl:px-[30px]">
+        <div className="mx-auto max-w-[1280px] px-4 md:px-6 md:pb-2 xl:px-[30px]">
           <HomeTop content={top} />
           <HomeSections payload={payload} above={top.above} newsPins={homeNewsPins} />
         </div>
