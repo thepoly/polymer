@@ -48,19 +48,49 @@ rail. What changes is the arrangement of the stories:
 Columns end on one line (`BalanceColumns`): photos change height, rail
 summaries show when there's room, and story summaries go when a column runs
 long; the lead keeps its summary. The lead's photo also gives way so its
-headline is on the first screen (`data-balance-fold`). Tablets (768 to
-1023px) get the computer layout shrunk to fit: laid out at the 976px a
-1024px window gives it, then CSS `zoom` (`components/FrontPage/top/TabletZoom.tsx`;
-on trial since 2026-12-01). The newsletter box's pinned photo and the print
-edition opt out of the zoom (both are placed by measurement), and the
-section blocks below aren't zoomed. Phones get one arrangement for every
-layout, in the computer layouts' order of rank (2026-12-01): the lead
-(both leads in III); two photo stories side by side (the layout's pair
-under the lead, else the first two with photos); one photo story across
-the page with its summary; the newsletter box; the other stories as plain
-headlines (no photos or summaries); a compact Most Read; then the print
-edition (Layout I). One copy per width, CSS-hidden; the lead photo has the
-same `sizes` in both so it loads once.
+headline is on the first screen (`data-balance-fold`).
+
+### Layout I at every width (final, 2026-12-02)
+
+- **Computers (1024px and up):** the three columns in the table above.
+- **Tablets (768 to 1023px):** the same three columns, shrunk to fit. The
+  top is laid out at the 976px a 1024px window gives it, then CSS `zoom`
+  scales it to the window (`components/FrontPage/top/TabletZoom.tsx`, about
+  0.74 on an iPad mini, 0.79 on an iPad Air). Tailwind's spacing is set in
+  px inside it (`--spacing: 4px`), because Safari doesn't zoom rem lengths;
+  `BalanceColumns` converts what it measures back to CSS px under a zoom.
+  The newsletter box's pinned photo and the print edition opt out of the
+  zoom (both are placed by measurement). The section blocks below aren't
+  zoomed. The top starts 28px under the date bar, the bar's own height.
+- **Phones (below 768px):** one column, in this order: the lead; two photo
+  stories side by side (the layout's pair under the lead, else the first
+  two with photos); a photo story across the page with its summary; a
+  voice piece; the newsletter box (edge to edge); Most Read (compact);
+  another photo story across the page (only a story with a photo fills
+  it); a second voice piece, so Most Read isn't next to the print edition;
+  the print edition. A slot with no fitting story is skipped, and phones
+  skip the stories left over (they aren't in the section blocks either).
+  The lead photo starts 14px under the date bar, half the bar's height.
+  Phone type is a size up from the computer cards (kickers 14px, lead
+  30px, pair headlines 19px, photo stories 22px, voice pieces 21px,
+  bylines 14px, Most Read 19px with 24px numbers).
+
+Layouts II to IV use the same tablet zoom, and on phones the same order,
+without the print edition. Each width gets its own copy of the top,
+CSS-hidden at the others; the lead photo has the same `sizes` in both so it
+loads once.
+
+**Voice pieces** ([`lib/opinionVoice.ts`](../lib/opinionVoice.ts)): opinion
+pieces in one writer's or the board's voice (Column, Opinion, Staff
+Editorial, Editorial Notebook, Editor's Notebook, Letter to the Editor,
+Endorsement). Every text-only story card in the top sets one with a large
+red opening quote mark beside it and an italic headline, at every width
+(48px of type's worth on computers and tablets, 56px on phones; drawn as an
+SVG, since iOS swapped the typed glyph). Top Hat, candidate profiles, the
+Poly's recommendations, Derby, Other and More never get it, and photo
+cards, leads, rail stories and Most Read keep their usual look. Kickers are
+always the story's own: a story without one shows none (never its section
+name).
 
 **Which stories.** The lead is the story editors pin as the lead in the
 Homepage Layout editor today (Gemini's lead, otherwise the main story Aries
@@ -99,8 +129,8 @@ The band that sat under the top (Get Involved and the newest photo story,
 `ReaderBand.tsx`) was removed on 2026-12-01; git history has it.
 
 **The newsletter box** (`NewsletterSignup.tsx` + `NewsletterForm.tsx`) is
-second in Layout I's left column, and right after the lead on phones
-(edge to edge). It's a window onto a photo pinned to the
+second in Layout I's left column, and after the first voice piece on phones
+(edge to edge, with 20px of padding above and below instead of 32px: `slim`). It's a window onto a photo pinned to the
 screen, as on Get involved (`components/PhotoWindow`). Editors pick the
 photo in the Homepage Layout editor's "Newsletter box" panel (drop a story
 to use its featured photo) and place it per screen with the same phone,
@@ -111,7 +141,9 @@ saved in the layout's `sectionLayouts.newsletter` JSON
 picked one deleted, the box shows the Get involved page's photo at that
 page's positions. On a dark tint: "Coming soon",
 "The Poly newsletter", then one ruled line: the email ("Your email") on a
-hairline with "Notify me →" in small capitals at its end, no boxes.
+hairline with "Notify me →" in small capitals at its end, no boxes. The
+heading sits evenly between them: about 18px between the letters above and
+below it, and the same to "You're on the list." after a sign-up.
 While the reader types, a wave runs back and forth through "The Poly",
 turning letters red; leaving the field or scrolling turns them back white
 (`PolyWave.tsx`). The address is checked before it's sent

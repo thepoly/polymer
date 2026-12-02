@@ -81,10 +81,12 @@ with the centered logo and switch to `Section | Title` after 100px of
 scrolling. Both tablet text links return to the section page. The same fixed
 button serves the photofeature hero and the article beneath it. The button opens the same
 `MobileMenuDrawer` as the mobile header and photofeature hero. It is a portalled
-modal dialog with a visible close button, section descriptions/current-section
-marker in rows with 12px vertical padding and a 72px minimum height,
-archive search, paper links, `/get-involved` link, dark-mode switch
-and colophon. The paper group leads with a large Get involved link, accent
+modal dialog with a visible close button, archive search (first, since
+2026-12-02), section descriptions/current-section marker in rows with 12px
+vertical padding and a 72px minimum height (10px and 64px on phones),
+paper links, `/get-involved` link, dark-mode switch and colophon. On phones
+the dark-mode switch is a small one in the drawer's top bar, beside "The
+Polytechnic"; tablets keep the full-width row above the colophon. The paper group leads with a large Get involved link, accent
 arrow and "Join the staff, submit an op-ed, or send a tip." description. A rule
 separates it from one row of uppercase About, Archives, Staff and Contact links,
 with decorative dot separators and 44px-tall targets. The row's type scales
@@ -105,17 +107,28 @@ footers: a typing field, accent underline and rainbow wave, submitting a GET
 request to `/search`.
 Drawer searches are site-wide; section footers retain their section filter.
 Submitting closes the drawer without returning focus to the menu trigger.
-The panel scrolls on short screens, with its footer last and split safe-area padding.
-Its lower area includes one latest published story on phones and three on tablets,
-across all sections, with section labels, regular-weight headlines and dates
-in Troy's time zone. The optional feed loads when a phone or tablet drawer opens, using
+Its footer comes last, with split safe-area padding.
+Its lower area holds the latest published stories across all sections, with
+section labels, regular-weight headlines and dates in Troy's time zone: up
+to five, dropped from the end until the panel no longer scrolls (checked
+again when the window changes height and once web fonts load), so tall
+screens show more and short ones fewer, down to none (the "Latest" heading
+then goes too). The colophon line goes before the last story does. Only a
+screen too short for the menu itself (an iPhone SE, a phone held sideways)
+still scrolls. The optional feed loads when a phone or tablet drawer opens, using
 the public collection API without credentials and selecting only summary
 fields. Requests are shared/cached for one minute; future/invalid items are
 excluded, and an empty or unavailable feed leaves the navigation usable.
 Both sizes share the feed cache. Story links close the modal.
 Opening moves focus inside; Tab stays in the dialog and the page behind is
-inert. Close restores prior inert/scroll state and focus, except when following
-a link or opening search. The 220ms swipe/slide uses the rendered panel width;
+inert. Close restores prior inert/scroll state and focus (to the button that
+opened it, without scrolling the page to it), except when following
+a link or opening search. Besides the header's button, tablets open it from
+the slim scrolled bar (`ScrolledMasthead`): once the phone-style header has
+scrolled off, that bar slides in as on computers, with the menu button
+before the date, a 200px logo and Advertise only from 900px wide so the
+logo stays centred. It opens the drawer through `components/siteMenu.ts`
+(an event `HeaderClient` listens for). The 220ms swipe/slide uses the rendered panel width;
 reduced motion disables transitions. Font tokens are carried across the portal
 to preserve article-local Follytechnic styling. The fixed article trigger
 closes the drawer on resize. Photofeatures support swipe-to-open through the

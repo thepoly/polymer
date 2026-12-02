@@ -114,6 +114,12 @@ Two consequences for anyone editing it:
 - The elements it changes are changed before React hydrates, so each needs
   `suppressHydrationWarning`.
 
+Inside a CSS `zoom` (the homepage top on tablets, `TabletZoom`), browsers
+measure in zoomed pixels but read heights it sets as CSS pixels. The routine
+compares the root's measured width with its CSS width once per run and
+divides every height it sets by that ratio (`unit`; 1 everywhere else), so
+photos land where it measured them.
+
 ### Using it
 
 Wrap the two columns in `<BalanceColumns when="(min-width: 1024px)">`
