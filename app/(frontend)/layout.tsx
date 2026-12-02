@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
 import HeaderTransitionProvider from "@/components/HeaderTransitionProvider";
+import { HEADER_INTRO_SEEN_COOKIE } from "@/components/headerAnimationRoutes";
 import SiteAnalytics, { AnalyticsUser } from "@/components/analytics/SiteAnalytics";
 import WebVitals from "@/components/analytics/WebVitals";
 import { cookies, headers } from "next/headers";
@@ -197,7 +198,7 @@ export default async function RootLayout({
         <ThemeProvider initialChoice={themeChoice} initialSystemDark={systemDarkGuess} logoSrcs={siteTheme.logoSrcs}>
           <SiteAnalytics user={analyticsUser} />
           <WebVitals />
-          <HeaderTransitionProvider>
+          <HeaderTransitionProvider introSeen={cookieStore.get(HEADER_INTRO_SEEN_COOKIE)?.value === "1"}>
             {children}
             <SearchOverlayHost />
           </HeaderTransitionProvider>

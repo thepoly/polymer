@@ -14,6 +14,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  HEADER_INTRO_SEEN_COOKIE,
   shouldAnimateHeaderTransition,
   shouldRenderAnimatedHeader,
 } from "@/components/headerAnimationRoutes";
@@ -80,23 +81,28 @@ function subscribeToHeaderAnimationSpeed(onStoreChange: () => void) {
 
 export default function HeaderTransitionProvider({
   children,
+  introSeen = false,
 }: {
   children: ReactNode;
+  /** The header line's intro already played this visit (HEADER_INTRO_SEEN_COOKIE): don't play it again */
+  introSeen?: boolean;
 }) {
   const pathname = usePathname() ?? "";
+  const [playsIntro] = useState(() => !introSeen && shouldRenderAnimatedHeader(pathname));
   const [animationKey, setAnimationKey] = useState(INITIAL_ANIMATION_KEY);
-  const [phase, setPhase] = useState<HeaderAnimationPhase>(() =>
-    shouldRenderAnimatedHeader(pathname) ? "shooting" : "idle",
-  );
+  const [phase, setPhase] = useState<HeaderAnimationPhase>(() => (playsIntro ? "shooting" : "idle"));
   const speed = useSyncExternalStore<HeaderAnimationSpeed>(
     subscribeToHeaderAnimationSpeed,
     getStoredHeaderAnimationSpeed,
     () => "initial",
   );
 
-  const phaseRef = useRef<HeaderAnimationPhase>(
-    shouldRenderAnimatedHeader(pathname) ? "shooting" : "idle",
-  );
+  const phaseRef = useRef<HeaderAnimationPhase>(playsIntro ? "shooting" : "idle");
+
+  // Once is enough: later front pages this visit open without the intro
+  useEffect(() => {
+    if (playsIntro) document.cookie = `${HEADER_INTRO_SEEN_COOKIE}=1; path=/; SameSite=Lax`;
+  }, [playsIntro]);
   const pendingNavigationRef = useRef(false);
   const pendingHrefRef = useRef<string | null>(null);
 
@@ -149,14 +155,13 @@ export default function HeaderTransitionProvider({
     clearAllTimers();
     pendingNavigationRef.current = false;
     pendingHrefRef.current = null;
-    if (phaseRef.current !== "shooting") {
-      phaseRef.current = "shooting";
-      setPhase("shooting");
-      setAnimationKey((prev) => prev + 1);
-      unlockAfterShoot();
-    }
+    // Leaving mid-intro ends it: the next page's header doesn't replay it
+    // (before 2026-12-01 it restarted the intro there)
+    phaseRef.current = "idle";
+    setPhase("idle");
+    markAnimationSeen();
     navigate(href);
-  }, [unlockAfterShoot]);
+  }, []);
 
   const triggerTransition = ({
     href,
