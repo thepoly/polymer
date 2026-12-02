@@ -308,11 +308,12 @@ function PhoneTwoUp({ children }: { children: React.ReactNode }) {
 /**
  * Phones, every layout, in the computer layouts' order of rank (2026-12-01):
  * the lead(s); two photo stories side by side (the pair under the lead on
- * a computer); one photo story across the page with its summary; the
- * newsletter box; Most Read (compact), so it isn't next to the print
- * edition; up to two voice pieces (lib/opinionVoice.ts: a red quote mark, italic); the print
- * edition. Phones skip the stories left over (2026-12-02: no plain
- * headlines between the newsletter box and Most Read). A pair needs two
+ * a computer); one photo story across the page with its summary; a voice
+ * piece (lib/opinionVoice.ts: a red quote mark, italic); the newsletter
+ * box; Most Read (compact); another photo story across the page (only a
+ * story with a photo fills it); a second voice piece, so Most Read isn't
+ * next to the print edition; the print edition (2026-12-02). Phones skip
+ * the stories left over. A pair needs two
  * stories with photos (the layout's pair, then any others); without them
  * the stories move down a rank.
  */
@@ -330,7 +331,8 @@ function CompactTop({ content }: { content: HomeTopContent }) {
   for (const a of rest) if (pairPick.length < 2 && withPhoto(a) && !pairPick.includes(a)) pairPick.push(a);
   const pair = pairPick.length === 2 ? pairPick.map((a) => take(a)!) : [];
   const feature = take(rest.find(withPhoto));
-  const voices = rest.filter((a) => !used.has(String(a.id)) && isVoicePiece(a)).slice(0, 2);
+  const secondFeature = take(rest.find(withPhoto));
+  const [voiceAbove, voiceBelow] = rest.filter((a) => !used.has(String(a.id)) && isVoicePiece(a));
   return (
     <div className={stack}>
       {leads.map((a) => (
@@ -344,6 +346,7 @@ function CompactTop({ content }: { content: HomeTopContent }) {
         </PhoneTwoUp>
       )}
       {feature && <PhotoStory article={feature} sizes="100vw" bylineSize="md" />}
+      {voiceAbove && <TextStory article={voiceAbove} summary={false} bylineSize="md" />}
       {/* Edge to edge, as the Get involved page's windows are */}
       <div data-bare>
         <NewsletterSignup id="home-newsletter-compact" photo={newsletterPhoto} slim className="mx-[calc(50%_-_50vw)]" />
@@ -353,9 +356,8 @@ function CompactTop({ content }: { content: HomeTopContent }) {
           <MostRead id="home-most-read-compact" articles={mostRead} compact />
         </div>
       )}
-      {voices.map((a) => (
-        <TextStory key={a.id} article={a} summary={false} bylineSize="md" />
-      ))}
+      {secondFeature && <PhotoStory article={secondFeature} sizes="100vw" bylineSize="md" />}
+      {voiceBelow && <TextStory article={voiceBelow} summary={false} bylineSize="md" />}
       {PRINT_IN_TOP.has(layout) && printIssue && (
         <div data-bare>
           <InPrint id="home-print-compact" issue={printIssue} />
