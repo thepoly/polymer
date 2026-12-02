@@ -17,10 +17,10 @@ export default async function Header({
   mobileTight?: boolean
   /**
    * Join following content directly to the mobile date/volume rule: on phones
-   * and tablets (true), or on phones only ("phone"), so the page sets its own
-   * space under the rule there.
+   * and tablets (true), on phones only ("phone") or on tablets only
+   * ("tablet"), so the page sets its own space under the rule there.
    */
-  flushMobileBottom?: boolean | "phone"
+  flushMobileBottom?: boolean | "phone" | "tablet"
   liveEntries?: LiveArticleStripEntry[]
 }) {
   const [theme, edition, weather] = await Promise.all([

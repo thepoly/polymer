@@ -22,6 +22,7 @@ import { HEADER_WAVE_CONVERGE, HEADER_WAVE_SVG_H, generateWaveFleet } from "@/li
 import { BAR_SLIDE_MS, measureBar, slideBar, type BarSpot } from "@/components/slidingBar";
 import { slideSectionBarIn, slideSectionBarOut } from "@/components/sectionBarTravel";
 import { navigateWithSectionSwipe } from "@/components/sectionSwipe";
+import { onSiteMenuOpen } from "@/components/siteMenu";
 const HOME_DARK_MODE_PROMPT_COOKIE = "home-dark-mode-prompt-seen";
 
 /**
@@ -107,9 +108,20 @@ function pickWeatherIcon(forecast: string): React.ComponentType<{ className?: st
   return Cloud;
 }
 
-export default function Header({ compact = false, mobileTight = false, flushMobileBottom = false, logoSrcs, headerAnimation = DEFAULT_HEADER_ANIMATION, volume, edition, liveEntries, weather }: { compact?: boolean; mobileTight?: boolean; flushMobileBottom?: boolean | "phone"; logoSrcs?: HeaderLogoSrcs; headerAnimation?: HeaderAnimationConfig; volume?: number | null; edition?: number | null; liveEntries?: LiveArticleStripEntry[]; weather?: HeaderWeather }) {
+export default function Header({ compact = false, mobileTight = false, flushMobileBottom = false, logoSrcs, headerAnimation = DEFAULT_HEADER_ANIMATION, volume, edition, liveEntries, weather }: { compact?: boolean; mobileTight?: boolean; flushMobileBottom?: boolean | "phone" | "tablet"; logoSrcs?: HeaderLogoSrcs; headerAnimation?: HeaderAnimationConfig; volume?: number | null; edition?: number | null; liveEntries?: LiveArticleStripEntry[]; weather?: HeaderWeather }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // The button that opened the menu, which gets focus back when it closes:
+  // this header's, or the slim scrolled bar's on tablets (ScrolledMasthead)
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(
+    () =>
+      onSiteMenuOpen((opener) => {
+        openerRef.current = opener;
+        setIsMobileMenuOpen(true);
+      }),
+    [],
+  );
   const [showDarkModePrompt, setShowDarkModePrompt] = useState(false);
   const currentDate = useCurrentDate();
   const { animationKey, phase, isAnimating, navigateImmediately, triggerTransition, suckDurationMs, shootDurationMs } = useHeaderTransition();
@@ -290,13 +302,16 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
 
   return (
     <>
-      <header data-site-header className={`${compact ? "sticky top-0" : ""} ${mobileTight ? "mobile-header-tight" : ""} ${flushMobileBottom === "phone" ? "max-md:pb-0!" : flushMobileBottom ? "max-lg:pb-0!" : ""} safe-area-top z-50 bg-bg-main lg:hidden`}>
+      <header data-site-header className={`${compact ? "sticky top-0" : ""} ${mobileTight ? "mobile-header-tight" : ""} ${flushMobileBottom === "phone" ? "max-md:pb-0!" : flushMobileBottom === "tablet" ? "md:max-lg:pb-0!" : flushMobileBottom ? "max-lg:pb-0!" : ""} safe-area-top z-50 bg-bg-main lg:hidden`}>
         <div className="mobile-chrome-header-inner safe-area-mobile-header-x mx-auto max-w-[1280px]">
             <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center">
             <div className="flex justify-start">
               <button
                 ref={menuButtonRef}
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                onClick={() => {
+                  openerRef.current = menuButtonRef.current;
+                  setIsMobileMenuOpen(!isMobileMenuOpen);
+                }}
                 aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isMobileMenuOpen}
                 aria-controls="mobile-menu"
@@ -353,10 +368,13 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
 
       <MobileMenuDrawer
         id="mobile-menu"
-        returnFocusRef={menuButtonRef}
+        returnFocusRef={openerRef}
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
-        onOpen={() => setIsMobileMenuOpen(true)}
+        onOpen={() => {
+          openerRef.current = menuButtonRef.current;
+          setIsMobileMenuOpen(true);
+        }}
         handleLinkClick={handleLinkClick}
         isDarkMode={isDarkMode}
         onThemeToggle={() => {

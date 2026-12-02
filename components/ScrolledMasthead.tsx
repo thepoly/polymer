@@ -4,23 +4,29 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mail, Search } from "lucide-react";
+import { Mail, Menu, Search } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { openSearchOverlay } from "@/components/SearchOverlayHost";
 import { prefersReducedMotion, requestGuidedScroll } from "@/lib/guidedScroll";
+import { openSiteMenu } from "@/components/siteMenu";
 
 /** Where the bar appears on a page without the desktop masthead */
 const FALLBACK_SHOW_AFTER_PX = 220;
 
 /**
- * True once the desktop masthead (logo, section links and the rule under
- * them, plus the live strip when there is one) has scrolled fully off the
- * top, so the two logos are never on screen together.
+ * True once the masthead has scrolled fully off the top, so the two logos
+ * are never on screen together: on computers the desktop masthead (logo,
+ * section links and the rule under them, plus the live strip when there is
+ * one), on tablets the phone-style header (logo, then the date under a rule).
  */
 function mastheadGone() {
   const rule = document.querySelector("header [data-section-rule]");
-  if (!rule || rule.getBoundingClientRect().height === 0) return window.scrollY > FALLBACK_SHOW_AFTER_PX;
-  return rule.getBoundingClientRect().bottom <= 0;
+  if (rule && rule.getBoundingClientRect().height > 0) return rule.getBoundingClientRect().bottom <= 0;
+  const header = Array.from(document.querySelectorAll("header[data-site-header]")).find(
+    (h) => h.getBoundingClientRect().height > 0,
+  );
+  if (header) return header.getBoundingClientRect().bottom <= 0;
+  return window.scrollY > FALLBACK_SHOW_AFTER_PX;
 }
 
 const AP_MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
@@ -45,8 +51,11 @@ const textLinkClass =
 
 /**
  * The slim bar that replaces the masthead once a reader scrolls past it, on
- * desktop widths: date, logo, then the Poly's accounts, Advertise, Submit and
- * search. Phones and tablets keep their own bars.
+ * tablets and computers: date, logo, then the Poly's accounts, Advertise,
+ * Submit and search. Tablets also get the menu button, before the date, and
+ * a tighter fit: a smaller logo, and Advertise only from 900px wide, so the
+ * logo stays centred on an iPad (the menu's Get involved covers
+ * advertising). Phones keep their own bar.
  */
 export default function ScrolledMasthead() {
   const [visible, setVisible] = useState(false);
@@ -81,7 +90,7 @@ export default function ScrolledMasthead() {
     <div
       // Slides down from above the window as the masthead leaves, and back
       // up as it returns. Reduced motion: it just appears.
-      className={`fixed top-0 left-0 right-0 z-[51] hidden border-b border-border-main bg-bg-main transition-[translate,visibility] motion-reduce:transition-none lg:block ${
+      className={`fixed top-0 left-0 right-0 z-[51] hidden border-b border-border-main bg-bg-main transition-[translate,visibility] motion-reduce:transition-none md:block ${
         visible
           ? "visible translate-y-0 duration-[240ms] ease-[cubic-bezier(0.2,0,0,1)]"
           : "invisible -translate-y-full duration-[180ms] ease-[cubic-bezier(0.4,0,1,1)]"
@@ -89,17 +98,30 @@ export default function ScrolledMasthead() {
       // Out of the tab order and the accessibility tree until it shows
       inert={!visible}
     >
-      <div className="mx-auto grid h-[56px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 xl:px-[30px]">
-        <span className="whitespace-nowrap font-meta text-[12px] font-medium uppercase tracking-[0.06em] text-text-main" suppressHydrationWarning>
-          {today}
-        </span>
+      <div className="mx-auto grid h-[56px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 lg:gap-6 xl:px-[30px]">
+        <div className="flex min-w-0 items-center">
+          {/* Tablets: the site menu (computers have the section links) */}
+          <button
+            type="button"
+            onClick={(e) => openSiteMenu(e.currentTarget)}
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-controls="mobile-menu"
+            className="-ml-3 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-text-main focus-visible:outline-2 focus-visible:outline-accent lg:hidden"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <span className="whitespace-nowrap font-meta text-[12px] font-medium uppercase tracking-[0.06em] text-text-main" suppressHydrationWarning>
+            {today}
+          </span>
+        </div>
 
-        <Link href="/" aria-label="The Polytechnic, home page" className="relative block h-[40px] w-[250px]">
+        <Link href="/" aria-label="The Polytechnic, home page" className="relative block h-[36px] w-[200px] lg:h-[40px] lg:w-[250px]">
           <Image src={logoSrc} alt="The Polytechnic" fill className="object-contain" />
         </Link>
 
-        <div className="flex items-center justify-end gap-5 whitespace-nowrap">
-          <div className="flex items-center gap-1">
+        <div className="flex items-center justify-end gap-3.5 whitespace-nowrap lg:gap-5">
+          <div className="flex items-center gap-0 lg:gap-1">
             <a href="https://www.instagram.com/rpipoly/" target="_blank" rel="noopener noreferrer" aria-label="The Poly on Instagram" className={iconLinkClass}>
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -119,7 +141,7 @@ export default function ScrolledMasthead() {
             </a>
           </div>
 
-          <Link href="/get-involved#advertise" onClick={openGetInvolvedAt("advertise")} className={textLinkClass}>
+          <Link href="/get-involved#advertise" onClick={openGetInvolvedAt("advertise")} className={`${textLinkClass} hidden min-[900px]:inline`}>
             Advertise
           </Link>
           <Link href="/get-involved#opinion" onClick={openGetInvolvedAt("opinion")} className={textLinkClass}>

@@ -245,8 +245,8 @@ export default function ArticleScrollBar({ title, richTitle, section, hideUntilS
   const toolbar = (
     <div
       ref={toolbarRef}
-      // Home mode hands desktop widths to ScrolledMasthead (below)
-      className={`fixed top-0 left-0 right-0 z-[51] bg-bg-main border-b border-border-main ${isHome ? 'lg:hidden' : ''}`}
+      // Home mode hands tablet and desktop widths to ScrolledMasthead (below)
+      className={`fixed top-0 left-0 right-0 z-[51] bg-bg-main border-b border-border-main ${isHome ? 'md:hidden' : ''}`}
       // Invisible until scrolled to: out of the tab order and the
       // accessibility tree until then too
       inert={(isHome || hideUntilScroll) && !visible}
