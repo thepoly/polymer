@@ -288,7 +288,9 @@ export function MobileMenuDrawer({
         if (!wasInert) element.removeAttribute('inert');
       }
       if (!skipFocusReturnRef.current && returnTarget?.isConnected && returnTarget.getClientRects().length > 0) {
-        returnTarget.focus();
+        // Without scrolling: a header button scrolled off the top would
+        // otherwise pull the page back up to it
+        returnTarget.focus({ preventScroll: true });
       }
     };
   }, [hydrated, isOpen, returnFocusRef]);
@@ -353,9 +355,30 @@ export function MobileMenuDrawer({
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close menu" className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-text-main ${focusStyle}`}>
             <X aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
           </button>
-          <span className="font-meta text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">The Polytechnic</span>
+          <span className="flex items-center gap-1">
+            <span className="font-meta text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">The Polytechnic</span>
+            {/* Phones: dark mode is a small switch up here, so the space
+                below goes to a latest story (tablets keep the full row) */}
+            <button
+              type="button"
+              role="switch"
+              aria-label="Dark mode"
+              aria-checked={isDarkMode}
+              onClick={onThemeToggle}
+              className={`flex h-11 shrink-0 cursor-pointer items-center gap-1.5 pl-2.5 text-text-main md:hidden ${focusStyle}`}
+            >
+              <Moon aria-hidden="true" className="h-4 w-4" />
+              <span aria-hidden="true" className={`relative h-5 w-8 rounded-full border ${isDarkMode ? 'border-accent bg-accent' : 'border-rule-strong'}`}>
+                <span className={`absolute left-[3px] top-[3px] h-3 w-3 rounded-full transition-transform motion-reduce:transition-none ${isDarkMode ? 'translate-x-3 bg-bg-main' : 'bg-text-main'}`} />
+              </span>
+            </button>
+          </span>
         </div>
         <div className="safe-area-mobile-drawer-content flex shrink-0 flex-col gap-[22px] pt-2">
+            <UnderlinedSearchForm
+              label="Search past issues"
+              onSubmit={() => { skipFocusReturnRef.current = true; onClose(); }}
+            />
             <nav aria-label="Sections">
               <div className="mb-1.5 flex items-center gap-3 font-meta text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                 Sections<span aria-hidden="true" className="h-px flex-1 bg-rule" />
@@ -366,7 +389,7 @@ export function MobileMenuDrawer({
                   href={item.href}
                   onClick={(e) => followLink(e, item.href)}
                   aria-current={activeSectionHref === item.href ? 'page' : undefined}
-                  className={`group relative flex min-h-[72px] items-center justify-between gap-3 border-b border-rule py-3 pr-1 text-text-main last:border-b-0 ${focusStyle}`}
+                  className={`group relative flex min-h-[72px] items-center justify-between gap-3 border-b border-rule py-3 pr-1 max-md:min-h-[64px] max-md:py-2.5 text-text-main last:border-b-0 ${focusStyle}`}
                 >
                   <span>
                     <span className={`block font-copy text-[27px] leading-none group-hover:text-accent ${activeSectionHref === item.href ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
@@ -378,10 +401,6 @@ export function MobileMenuDrawer({
                 </Link>
               ))}
             </nav>
-            <UnderlinedSearchForm
-              label="Search past issues"
-              onSubmit={() => { skipFocusReturnRef.current = true; onClose(); }}
-            />
             <nav aria-label="About the paper">
               <div className="mb-4 flex items-center gap-3 font-meta text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                 The paper<span aria-hidden="true" className="h-px flex-1 bg-rule" />
@@ -411,7 +430,7 @@ export function MobileMenuDrawer({
               </ul>
             </nav>
         </div>
-        <div className="safe-area-mobile-drawer-footer mt-auto flex shrink-0 flex-col gap-3.5 pt-[22px]">
+        <div className="safe-area-mobile-drawer-footer mt-auto flex shrink-0 flex-col gap-3.5 pt-[22px] max-md:gap-2 max-md:pt-2">
           <DrawerLatestArticles isOpen={isOpen} onLinkClick={followLink} />
           <button
             type="button"
@@ -419,14 +438,15 @@ export function MobileMenuDrawer({
             aria-label="Dark mode"
             aria-checked={isDarkMode}
             onClick={onThemeToggle}
-            className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 border-y border-rule font-meta text-[13px] font-semibold uppercase tracking-[0.06em] text-text-main ${focusStyle}`}
+            className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 border-y border-rule font-meta max-md:hidden text-[13px] font-semibold uppercase tracking-[0.06em] text-text-main ${focusStyle}`}
           >
             <span className="flex items-center gap-2"><Moon aria-hidden="true" className="h-4 w-4" />Dark mode</span>
             <span aria-hidden="true" className={`relative h-6 w-10 rounded-full border ${isDarkMode ? 'border-accent bg-accent' : 'border-rule-strong'}`}>
               <span className={`absolute left-[3px] top-[3px] h-4 w-4 rounded-full transition-transform motion-reduce:transition-none ${isDarkMode ? 'translate-x-4 bg-bg-main' : 'bg-text-main'}`} />
             </span>
           </button>
-          <p className="font-copy text-[14px] italic leading-[1.35] text-text-muted">The student newspaper of Rensselaer Polytechnic Institute since 1885.</p>
+          {/* Optional: goes before the last latest story would (DrawerLatestArticles) */}
+          <p data-drawer-optional className="font-copy text-[14px] italic leading-[1.35] text-text-muted">The student newspaper of Rensselaer Polytechnic Institute since 1885.</p>
         </div>
       </div>
     </div>

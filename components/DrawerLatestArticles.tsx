@@ -1,14 +1,20 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { extractTextFromLexical, renderLexicalHeadline } from '@/utils/formatArticle';
 import { getArticleUrl } from '@/utils/getArticleUrl';
 import { formatRelativeTime } from '@/components/LiveArticle/relativeTime';
 import { troyDay, TROY_TIME_ZONE } from '@/lib/troyTime';
 
-const TABLET_QUERY = '(min-width: 768px) and (max-width: 1023px)';
-const PHONE_QUERY = '(max-width: 767px)';
+/** Phones and tablets; computers don't use the drawer's list */
+const DRAWER_QUERY = '(max-width: 1023px)';
+/**
+ * The most stories the list holds. The drawer shows as many as fit without
+ * scrolling (dropped from the end), so tall screens get more and short or
+ * landscape ones fewer, down to none (2026-12-01).
+ */
+const MAX_ARTICLES = 5;
 const sections = ['news', 'features', 'opinion', 'sports'];
 type LatestArticle = {
   href: string;
@@ -22,11 +28,11 @@ let cached: { expires: number; articles: LatestArticle[] } | undefined;
 let pending: Promise<LatestArticle[]> | undefined;
 
 function subscribeToViewport(callback: () => void) {
-  const queries = [PHONE_QUERY, TABLET_QUERY].map(query => window.matchMedia(query));
-  queries.forEach(media => media.addEventListener('change', callback));
-  return () => queries.forEach(media => media.removeEventListener('change', callback));
+  const media = window.matchMedia(DRAWER_QUERY);
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
 }
-const articleCount = () => window.matchMedia(TABLET_QUERY).matches ? 3 : window.matchMedia(PHONE_QUERY).matches ? 1 : 0;
+const articleCount = () => window.matchMedia(DRAWER_QUERY).matches ? MAX_ARTICLES : 0;
 const serverSnapshot = () => 0;
 
 function publicationLabel(date: Date, now: Date) {
@@ -51,7 +57,7 @@ async function loadLatest(): Promise<LatestArticle[]> {
       'where[_status][equals]': 'published',
       'where[publishedDate][less_than_equal]': now.toISOString(),
       sort: '-publishedDate,-id',
-      limit: '3',
+      limit: String(MAX_ARTICLES),
       depth: '0',
       'select[_status]': 'true',
       'select[title]': 'true',
@@ -84,7 +90,7 @@ async function loadLatest(): Promise<LatestArticle[]> {
         publishedDate: article.publishedDate,
         dateLabel: publicationLabel(date, now),
       });
-      if (articles.length === 3) break;
+      if (articles.length === MAX_ARTICLES) break;
     }
     cached = { expires: Date.now() + 60000, articles };
     return articles;
@@ -98,6 +104,7 @@ export default function DrawerLatestArticles({ isOpen, onLinkClick }: {
 }) {
   const count = useSyncExternalStore(subscribeToViewport, articleCount, serverSnapshot);
   const [articles, setArticles] = useState<LatestArticle[]>([]);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!isOpen || count === 0) return;
@@ -108,9 +115,64 @@ export default function DrawerLatestArticles({ isOpen, onLinkClick }: {
     return () => { active = false; };
   }, [isOpen, count]);
 
+  // Drop stories from the end until the drawer no longer overflows, so it
+  // never scrolls; again when the window changes height and when web fonts
+  // arrive (text in a fallback font wraps differently). Done on the DOM,
+  // before paint, so the dropped ones never show. None fitting hides the
+  // "Latest" heading too.
+  useLayoutEffect(() => {
+    const section = ref.current;
+    const panel = section?.closest<HTMLElement>('[role="dialog"]');
+    if (!section || !panel) return;
+    const fitToPanel = () => {
+      const items = Array.from(section.querySelectorAll<HTMLElement>('a'));
+      // The drawer's `data-drawer-optional` lines (its tagline) go before the last story does
+      const optional = Array.from(panel.querySelectorAll<HTMLElement>('[data-drawer-optional]'));
+      const showOptional = (show: boolean) => { for (const el of optional) el.hidden = !show; };
+      section.hidden = false;
+      showOptional(true);
+      for (const item of items) {
+        item.hidden = false;
+        item.style.removeProperty('border-bottom-width');
+      }
+      const overflow = () => panel.scrollHeight - panel.clientHeight;
+      let over = overflow();
+      let n = items.length;
+      const drop = () => {
+        n -= 1;
+        over -= items[n].getBoundingClientRect().height;
+        items[n].hidden = true;
+      };
+      while (n > 1 && over > 0) drop();
+      if (n === 1 && over > 0) {
+        showOptional(false);
+        over = overflow();
+        // Not even one fits: it goes, and the tagline comes back
+        if (over > 0) {
+          drop();
+          showOptional(true);
+        }
+      }
+      if (n === 0) section.hidden = true;
+      // The last one shown has no rule under it (`last:` sees hidden ones)
+      else items[n - 1].style.borderBottomWidth = '0px';
+    };
+    fitToPanel();
+    let height = panel.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (panel.clientHeight === height) return;
+      height = panel.clientHeight;
+      fitToPanel();
+    });
+    observer.observe(panel);
+    let alive = true;
+    document.fonts?.ready.then(() => { if (alive) fitToPanel(); });
+    return () => { alive = false; observer.disconnect(); };
+  }, [articles, count]);
+
   if (count === 0 || articles.length === 0) return null;
   return (
-    <section aria-label="Latest articles" className="pb-2 lg:hidden">
+    <section ref={ref} aria-label="Latest articles" className="pb-2 max-md:pb-0 lg:hidden">
       <h2 className="mb-2 flex items-center gap-3 font-meta text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
         Latest<span aria-hidden="true" className="h-px flex-1 bg-rule" />
       </h2>
