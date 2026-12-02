@@ -106,6 +106,9 @@ const Layout: CollectionConfig = {
       required: false,
       label: 'Live Articles to Feature',
     },
+    // The zodiac skeletons and custom grid were removed on 2026-12-02. Their
+    // columns stay (hidden, cleared when the editor saves) until a migration
+    // drops them; the options stay so the column's enum is unchanged.
     {
       name: 'skeleton',
       type: 'select',
@@ -122,16 +125,18 @@ const Layout: CollectionConfig = {
       name: 'grid',
       type: 'json',
       required: false,
+      admin: { hidden: true },
     },
     {
       name: 'sectionLayouts',
       type: 'json',
       required: false,
       admin: {
-        description: 'Per-section layout configuration (skeleton + pinned articles)',
+        description: 'Homepage section pins (News: [lead, story 1, story 2]) and the newsletter box photo',
       },
     },
-    // Legacy slot fields — kept for backward compatibility during migration
+    // mainArticle: the top's pinned lead (read by the homepage). top1 to special:
+    // the old skeletons' slots, unused, cleared when the editor saves
     { name: 'mainArticle', type: 'relationship', relationTo: 'articles', admin: { hidden: true } },
     { name: 'top1', type: 'relationship', relationTo: 'articles', admin: { hidden: true } },
     { name: 'top2', type: 'relationship', relationTo: 'articles', admin: { hidden: true } },

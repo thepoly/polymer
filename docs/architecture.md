@@ -217,7 +217,7 @@ Roughly grouped:
 
 - **public read**: `health`, `search`, `search/spellcheck`,
   `search/archive-date`, `archive/day`, `staff/[slug]`, `weather`,
-  `logos/file`, `section-layout`
+  `logos/file`
 - **public write**: `submit`, `push/register`
 - **internal**: `push/send` (requires `x-internal-secret`), `inline-edit`,
   `admin/archive`, `newsroom/admin-move-notice`
@@ -259,9 +259,11 @@ internal HTTP call back into the app, which CodeQL flagged as SSRF.
 
 `app/(frontend)/page.tsx`:
 
-1. Fetches the `layout` doc (versioned; latest published version wins).
-2. Resolves slot references (lead, pinned, top-4) into article rows via
-   `lib/homepageSlots.ts`.
+1. Fetches the `layout` doc (versioned; latest published version wins):
+   the top's pinned lead (`mainArticle`), the News block's pins and the
+   newsletter box's photo (`sectionLayouts`).
+2. Fills the top (Layout I, `lib/homeTop.ts` and `lib/homeTopData.ts`)
+   from the newest stories around that lead.
 3. Builds the sections under the top (News, Sports, Features, Opinion),
    each skipping stories the top shows. See [`homepage.md`](homepage.md).
 4. Reads the `theme` global for colors / typography and the `seo` global

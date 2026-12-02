@@ -3,10 +3,10 @@
 The homepage is being rebuilt for the December launch. Its new shape, top to
 bottom:
 
-1. **The top**: recent and highlighted stories from every section, in one
-   of four layouts, I to IV (see [The top](#the-top) below). `/` shows
-   Layout I (since 2026-11-30); the old skeletons (Aries, Gemini, the custom
-   grid) no longer render.
+1. **The top**: recent and highlighted stories from every section, in
+   Layout I (see [The top](#the-top) below). The old zodiac skeletons
+   (Aries, Taurus, Gemini), the custom grid and the first Layouts II to IV
+   were removed on 2026-12-02; a new Layout II is to be designed.
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
    order (all four built as of 2026-11-29; the old `SectionBlock` is gone).
    News has its own homepage pins; Sports and Features each show the top of
@@ -27,10 +27,12 @@ lead photo under it.
 
 ## The top
 
-`/` shows Layout I (`HOME_TOP_DEFAULT_LAYOUT`, since 2026-11-30). Layouts
-II to IV are built but have no way onto the page until the Homepage Layout
-editor gets a picker. The `/preview/home/<layout>` comparison pages were
-removed the same day.
+`/` shows Layout I (`HOME_TOP_DEFAULT_LAYOUT`). Layouts are listed in
+`lib/homeTop.ts` (`HOME_TOP_LAYOUTS`); Layout I is the only one until the
+new Layout II is built. A dev server shows a corner switcher on the
+homepage (`TempLayoutPicker`, `/?top=<layout>`), kept on purpose so layouts
+are switched there rather than in the admin; production always shows the
+default and never reads the query.
 
 **Layouts** ([`lib/homeTop.ts`](../lib/homeTop.ts), drawn by
 [`components/FrontPage/top/HomeTop.tsx`](../components/FrontPage/top/HomeTop.tsx)).
@@ -41,9 +43,6 @@ rail. What changes is the arrangement of the stories:
 | Layout | For | Computers |
 | --- | --- | --- |
 | I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) at the top, two photo stories, then a headline (shown without its photo). Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
-| II | Photo day | The lead (photo, headline, summary) with two photo stories under it; rail: three headlines, then Most Read |
-| III | Two big stories | Two leads side by side, three headlines under them; rail: two headlines, then Most Read |
-| IV | One huge story | The lead's photo across the page (as tall as the window allows with the headline still on the first screen), headline left, summary right; under it three columns of a photo story over a headline, and Most Read |
 
 Columns end on one line (`BalanceColumns`): photos change height, rail
 summaries show when there's room, and story summaries go when a column runs
@@ -75,8 +74,7 @@ headline is on the first screen (`data-balance-fold`).
   30px, pair headlines 19px, photo stories 22px, voice pieces 21px,
   bylines 14px, Most Read 19px with 24px numbers).
 
-Layouts II to IV use the same tablet zoom, and on phones the same order,
-without the print edition. Each width gets its own copy of the top,
+Each width gets its own copy of the top,
 CSS-hidden at the others; the lead photo has the same `sizes` in both so it
 loads once.
 
@@ -92,15 +90,24 @@ cards, leads, rail stories and Most Read keep their usual look. Kickers are
 always the story's own: a story without one shows none (never its section
 name).
 
-**Which stories.** The lead is the story editors pin as the lead in the
-Homepage Layout editor today (Gemini's lead, otherwise the main story Aries
-and the older layouts use), when it's published and has a photo. Every other
-slot, and the lead when there's no usable pin, fills itself from the 40
-newest published stories in all sections: photo slots (leads first) take
-the newest stories with a photo, then text slots take the newest left
-(`planHomeTop`, tests in `tests/lib/homeTop.test.ts`). The editor's other
-slots (Aries' columns, Gemini's stacks, the grid) are ignored. The section blocks
-below skip every story the top's slots show.
+**Which stories.** The lead is the story pinned in the Homepage Layout
+editor's "Top of the page" panel (saved as the layout's `mainArticle`), when
+it's published and has a photo. Every other slot, and the lead when the pin
+isn't usable, fills itself from the 40 newest published stories in all
+sections: photo slots (leads first) take the newest stories with a photo,
+then text slots take the newest left (`planHomeTop`, tests in
+`tests/lib/homeTop.test.ts`). The section blocks below skip every story the
+top's slots show.
+
+**The Homepage Layout editor** (`components/Dashboard/LayoutEditor`, the
+`layout` collection's edit view) has four parts since 2026-12-02: the top's
+lead (drop a story with a photo; it can be replaced but not emptied, since
+`main_article_id` is NOT NULL in the database), the newsletter box's photo,
+the News block's pins, and notes linking the Sports, Features and Opinion
+editors. The old skeleton columns (`skeleton`, `grid`, `top1` to
+`special`) are still in the database, hidden in the admin; a save clears
+them. Dropping them needs a migration (both paths, see
+[`migrations.md`](migrations.md)).
 
 **Most Read** (`lib/mostRead.ts`, tests in `tests/lib/mostRead.test.ts`):
 five stories, ranked by opens (distinct sessions with an `article_viewed`
@@ -156,11 +163,11 @@ hasn't launched, so this is a waitlist (2026-12-01): the form posts to
 duplicates and a hidden honeypot field without saying so, rate-limits each
 IP to 5 tries per 10 minutes, and stores it in the `newsletter-signups`
 collection. Admins and the EIC see the list in the admin to export it once
-an email service is chosen. Layouts II to IV don't show it on computers.
+an email service is chosen.
 
 **The print edition** (`PrintEdition.tsx`) is in Layout I's top only,
 under the two photo stories below the lead (moved above them on
-2026-11-30, back under them on 2026-12-01); layouts II to IV show none. It shows two facing pages on tablets and
+2026-11-30, back under them on 2026-12-01). It shows two facing pages on tablets and
 computers (the front page opens on the right with a plain card on the left:
 "Current edition", then the volume and edition large, then the date; its
 type scales with the card; the last page closes with a "Past issues" card
@@ -202,8 +209,8 @@ yet; arrows and swipe change them there.
   week's PDF in the CMS, with the pages rendered to images on upload.
 - **Newsletter**: the box collects a waitlist (`newsletter-signups`); the
   newsletter itself waits on an email service, then the list is exported.
-- **Editor**: picking the layout and pinning stories, in the Homepage
-  Layout editor, replacing the zodiac skeletons.
+- **Layouts**: Layout II is to be designed; until then the top is always
+  Layout I.
 
 ## News
 

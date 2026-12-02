@@ -1,6 +1,7 @@
-// TEMP (remove before merging #182): a corner switcher for trying the top's
-// layouts on the real homepage. Only rendered by a dev server (see
-// app/(frontend)/page.tsx); replaced by the Homepage Layout editor's picker.
+// A corner switcher for trying the top's layouts on the real homepage
+// (lib/homeTop.ts lists them). Only rendered by a dev server (see
+// app/(frontend)/page.tsx). Kept on purpose (2026-12-02): Anthony switches
+// layouts here rather than in the admin.
 import Link from "next/link";
 import { HOME_TOP_DEFAULT_LAYOUT, HOME_TOP_LAYOUTS, HOME_TOP_LAYOUT_SPECS, type HomeTopLayout } from "@/lib/homeTop";
 

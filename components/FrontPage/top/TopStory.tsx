@@ -80,41 +80,29 @@ function Photo({
 
 /**
  * A lead: photo above (with its credit), kicker, headline, summary and
- * byline. `size` sets the headline: "lead" (layouts I and II), "half" (each
- * of III's two leads) or "banner" (IV, across the page).
+ * byline; `headlineFirst` puts the kicker and headline over the photo.
+ * `fold` (BalanceColumns' data-balance-fold) can hold the lead's end on the
+ * first screen; Layout I doesn't use it yet.
  */
 export function LeadStory({
   article,
-  size = "lead",
   sizes,
   flex,
   fold,
-  centered = false,
   headlineFirst = false,
 }: {
   article: Article;
-  size?: "lead" | "half" | "banner";
   sizes: string;
   flex?: string;
   fold?: string;
-  centered?: boolean;
   /** Kicker and headline over the photo (Layout I), rather than under it */
   headlineFirst?: boolean;
 }) {
   const credit = photoCredit(article);
   // From 768px up a lead is only ever in a computer layout (zoomed to fit on
   // tablets, TabletZoom), so it takes the computer size there
-  const headline = {
-    lead: "text-[30px] leading-[1.08] md:text-[38px]",
-    half: "text-[26px] leading-[1.1] md:text-[32px]",
-    banner: "text-[30px] leading-[1.05] md:text-[42px] lg:text-[50px]",
-  }[size];
   const title = (
-    <h2
-      className={`mt-1.5 font-copy font-medium text-text-main transition-colors group-hover:text-accent ${headline} ${
-        centered ? "mx-auto max-w-[26ch]" : ""
-      }`}
-    >
+    <h2 className="mt-1.5 font-copy text-[30px] font-medium leading-[1.08] text-text-main transition-colors group-hover:text-accent md:text-[38px]">
       {article.richTitle || article.title}
     </h2>
   );
@@ -126,7 +114,6 @@ export function LeadStory({
         flex={flex}
         fold={fold}
         priority
-        aspect={size === "banner" ? "aspect-[3/2] md:aspect-[21/9]" : "aspect-[3/2]"}
         // Phones: edge to edge, like the section blocks' leads
         className={`-mx-4 !w-[calc(100%+2rem)] sm:mx-0 sm:!w-full ${headlineFirst ? "mt-3" : ""}`}
       />
@@ -135,7 +122,7 @@ export function LeadStory({
   );
   return (
     <TransitionLink href={getArticleUrl(article)} className={`group block ${focus}`}>
-      <article data-balance-fold-end className={centered ? "text-center" : undefined}>
+      <article data-balance-fold-end>
         {headlineFirst ? (
           <>
             <Kicker article={article} />
@@ -150,7 +137,7 @@ export function LeadStory({
           </>
         )}
         {article.excerpt && (
-          <p className={`mt-2.5 ${SUMMARY_CLASS} text-[17px] leading-[1.45] ${centered ? "mx-auto max-w-[60ch]" : ""}`}>
+          <p className={`mt-2.5 ${SUMMARY_CLASS} text-[17px] leading-[1.45]`}>
             {article.excerpt}
           </p>
         )}
@@ -220,7 +207,7 @@ function QuoteMark() {
 
 /**
  * Kicker, headline, byline and a summary that may go (`summary={false}`:
- * none); no photo. `small`: phones' two side by side.
+ * none); no photo.
  *
  * A voice piece (lib/opinionVoice.ts: a column, op-ed, editorial, letter…)
  * is set as a voice, at every width: a large red opening quote mark beside
@@ -228,14 +215,10 @@ function QuoteMark() {
  */
 export function TextStory({
   article,
-  large = false,
-  small = false,
   summary = true,
   bylineSize = "sm",
 }: {
   article: Article;
-  large?: boolean;
-  small?: boolean;
   summary?: boolean;
   /** The phone top passes "md" */
   bylineSize?: "sm" | "md";
@@ -247,13 +230,9 @@ export function TextStory({
       <h3
         className={`mt-1 font-copy font-medium text-text-main transition-colors group-hover:text-accent ${
           voice ? "italic " : ""
-        }${
-          large
-            ? "text-[21px] leading-[1.15] md:text-[22px]"
-            : small
-              ? "text-[21px] leading-[1.18]"
-              : // Phones: voices a size up, as their quote mark is
-                `text-[19px] leading-[1.18] ${voice ? "max-md:text-[21px]" : "max-md:text-[20px]"}`
+        }text-[19px] leading-[1.18] ${
+          // Phones: voices a size up, as their quote mark is
+          voice ? "max-md:text-[21px]" : "max-md:text-[20px]"
         }`}
       >
         {article.richTitle || article.title}
@@ -275,42 +254,6 @@ export function TextStory({
         </article>
       ) : (
         <article>{text}</article>
-      )}
-    </TransitionLink>
-  );
-}
-
-/**
- * A rail headline with a small square photo on the right (phones: every
- * secondary story). On computers its summary is an option BalanceColumns
- * shows when the rail has room.
- */
-export function RailStory({ article }: { article: Article }) {
-  return (
-    <TransitionLink href={getArticleUrl(article)} className={`group flex items-start gap-3 ${focus}`}>
-      <div className="min-w-0 flex-1">
-        <Kicker article={article} className="text-[11px]" />
-        <h3 className="mt-0.5 font-copy text-[18px] font-medium leading-[1.2] text-text-main transition-colors group-hover:text-accent">
-          {article.richTitle || article.title}
-        </h3>
-        <Byline authors={article.authorLinks} date={cardDate(article)} size="sm" margin="mt-1" />
-        {article.excerpt && (
-          <p data-balance-opt suppressHydrationWarning className={`mt-1.5 ${SUMMARY_CLASS} text-[13px] leading-[1.45] line-clamp-3`}>
-            {article.excerpt}
-          </p>
-        )}
-      </div>
-      {article.image && (
-        <div className="relative aspect-square w-[72px] shrink-0 overflow-hidden bg-rule">
-          <Image
-            src={article.image}
-            alt=""
-            fill
-            sizes="72px"
-            className="object-cover"
-            style={article.imageFocus ? { objectPosition: article.imageFocus } : undefined}
-          />
-        </div>
       )}
     </TransitionLink>
   );

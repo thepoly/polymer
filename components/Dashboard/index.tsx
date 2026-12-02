@@ -180,7 +180,7 @@ const Dashboard = async ({ searchParams }: { searchParams: Promise<{ [key: strin
         href: `/newsroom/collections/job-titles/${d.id}`,
       })),
       ...layouts.docs.map((d: { id: string | number; name?: string | null }) => ({
-        collection: 'Skeletons & Layouts',
+        collection: 'Homepage Layout',
         label: d.name || `Layout ${d.id}`,
         href: `/newsroom/collections/layout/${d.id}`,
       })),

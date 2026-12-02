@@ -218,10 +218,6 @@ html.dark {
   --header-logo-invert: none;
 }
 
-html.dark .homepage-zodiac {
-  --accent-color: #d96b76;
-}
-
 .follytechnic {
   --font-copy: var(--font-follytechnic);
   --font-ui: var(--font-follytechnic);
@@ -690,26 +686,6 @@ html.standalone-pwa body::after {
   background-size: 220% 220%;
   animation: archive-dot-shift 3s linear infinite;
   box-shadow: 0 0 12px rgba(255, 106, 106, 0.2);
-}
-
-/* Hide image captions on the home page (issue #80) */
-.homepage-zodiac .image-caption-text,
-.homepage-zodiac .image-caption-space {
-  display: none;
-}
-
-/* Hide the container entirely if there's no photographer, to avoid empty mt-2 space */
-.homepage-zodiac .image-caption-container:not(:has(.image-caption-photographer)) {
-  display: none;
-}
-
-/* Gemini homepage 3-column + 2-row grid. Defined as explicit CSS to avoid
-   Tailwind v4 arbitrary-value edge cases on grid-template-columns. */
-@media (min-width: 768px) {
-  .gemini-top-grid {
-    grid-template-columns: 2fr 3fr 2fr;
-    grid-template-rows: auto auto;
-  }
 }
 
 /* ── /archive page-load loader (Next.js loading.tsx fallback) ──

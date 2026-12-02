@@ -7,7 +7,7 @@ import HomeTop from "@/components/FrontPage/top/HomeTop";
 import HomeSections from "@/components/FrontPage/HomeSections";
 import { readHomeNewsPins } from "@/lib/homeNews";
 import { HOME_TOP_DEFAULT_LAYOUT, isHomeTopLayout, type HomeTopLayout } from "@/lib/homeTop";
-// TEMP (remove before merging #182), with `devLayout` below
+// The dev server's layout switcher, with `devLayout` below
 import TempLayoutPicker from "@/components/FrontPage/top/TempLayoutPicker";
 import { loadHomeTop } from "@/lib/homeTopData";
 import { readHomeNewsletter } from "@/lib/homeNewsletter";
@@ -35,14 +35,11 @@ export async function generateMetadata(): Promise<Metadata> {
 type LayoutArticleRelation = number | { id: number } | null | undefined;
 
 type SectionLayoutConfig = {
-  skeleton: string;
   pinnedArticles: number[];
 };
 
-/** The parts of the Homepage Layout document the homepage still reads */
+/** The parts of the Homepage Layout document the homepage reads */
 type HomepageLayout = {
-  skeleton?: string | null;
-  grid?: unknown;
   sectionLayouts?: Record<string, SectionLayoutConfig> | null;
   mainArticle?: LayoutArticleRelation;
   // `liveArticles` is provided by the parallel-agent-authored `live-articles`
@@ -65,25 +62,15 @@ type HomepageLayout = {
 const getRelationId = (value: LayoutArticleRelation) =>
   typeof value === "number" ? value : value && typeof value.id === "number" ? value.id : null;
 
-/**
- * The lead editors pinned in the Homepage Layout editor: Gemini keeps it in
- * its grid, Aries and the older layouts in `mainArticle`. The new top uses it
- * as Layout I's lead until the editor gets its own picker (lib/homeTop.ts).
- */
-const getPinnedLeadId = (layout: HomepageLayout | undefined): number | null => {
-  if (!layout) return null;
-  const grid = layout.grid;
-  if (layout.skeleton === "gemini" && grid && typeof grid === "object" && !Array.isArray(grid) && "lead" in grid) {
-    const lead = (grid as { lead?: unknown }).lead;
-    if (typeof lead === "number") return lead;
-  }
-  return getRelationId(layout.mainArticle);
-};
+/** The top's lead, pinned in the Homepage Layout editor (lib/homeTop.ts) */
+const getPinnedLeadId = (layout: HomepageLayout | undefined): number | null =>
+  layout ? getRelationId(layout.mainArticle) : null;
 
 /**
- * TEMP (remove before merging #182): on a dev server, `/?top=ii` (iii, iv)
- * shows another layout and the corner picker appears. Production builds never
- * read the query, so `/` stays a cached page there.
+ * On a dev server, `/?top=<layout>` shows that layout and the corner switcher
+ * appears (TempLayoutPicker; kept on purpose, 2026-12-02: Anthony switches
+ * layouts there rather than in the admin). Production builds never read the
+ * query, so `/` stays a cached page there.
  */
 async function devLayout(searchParams: Promise<{ top?: string | string[] }>): Promise<HomeTopLayout | null> {
   if (process.env.NODE_ENV === "production") return null;
@@ -103,8 +90,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
     // from the parallel-agent-authored `live-articles` collection.
     depth: 1,
     select: {
-      skeleton: true,
-      grid: true,
       sectionLayouts: true,
       mainArticle: true,
       // liveArticles is not yet in this worktree's generated Payload types

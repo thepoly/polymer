@@ -26,7 +26,7 @@ const SITE_ACTIVE_SECONDS_STORAGE_KEY = "posthog_site_active_seconds";
 const MAX_HOMEPAGE_SLOT_CLICKS_PER_SESSION = 25;
 
 type HomepageSlotClick = {
-  /** Skeleton name from data-homepage-layout, e.g. "aries" / "custom". */
+  /** The top's layout from data-homepage-layout, e.g. "i". */
   layout: string;
   /** Stable column-major slot number from data-homepage-slot. */
   slot: number;
@@ -397,12 +397,12 @@ export default function SiteAnalytics({ user }: SiteAnalyticsProps) {
       const clickContext = getClickContext(anchor, currentPath);
       const linkText = getLinkLabel(anchor);
 
-      // Homepage slot enrichment: when the click originated inside a slot
-      // tagged by the homepage renderers (see lib/homepageSlots.ts +
-      // components/FrontPage/*), capture the layout name + stable slot number
-      // so downstream analytics can attribute clicks to specific homepage
-      // positions. Only populated on `/` since those data-attributes are only
-      // emitted there.
+      // Homepage slot enrichment: when the click originated inside an element
+      // tagged `data-homepage-slot` (inside `data-homepage-layout`), capture
+      // the layout name + slot number so downstream analytics can attribute
+      // clicks to homepage positions. No renderer tags slots since the zodiac
+      // skeletons went (2026-11-30, removed 2026-12-02); a layout that wants
+      // per-slot clicks can add the attribute again.
       let homepageLayout: string | undefined;
       let homepageSlot: number | undefined;
       const slotElement = anchor.closest("[data-homepage-slot]");

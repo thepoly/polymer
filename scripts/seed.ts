@@ -317,13 +317,6 @@ async function main() {
       sort: '-createdAt',
       depth: 0,
     })
-    const opinionArticle = await payload.find({
-      collection: 'articles',
-      where: { section: { equals: 'opinion' } },
-      limit: 1,
-      sort: '-createdAt',
-      depth: 0,
-    })
     if (!newsArticle.docs.length) {
       console.warn('no seeded news article available; skipping layout creation')
     } else {
@@ -331,9 +324,8 @@ async function main() {
         collection: 'layout',
         data: {
           name: 'Dev homepage',
-          skeleton: 'aries',
+          // The top's pinned lead (lib/homeTop.ts)
           mainArticle: newsArticle.docs[0].id as number,
-          ...(opinionArticle.docs.length ? { op1: opinionArticle.docs[0].id as number } : {}),
         },
       })
       console.log('layout created')

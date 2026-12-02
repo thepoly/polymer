@@ -627,7 +627,7 @@ export interface Layout {
     | boolean
     | null;
   /**
-   * Per-section layout configuration (skeleton + pinned articles)
+   * Homepage section pins (News: [lead, story 1, story 2]) and the newsletter box photo
    */
   sectionLayouts?:
     | {

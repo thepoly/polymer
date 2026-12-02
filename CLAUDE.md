@@ -28,7 +28,7 @@ For deeper architectural context, see [`docs/`](docs/) (architecture, data model
 - `app/api/`: custom API routes (`/api/health`, search, push, weather, submit, etc.)
 - `collections/`: Payload collection + global definitions
 - `components/`: UI + article layout + dashboard components
-- `lib/`: server helpers (PostHog, FCM, theme, archive query, weather, homepage slot resolution)
+- `lib/`: server helpers (PostHog, FCM, theme, archive query, weather, the homepage top's layouts and story planning)
 - `migrations/`: Payload-format TypeScript migrations registered via `migrations/index.ts`
 - `mobile/`: Capacitor Android + iOS shells (separate `package.json`; install with `pnpm install --ignore-workspace`)
 - `scripts/`: deploy/runtime scripts (`run_deploy_sql_migrations.sh`, `deploy-smoke.mjs`, `generate-env.js`)

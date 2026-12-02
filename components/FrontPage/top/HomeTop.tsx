@@ -1,38 +1,28 @@
 import React from "react";
-import Image from "next/image";
 import BalanceColumns from "@/components/BalanceColumns";
-import TransitionLink from "@/components/TransitionLink";
-import { SUMMARY_CLASS } from "@/components/summaryClass";
-import { photoCredit } from "@/components/News/NewsLead";
-import { getArticleUrl } from "@/utils/getArticleUrl";
-import { leadDate, recentAge } from "@/utils/articleDates";
 import type { HomeTopContent } from "@/lib/homeTopData";
 import type { Article } from "../types";
-import { Byline } from "../Byline";
 import MostRead from "./MostRead";
 import NewsletterSignup from "./NewsletterSignup";
 import PrintEdition from "./PrintEdition";
 import TabletZoom, { UNZOOM, UNZOOM_IMAGES } from "./TabletZoom";
-import { Kicker, LeadStory, PhotoStory, RailStory, TextStory } from "./TopStory";
+import { LeadStory, PhotoStory, TextStory } from "./TopStory";
 import { isVoicePiece } from "@/lib/opinionVoice";
 
 /**
- * The homepage's top: the editors' chosen layout (I to IV, lib/homeTop.ts).
+ * The homepage's top: Layout I (lib/homeTop.ts; a new Layout II is to come).
  * docs/homepage.md has the full description.
  *
  * Computers get the layout's own arrangement, and so do tablets, shrunk to
- * fit (TabletZoom); phones get one shared arrangement for every layout (the
- * lead, then the rest as a list), each copy hidden at the other's widths.
+ * fit (TabletZoom); phones get their own one-column arrangement
+ * (CompactTop), each copy hidden at the other's widths.
  * Both copies give the lead photo the same `sizes`, so the browser fetches
  * it once.
  */
 
 const LEAD_SIZES = "(max-width: 1023px) 100vw, 800px";
-/** Lead photo: 16:9 to 5:4 while the columns level; the fold keeps the lead's text on the first screen */
-const LEAD_FLEX = "1.7778,1.25";
-/** II's lead sits in a narrower middle column, so it may go as tall as square to meet the outer columns */
+/** The lead sits in the narrower middle column, so it may go as tall as square to meet the outer columns */
 const CENTRE_LEAD_FLEX = "1.7778,1";
-const FOLD_WIDEST = "2.2";
 const STORY_FLEX = "2,1.3333";
 /** I's outer columns are narrow, so their photos may go as tall as square to meet the middle */
 const SIDE_FLEX = "1.7778,1";
@@ -138,160 +128,11 @@ function LayoutI({ content }: { content: HomeTopContent }) {
   );
 }
 
-/** II: the lead with two photo stories under it; three headlines and Most Read in the rail */
-function LayoutII({ content }: { content: HomeTopContent }) {
-  const { plan, mostRead } = content;
-  const pair = present([plan["pair-0"], plan["pair-1"]]);
-  const rail = present([plan["rail-0"], plan["rail-1"], plan["rail-2"]]);
-  return (
-    <BalanceColumns when={SIDE_BY_SIDE} className="grid grid-cols-[minmax(0,8fr)_minmax(0,4fr)] gap-x-6">
-      <div data-balance-col data-balance-art-first suppressHydrationWarning className="flex flex-col">
-        {plan.lead && <LeadStory article={plan.lead} sizes={LEAD_SIZES} flex={LEAD_FLEX} fold={FOLD_WIDEST} />}
-        {pair.length > 0 && (
-          <div className="mt-6 grid grid-cols-2 gap-x-6 border-t border-rule pt-5">
-            {pair.map((a) => (
-              <PhotoStory key={a.id} article={a} sizes="380px" flex={STORY_FLEX} />
-            ))}
-          </div>
-        )}
-      </div>
-      <div data-balance-col suppressHydrationWarning className={`flex flex-col ${colRule}`}>
-        <div className={stack}>
-          {rail.map((a) => (
-            <RailStory key={a.id} article={a} />
-          ))}
-        </div>
-        <MostRead id="home-most-read" articles={mostRead} className="mt-7" />
-      </div>
-    </BalanceColumns>
-  );
-}
-
-/** III: two leads side by side, three headlines under them; two headlines and Most Read in the rail */
-function LayoutIII({ content }: { content: HomeTopContent }) {
-  const { plan, mostRead } = content;
-  const leads = present([plan.lead, plan["lead-2"]]);
-  const row = present([plan["row-0"], plan["row-1"], plan["row-2"]]);
-  const rail = present([plan["rail-0"], plan["rail-1"]]);
-  return (
-    <BalanceColumns when={SIDE_BY_SIDE} className="grid grid-cols-[minmax(0,9fr)_minmax(0,3fr)] gap-x-6">
-      <div data-balance-col data-balance-art-first suppressHydrationWarning className="flex flex-col">
-        <div className="grid grid-cols-2">
-          {leads.map((a, i) => (
-            <div key={a.id} className={i === 1 ? "border-l border-rule pl-6" : "pr-6"}>
-              <LeadStory article={a} size="half" sizes="(max-width: 1023px) 100vw, 440px" flex={LEAD_FLEX} fold={FOLD_WIDEST} />
-            </div>
-          ))}
-        </div>
-        {row.length > 0 && (
-          <div className="mt-6 grid grid-cols-3 gap-x-6 border-t border-rule pt-5 [&>*+*]:border-l [&>*+*]:border-rule [&>*+*]:pl-6">
-            {row.map((a) => (
-              <TextStory key={a.id} article={a} />
-            ))}
-          </div>
-        )}
-      </div>
-      <div data-balance-col suppressHydrationWarning className={`flex flex-col ${colRule}`}>
-        <div className={stack}>
-          {rail.map((a) => (
-            <RailStory key={a.id} article={a} />
-          ))}
-        </div>
-        <MostRead id="home-most-read" articles={mostRead} className={rail.length > 0 ? "mt-7" : ""} />
-      </div>
-    </BalanceColumns>
-  );
-}
-
-/**
- * IV's lead: the photo across the page, as tall as the window allows while
- * the headline stays on the first screen; the headline on the left under
- * it, the summary and byline on the right.
- */
-function BannerLead({ article }: { article: Article }) {
-  const credit = photoCredit(article);
-  const src = article.imageFull || article.image;
-  return (
-    <TransitionLink href={getArticleUrl(article)} className="group block focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2">
-      <article>
-        {src && (
-          <div className="relative h-[clamp(280px,calc(100svh_-_400px),520px)] w-full overflow-hidden bg-rule">
-            <Image
-              src={src}
-              alt={article.imageTitle || ""}
-              fill
-              priority
-              sizes={LEAD_SIZES.replace("800px", "1220px")}
-              className="object-cover"
-              style={article.imageFocus ? { objectPosition: article.imageFocus } : undefined}
-            />
-          </div>
-        )}
-        {credit && <p className="mt-1.5 text-right font-meta text-[11px] tracking-[0.02em] text-text-muted">{credit}</p>}
-        <div className="mt-2 grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-end gap-x-8">
-          <div>
-            <Kicker article={article} />
-            <h2 className="mt-1.5 font-copy text-[44px] font-medium leading-[1.04] text-text-main transition-colors group-hover:text-accent xl:text-[50px]">
-              {article.richTitle || article.title}
-            </h2>
-          </div>
-          <div className="border-l border-rule pl-6">
-            {article.excerpt && <p className={`${SUMMARY_CLASS} text-[17px] leading-[1.45]`}>{article.excerpt}</p>}
-            <Byline
-              authors={article.authorLinks}
-              date={recentAge(article.publishedDate || article.isoDate) ?? leadDate(article)}
-              size="lg"
-              margin="mt-3"
-            />
-          </div>
-        </div>
-      </article>
-    </TransitionLink>
-  );
-}
-
-/** IV: the banner lead, then three columns of a photo story over a headline, and Most Read */
-function LayoutIV({ content }: { content: HomeTopContent }) {
-  const { plan, mostRead } = content;
-  const columns = [0, 1, 2].flatMap((i) => {
-    const stories = present([plan[`row-${i}`], plan[`under-${i}`]]);
-    return stories.length > 0 ? [stories] : [];
-  });
-  return (
-    <div>
-      {plan.lead && <BannerLead article={plan.lead} />}
-      <BalanceColumns when={SIDE_BY_SIDE} className="mt-6 grid grid-cols-4 border-t border-rule pt-5">
-        {columns.map(([photo, under], i) => (
-          <div
-            key={photo.id}
-            data-balance-col
-            suppressHydrationWarning
-            className={`flex flex-col pr-6 ${i > 0 ? "border-l border-rule pl-6" : ""}`}
-          >
-            <PhotoStory article={photo} sizes="270px" flex={STORY_FLEX} />
-            {under && (
-              <div className="mt-5 border-t border-rule pt-5">
-                <TextStory article={under} />
-              </div>
-            )}
-          </div>
-        ))}
-        <div data-balance-col suppressHydrationWarning className="flex flex-col border-l border-rule pl-6">
-          <MostRead id="home-most-read" articles={mostRead} />
-        </div>
-      </BalanceColumns>
-    </div>
-  );
-}
-
-const DESKTOP = { i: LayoutI, ii: LayoutII, iii: LayoutIII, iv: LayoutIV } as const;
+const DESKTOP = { i: LayoutI } as const;
 
 /** Phones' pair: the stories each layout sets beside each other under its lead */
 const PAIR_KEYS: Record<HomeTopContent["layout"], string[]> = {
   i: ["under-0", "under-1"],
-  ii: ["pair-0", "pair-1"],
-  iii: [],
-  iv: ["row-0", "row-1"],
 };
 
 
@@ -319,7 +160,7 @@ function PhoneTwoUp({ children }: { children: React.ReactNode }) {
  */
 function CompactTop({ content }: { content: HomeTopContent }) {
   const { plan, mostRead, layout, printIssue, newsletterPhoto } = content;
-  const leads = present(layout === "iii" ? [plan.lead, plan["lead-2"]] : [plan.lead]);
+  const leads = present([plan.lead]);
   const used = new Set(leads.map((a) => String(a.id)));
   const rest = present(Object.values(plan)).filter((a) => !used.has(String(a.id)));
   const take = (a: Article | undefined) => {
@@ -336,7 +177,7 @@ function CompactTop({ content }: { content: HomeTopContent }) {
   return (
     <div className={stack}>
       {leads.map((a) => (
-        <LeadStory key={a.id} article={a} size={layout === "iv" ? "banner" : "lead"} sizes={LEAD_SIZES} />
+        <LeadStory key={a.id} article={a} sizes={LEAD_SIZES} />
       ))}
       {pair.length === 2 && (
         <PhoneTwoUp>

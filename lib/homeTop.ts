@@ -1,21 +1,21 @@
-// The homepage's top: the layouts editors choose between (I to IV) and how
-// their story slots fill. Every layout has the same right-hand rail (Most
-// Read), and the same band under it (Get Involved, the newest photo story,
-// the newsletter); what changes is how the stories above are arranged.
+// The homepage's top: its layouts and how their story slots fill. Layout I
+// is the only one now; the old II to IV and the zodiac skeletons were removed
+// on 2026-12-02, and a new Layout II is to be designed. The dev server's
+// corner switcher (components/FrontPage/top/TempLayoutPicker.tsx) lists
+// every layout here.
 //
 // Slots fill from the newest published stories in every section: the slots
 // that show a photo take the newest stories that have one, leads first, and
 // the text slots take the newest of the rest. No story is used twice.
 //
-// The homepage (/) shows Layout I. Its lead is the one editors pin in the
-// Homepage Layout editor today (the old top's main story), when that story
-// is published and has a photo; every other slot fills itself. A picker for
-// the layout and pins for the other slots come later.
+// The homepage (/) shows Layout I. Its lead is the story pinned in the
+// Homepage Layout editor (saved as the layout's `mainArticle`), when it's
+// published and has a photo; every other slot fills itself.
 
 /** The layout the homepage shows until editors can pick one */
 export const HOME_TOP_DEFAULT_LAYOUT = 'i' satisfies HomeTopLayout
 
-export const HOME_TOP_LAYOUTS = ['i', 'ii', 'iii', 'iv'] as const
+export const HOME_TOP_LAYOUTS = ['i'] as const
 export type HomeTopLayout = (typeof HOME_TOP_LAYOUTS)[number]
 
 export const isHomeTopLayout = (value: unknown): value is HomeTopLayout =>
@@ -49,24 +49,6 @@ export const HOME_TOP_LAYOUT_SPECS: Record<HomeTopLayout, HomeTopLayoutSpec> = {
       { id: 'left-2', photo: false },
       { id: 'right-2', photo: false },
     ],
-    mostRead: true,
-  },
-  ii: {
-    numeral: 'II',
-    use: 'Photo day: one lead with its photo, two photo stories under it, three headlines in the rail',
-    slots: [{ id: 'lead', photo: true }, ...slots('pair', 2, true), ...slots('rail', 3, false)],
-    mostRead: true,
-  },
-  iii: {
-    numeral: 'III',
-    use: 'Two big stories: two leads side by side, three headlines under them, two more in the rail',
-    slots: [{ id: 'lead', photo: true }, { id: 'lead-2', photo: true }, ...slots('row', 3, false), ...slots('rail', 2, false)],
-    mostRead: true,
-  },
-  iv: {
-    numeral: 'IV',
-    use: 'One huge story: the lead across the page, three photo stories under it, each with a headline beneath',
-    slots: [{ id: 'lead', photo: true }, ...slots('row', 3, true), ...slots('under', 3, false)],
     mostRead: true,
   },
 }
