@@ -17,6 +17,7 @@ import {
   shouldAnimateHeaderTransition,
   shouldRenderAnimatedHeader,
 } from "@/components/headerAnimationRoutes";
+import { sectionSwipeArrived } from "@/components/sectionSwipe";
 
 const INITIAL_SUCK_DURATION_MS = 400;
 const INITIAL_SHOOT_DURATION_MS = 2000;
@@ -220,6 +221,12 @@ export default function HeaderTransitionProvider({
       cancelled = true;
     };
   }, [pathname, startShootPhase]);
+
+  // A section slide (components/sectionSwipe.ts) waits for the new page: this
+  // runs after the page's own layout effects (balanced columns and the like)
+  useLayoutEffect(() => {
+    sectionSwipeArrived(pathname);
+  }, [pathname]);
 
   useEffect(
     () => () => {

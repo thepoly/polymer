@@ -509,6 +509,53 @@ h6.font-display.italic {
   animation: none;
 }
 
+/* ── Section swipe (components/sectionSwipe.ts) ──
+   The page under the header slides sideways; --section-swipe-dir is 1 when
+   the new page comes in from the right, -1 from the left. The header is
+   captured on its own and swapped at once, so it doesn't move. These beat
+   the theme wipe's rules above (more specific), which would otherwise clip
+   the new page to a circle. */
+html.section-swiping [data-site-header] {
+  view-transition-name: site-header;
+}
+html.section-swiping::view-transition-group(site-header) {
+  z-index: 3;
+  animation: none;
+}
+html.section-swiping::view-transition-old(site-header) {
+  animation: none;
+  opacity: 0;
+}
+html.section-swiping::view-transition-new(site-header) {
+  animation: none;
+}
+html.section-swiping::view-transition-old(root),
+html.section-swiping::view-transition-new(root) {
+  mix-blend-mode: normal;
+  clip-path: none;
+  animation-duration: var(--section-swipe-ms, 420ms);
+  animation-timing-function: var(--section-swipe-easing, ease-in-out);
+  animation-fill-mode: both;
+}
+html.section-swiping::view-transition-old(root) {
+  z-index: 1;
+  animation-name: section-swipe-out;
+}
+html.section-swiping::view-transition-new(root) {
+  z-index: 2;
+  animation-name: section-swipe-in;
+}
+@keyframes section-swipe-out {
+  to {
+    transform: translateX(calc(var(--section-swipe-dir, 1) * -100%));
+  }
+}
+@keyframes section-swipe-in {
+  from {
+    transform: translateX(calc(var(--section-swipe-dir, 1) * 100%));
+  }
+}
+
 @keyframes theme-circle-reveal {
   to {
     clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%));

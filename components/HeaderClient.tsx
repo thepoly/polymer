@@ -21,6 +21,7 @@ import LiveStrip, { type LiveArticleStripEntry } from "@/components/LiveStrip";
 import { HEADER_WAVE_CONVERGE, HEADER_WAVE_SVG_H, generateWaveFleet } from "@/lib/headerWaveFleet";
 import { BAR_SLIDE_MS, measureBar, slideBar, type BarSpot } from "@/components/slidingBar";
 import { slideSectionBarIn, slideSectionBarOut } from "@/components/sectionBarTravel";
+import { navigateWithSectionSwipe } from "@/components/sectionSwipe";
 const HOME_DARK_MODE_PROMPT_COOKIE = "home-dark-mode-prompt-seen";
 
 /**
@@ -230,17 +231,20 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
       }
     }
 
+    const push = (nextHref: string) =>
+      startTransition(() => {
+        router.push(nextHref);
+      });
+    // A section switch slides the page (components/sectionSwipe.ts), also
+    // while the front page's header is still playing its intro
+    const go = (nextHref: string) => {
+      if (!navigateWithSectionSwipe(currentRoute, nextHref, push)) push(nextHref);
+    };
+
     if (isAnimating) {
       e.preventDefault();
       setIsMobileMenuOpen(false);
-      navigateImmediately({
-        href,
-        navigate: (nextHref) => {
-          startTransition(() => {
-            router.push(nextHref);
-          });
-        },
-      });
+      navigateImmediately({ href, navigate: go });
       return;
     }
 
@@ -248,9 +252,7 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
     setIsMobileMenuOpen(false);
 
     if (!shouldAnimateHeaderTransition(currentRoute, href)) {
-      startTransition(() => {
-        router.push(href);
-      });
+      go(href);
       return;
     }
 
@@ -288,7 +290,7 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
 
   return (
     <>
-      <header className={`${compact ? "sticky top-0" : ""} ${mobileTight ? "mobile-header-tight" : ""} ${flushMobileBottom === "phone" ? "max-md:pb-0!" : flushMobileBottom ? "max-lg:pb-0!" : ""} safe-area-top z-50 bg-bg-main lg:hidden`}>
+      <header data-site-header className={`${compact ? "sticky top-0" : ""} ${mobileTight ? "mobile-header-tight" : ""} ${flushMobileBottom === "phone" ? "max-md:pb-0!" : flushMobileBottom ? "max-lg:pb-0!" : ""} safe-area-top z-50 bg-bg-main lg:hidden`}>
         <div className="mobile-chrome-header-inner safe-area-mobile-header-x mx-auto max-w-[1280px]">
             <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center">
             <div className="flex justify-start">
@@ -366,7 +368,7 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
         }}
       />
 
-      <header className="hidden lg:block">
+      <header data-site-header className="hidden lg:block">
         <div className={`${compact ? "fixed" : "relative"} top-0 left-0 right-0 z-50 bg-bg-main/95 backdrop-blur-md`}>
           {/* Three columns (links | date | weather + controls), so the date
               stays centred without being laid over the links: at 1024px an
