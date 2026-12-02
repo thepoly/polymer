@@ -170,9 +170,12 @@ function LayoutII({ content }: { content: HomeTopContent }) {
           <div className={stack}>
             {plan.quote && <TextStory article={plan.quote} large />}
             {plan["first-photo"] && photoSlot(plan["first-photo"])}
-            {/* Its photo is pinned to the screen: full size on tablets, as the newsletter box's */}
-            <div data-bare className={UNZOOM_IMAGES}>
-              <GetInvolvedPromo id="home-get-involved" photo={getInvolvedPhoto} />
+            {/* Its photo is pinned to the screen: full size on tablets, as the
+                newsletter box's. It takes the third's spare height when the
+                print edition beside it runs longer (2026-12-02), its words
+                staying centred on the photo, so the third ends level */}
+            <div data-bare className={`flex flex-1 flex-col ${UNZOOM_IMAGES}`}>
+              <GetInvolvedPromo id="home-get-involved" photo={getInvolvedPhoto} className="flex-1" />
             </div>
           </div>
           <div className={`col-span-2 ${stack}`}>
