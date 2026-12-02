@@ -157,7 +157,7 @@ export default async function SectionPageRoute({ params }: Args) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
         />
-        {/* Phones: FeaturesFront sets the space under the date rule (28px, the rule's own height) */}
+        {/* Phones: FeaturesFront sets the space under the date rule (14px, half the bar's height) */}
         <ScrolledMasthead />
         <Header flushMobileBottom="phone" />
         <FeaturesFront pins={pinsOf(layout)} pitchPhotoId={layout.pitch} pitchPositions={layout.pitchPositions} />
@@ -483,7 +483,7 @@ export default async function SectionPageRoute({ params }: Args) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
-      {/* Opinion, on phones: the page sets the space under the date rule (28px, the rule's own height) */}
+      {/* Opinion, on phones: the page sets the space under the date rule (14px, half the bar's height) */}
       <ScrolledMasthead />
       <Header flushMobileBottom={isNews || Boolean(sportsPage?.schedule.length) || (isOpinion ? "phone" : false)} />
       {isOpinion ? (

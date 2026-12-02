@@ -699,9 +699,9 @@ export default async function FeaturesFront({
     // overflow-x-clip: the reel's rail runs to the screen's edge, and 100vw is a
     // few pixels wider than the page on a desktop with a scrollbar
     <div className="overflow-x-clip text-text-main">
-      {/* Phones: the header adds no space under its date rule here, so the
-          cover photo starts 28px below it, the rule's own height (as on News) */}
-      <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-7 md:px-6 md:pt-6 xl:px-[30px]">
+      {/* Phones: the header adds no space under its date rule here; the
+          page adds 14px, half the bar's height (2026-12-01 trial) */}
+      <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-3.5 md:px-6 md:pt-6 xl:px-[30px]">
         <h1 className="sr-only">Features</h1>
 
         {/* ── 1. The top: the cover in the middle, the newest stories either side ── */}

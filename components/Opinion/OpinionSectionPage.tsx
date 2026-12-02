@@ -240,9 +240,9 @@ export default function OpinionSectionPage({
     .flatMap(({ lead, ...group }) => (lead ? [{ ...group, lead }] : []));
 
   return (
-    // Phones: the header adds no space under its date rule here, so the
-    // first story starts 28px below it, the rule's own height (as on News)
-    <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-7 md:px-6 md:pt-5 xl:px-[30px]">
+    // Phones: the header adds no space under its date rule here; the page
+    // adds 14px, half the bar's height (2026-12-01 trial)
+    <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3.5 md:px-6 md:pt-5 xl:px-[30px]">
       {/* No visible title: the header's section nav already says Opinion */}
       <h1 className="sr-only">{title}</h1>
 

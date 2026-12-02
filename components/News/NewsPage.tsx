@@ -201,7 +201,8 @@ export default function NewsPage({
   return (
     // Side padding matches the site header's, so the page lines up with the
     // rule under the logo at every width
-    <div className="mx-auto max-w-[1280px] px-4 pt-7 pb-8 md:px-6 lg:pt-5 xl:px-[30px]">
+    // Phones: 14px under the date rule, half the bar's height (2026-12-01 trial)
+    <div className="mx-auto max-w-[1280px] px-4 pt-3.5 pb-8 md:px-6 md:pt-7 lg:pt-5 xl:px-[30px]">
       {/* Keep a page heading for screen readers without a visible title row. */}
       <h1 className="sr-only">{title}</h1>
 
