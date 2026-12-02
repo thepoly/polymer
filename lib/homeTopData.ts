@@ -2,13 +2,13 @@ import type { Payload } from 'payload'
 import type { Article as ComponentArticle } from '@/components/FrontPage/types'
 import { formatArticle } from '@/utils/formatArticle'
 import {
-  HOME_TOP_LAYOUT_SPECS,
   MOST_READ_COUNT,
   homeTopStoryIds,
-  planHomeTop,
+  planHomeTopForWidths,
   type HomeTopLayout,
   type HomeTopPlan,
 } from '@/lib/homeTop'
+import { isVoicePiece } from '@/lib/opinionVoice'
 import { loadCurrentPrintIssue, type PrintIssue } from '@/lib/printIssue'
 import { mostReadRanking, mostReadWindow, pickMostRead, type MostReadWindow } from '@/lib/mostRead'
 import { getInvolvedPage } from '@/lib/getInvolvedPage'
@@ -36,14 +36,18 @@ const CARD_SELECT = {
 
 export type HomeTopContent = {
   layout: HomeTopLayout
+  /** Computers and tablets: `layout`'s slots */
   plan: HomeTopPlan<ComponentArticle>
-  /** Empty when the layout doesn't show Most Read */
+  /** Phones: Layout I's slots, whatever `layout` is (the same stories as `plan`) */
+  phonePlan: HomeTopPlan<ComponentArticle>
   mostRead: ComponentArticle[]
   /** True when Most Read fell back to the newest stories (no PostHog data) */
   mostReadIsPlaceholder: boolean
   printIssue: PrintIssue | null
   /** The newsletter box's pinned photo: the editors' pick (lib/homeNewsletter.ts), else the Get involved page's photo at that page's positions */
   newsletterPhoto: PitchPhoto | null
+  /** The Get involved ad's photo: the Get involved page's own, at that page's positions */
+  getInvolvedPhoto: PitchPhoto
   /** Every story the top's slots show, for the section blocks to skip */
   above: Set<string>
 }
@@ -60,8 +64,8 @@ export async function loadHomeTop(
   { leadId, newsletter = NO_HOME_NEWSLETTER }: { leadId?: number | null; newsletter?: HomeNewsletterSetting } = {},
 ): Promise<HomeTopContent> {
   const period = mostReadWindow()
-  const showsMostRead = HOME_TOP_LAYOUT_SPECS[layout].mostRead
-  const [recent, pinnedLead, printIssue, ranking, newsletterPhoto] = await Promise.all([
+  const getInvolvedPhoto = loadGetInvolvedPhoto()
+  const [recent, pinnedLead, printIssue, ranking, newsletterPhoto, getInvolved] = await Promise.all([
     payload.find({
       collection: 'articles',
       where: { _status: { equals: 'published' } },
@@ -72,17 +76,21 @@ export async function loadHomeTop(
     }),
     leadId ? loadPublishedStory(payload, leadId) : null,
     loadCurrentPrintIssue(),
-    showsMostRead ? mostReadRanking(period) : null,
-    loadNewsletterPhoto(payload, newsletter),
+    mostReadRanking(period),
+    loadNewsletterPhoto(payload, newsletter, getInvolvedPhoto),
+    getInvolvedPhoto,
   ])
   const pool = recent.docs.flatMap((doc) => {
     const article = formatArticle(doc)
     return article ? [article] : []
   })
-  const plan = planHomeTop(layout, pool, pinnedLead?.image ? { lead: pinnedLead } : {})
-  const above = homeTopStoryIds(plan)
+  // Phones always show Layout I's arrangement; every layout arranges the
+  // same stories (lib/homeTop.ts), so `above` holds for both
+  const pins = pinnedLead?.image ? { lead: pinnedLead } : {}
+  const { plan, phonePlan } = planHomeTopForWidths(layout, pool, pins, isVoicePiece)
+  const above = homeTopStoryIds(phonePlan)
 
-  const mostRead = ranking && showsMostRead ? await loadMostRead(payload, ranking, period) : []
+  const mostRead = ranking ? await loadMostRead(payload, ranking, period) : []
   // Short of MOST_READ_COUNT (PostHog unset or down, or a quiet week): the
   // newest stories not already in the top or the list fill the rest. The
   // ranked stories may repeat the top; these stand-ins don't.
@@ -92,10 +100,12 @@ export async function loadHomeTop(
   return {
     layout,
     plan,
-    mostRead: showsMostRead ? [...mostRead, ...fill] : [],
+    phonePlan,
+    mostRead: [...mostRead, ...fill],
     mostReadIsPlaceholder: mostRead.length === 0,
     printIssue,
     newsletterPhoto,
+    getInvolvedPhoto: getInvolved,
     above,
   }
 }
@@ -103,14 +113,23 @@ export async function loadHomeTop(
 /**
  * The newsletter box's photo: the editors' pick at its per-screen positions;
  * with none picked (or the picked one deleted from Media), the Get involved
- * page's photo at that page's positions.
+ * page's photo (`fallback`).
  */
-async function loadNewsletterPhoto(payload: Payload, setting: HomeNewsletterSetting): Promise<PitchPhoto | null> {
+async function loadNewsletterPhoto(
+  payload: Payload,
+  setting: HomeNewsletterSetting,
+  fallback: Promise<PitchPhoto>,
+): Promise<PitchPhoto | null> {
   if (setting.photo != null) {
     const picked = await payload.findByID({ collection: 'media', id: setting.photo, depth: 1 }).catch(() => null)
     const photo = pitchPhotoOf(picked, setting.positions)
     if (photo) return photo
   }
+  return fallback
+}
+
+/** The Get involved page's photo at that page's positions, as a pitch box's photo */
+async function loadGetInvolvedPhoto(): Promise<PitchPhoto> {
   const { photo, positions } = await getInvolvedPage()
   return {
     src: photo.src,

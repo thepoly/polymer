@@ -2,7 +2,8 @@
  * A guided scroll: a link opens a page at its top, the page then scrolls
  * itself down to a spot and plays something there, and the reader's input is
  * held until it's done. Used by the scrolled masthead's Advertise link
- * and Submit links (components/ScrolledMasthead.tsx -> components/GetInvolved/WaveHeading.tsx).
+ * and Submit links (components/ScrolledMasthead.tsx -> components/GetInvolved/WaveHeading.tsx)
+ * and the homepage's Get involved ad (components/GuidedScrollLink.tsx).
  *
  * The request travels in sessionStorage rather than the URL, so the page
  * opens at the top instead of jumping to an anchor. It goes stale after a few

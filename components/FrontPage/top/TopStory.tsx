@@ -11,7 +11,7 @@ import type { Article } from "../types";
 
 /**
  * The story cards the homepage's top is built from (components/FrontPage/top).
- * One look across layouts I to IV: kicker in red caps, serif headline,
+ * One look across the layouts: kicker in red caps, serif headline,
  * Raleway byline and summary, as in the section blocks below.
  *
  * Dates follow docs/bylines.md: cards say "3 hours ago" for a story's first
@@ -19,6 +19,17 @@ import type { Article } from "../types";
  */
 
 const focus = "focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2";
+
+/**
+ * Three equal columns with a rule centred in each 48px gap (a rule set as a
+ * border with padding would narrow every column but the first). Layout II's
+ * lead spans the first two, so its aside lines up with the row under it.
+ */
+export const THIRDS =
+  "grid grid-cols-3 gap-x-12 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-y-0 " +
+  "[&>*+*]:before:-left-6 [&>*+*]:before:w-px [&>*+*]:before:bg-rule [&>*+*]:before:content-['']";
+/** Two of THIRDS' columns, ruled the same way, for inside a cell spanning two thirds */
+export const HALVES = THIRDS.replace("grid-cols-3", "grid-cols-2");
 const cardDate = (a: Article) => recentAge(a.publishedDate || a.isoDate);
 const leadDateOf = (a: Article) => recentAge(a.publishedDate || a.isoDate) ?? leadDate(a);
 
@@ -148,6 +159,70 @@ export function LeadStory({
 }
 
 /**
+ * Safeguard for Layout II's lead (2026-12-02): its headline is on the
+ * photo's foot, so the photo must end on the first screen. BalanceColumns'
+ * fold does that by script; this CSS holds it too, should the script not
+ * run (it once didn't after a layout switch). On computers the photo is no
+ * taller than the window less the 170px above it (header and gap) and
+ * BalanceColumns' 16px margin, and never wider than 2.4:1, the fold's own
+ * limit (`cqw`: the photo's link is a size container). Tablets are left to
+ * the script: their zoom (TabletZoom) scales viewport units.
+ */
+const FOLD_BACKSTOP = "lg:max-h-[calc(100svh-186px)] lg:min-h-[calc(100cqw/2.4)]";
+
+/**
+ * Layout II's lead (computers and tablets only): a wide photo across the
+ * column with the headline set on it, in white over a dark fade at the
+ * photo's foot (2026-12-02); then the lead's deck, tied to the photo: the
+ * kicker and summary across the first two thirds, the byline in the last
+ * (lined up with the rows of thirds under it, THIRDS). Without a summary
+ * the deck is one line. The fold holds only the photo, whose foot carries
+ * the headline. The photo and the deck are two links to the story (the
+ * second skipped by the keyboard).
+ */
+export function WideLeadStory({
+  article,
+  sizes,
+  flex,
+  fold,
+}: {
+  article: Article;
+  sizes: string;
+  flex?: string;
+  fold?: string;
+}) {
+  const credit = photoCredit(article);
+  const href = getArticleUrl(article);
+  return (
+    <div>
+      <TransitionLink data-balance-fold-end href={href} className={`@container relative block ${focus}`}>
+        <Photo article={article} sizes={sizes} flex={flex} fold={fold} priority className={FOLD_BACKSTOP} />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-7 pb-6 pt-28">
+          <h2 className="max-w-[46rem] text-balance font-copy text-[42px] font-medium leading-[1.06] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">
+            {article.richTitle || article.title}
+          </h2>
+        </div>
+      </TransitionLink>
+      {credit && <p className="mt-1.5 text-right font-meta text-[11px] tracking-[0.02em] text-text-muted">{credit}</p>}
+      <TransitionLink
+        href={href}
+        tabIndex={-1}
+        aria-label={article.title}
+        className={`grid grid-cols-3 items-start gap-x-12 ${credit ? "mt-0.5" : "mt-3"}`}
+      >
+        <div className="col-span-2">
+          <Kicker article={article} />
+          {article.excerpt && (
+            <p className={`mt-1.5 ${SUMMARY_CLASS} text-[18px] leading-[1.45]`}>{article.excerpt}</p>
+          )}
+        </div>
+        <Byline authors={article.authorLinks} date={leadDateOf(article)} size="lg" margin="mt-0" />
+      </TransitionLink>
+    </div>
+  );
+}
+
+/**
  * Photo above, kicker, headline, byline; the summary may go if its column
  * runs long. `small` (phones' pair, two side by side): a smaller headline
  * and no summary.
@@ -217,11 +292,14 @@ export function TextStory({
   article,
   summary = true,
   bylineSize = "sm",
+  large = false,
 }: {
   article: Article;
   summary?: boolean;
   /** The phone top passes "md" */
   bylineSize?: "sm" | "md";
+  /** A size up (22px): Layout II's row of headlines under its lead, which has no photos to carry it */
+  large?: boolean;
 }) {
   const voice = isVoicePiece(article);
   const text = (
@@ -230,7 +308,7 @@ export function TextStory({
       <h3
         className={`mt-1 font-copy font-medium text-text-main transition-colors group-hover:text-accent ${
           voice ? "italic " : ""
-        }text-[19px] leading-[1.18] ${
+        }${large ? "text-[22px] leading-[1.15]" : "text-[19px] leading-[1.18]"} ${
           // Phones: voices a size up, as their quote mark is
           voice ? "max-md:text-[21px]" : "max-md:text-[20px]"
         }`}

@@ -28,7 +28,8 @@ const LETTER_MS = 650;
 /**
  * A heading whose letters rise one after another, like a wave.
  *
- * Arriving from the scrolled masthead's Advertise or Submit link (a guided scroll, see
+ * Arriving from the scrolled masthead's Advertise or Submit link, or the
+ * homepage's Get involved ad (a guided scroll, see
  * lib/guidedScroll.ts): the page opens at its top, scrolls itself down to the
  * box, waves, and ignores the reader's clicks and scrolling until the wave
  * ends. Arriving at `#<hash>` (a new tab, a shared link): the page jumps to

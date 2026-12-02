@@ -6,7 +6,8 @@ bottom:
 1. **The top**: recent and highlighted stories from every section, in
    Layout I (see [The top](#the-top) below). The old zodiac skeletons
    (Aries, Taurus, Gemini), the custom grid and the first Layouts II to IV
-   were removed on 2026-12-02; a new Layout II is to be designed.
+   were removed on 2026-12-02; a new Layout II (first draft the same day)
+   is being tried on the dev server.
 2. **News**, **Sports**, **Features**, **Opinion**: one block each, in that
    order (all four built as of 2026-11-29; the old `SectionBlock` is gone).
    News has its own homepage pins; Sports and Features each show the top of
@@ -28,8 +29,8 @@ lead photo under it.
 ## The top
 
 `/` shows Layout I (`HOME_TOP_DEFAULT_LAYOUT`). Layouts are listed in
-`lib/homeTop.ts` (`HOME_TOP_LAYOUTS`); Layout I is the only one until the
-new Layout II is built. A dev server shows a corner switcher on the
+`lib/homeTop.ts` (`HOME_TOP_LAYOUTS`): I and II (a first draft,
+2026-12-02). A dev server shows a corner switcher on the
 homepage (`TempLayoutPicker`, `/?top=<layout>`), kept on purpose so layouts
 are switched there rather than in the admin; production always shows the
 default and never reads the query.
@@ -42,7 +43,22 @@ rail. What changes is the arrangement of the stories:
 
 | Layout | For | Computers |
 | --- | --- | --- |
-| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) at the top, two photo stories, then a headline (shown without its photo). Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
+| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) at the top, two photo stories, a headline (shown without its photo), then the Get involved ad (`GetInvolvedPromo`, 2026-12-02: the newsletter box's look, short, about 123px: a window onto the Get involved page's own photo at that page's positions, dark tint, "Get involved / Join The Poly / Come to a meeting", the whole box a link to /get-involved, which opens that page at its top, scrolls to "Come to a meeting." and waves it, as the masthead's Advertise and Submit links do: `GuidedScrollLink`). Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
+| II | The big picture (first draft, 2026-12-02) | Two columns, three quarters and a quarter. Left: the lead's photo across the column (from 3:2 down to 2.4:1, held by the fold so the photo, and so the headline on it, ends on the first screen; on computers a CSS cap, `FOLD_BACKSTOP` in `TopStory.tsx`, holds it there too should the script not run), with the lead's 42px headline set on the photo in white over a dark fade at its foot (the only thing on the photo, 2026-12-02); under the photo the lead's deck: kicker and summary across two thirds, byline in the last (one line when there's no summary); then two columns of thirds: down the first third a voice piece (headline a size up, 22px, set as a quote; `quote`, a voice slot), a photo story and the Get involved ad (the headline that sat over the ad was removed 2026-12-02); across the other two, two photo stories side by side over the print edition (the middle of the page). The lead's deck stays with the photo because a first try set it in one third beside other cards, where it looked orphaned from its headline (2026-12-02). Right: a photo story, a compact Most Read, the newsletter box, a voice piece (red quote mark, italic, no photo), then a photo story. The thirds are equal, with the rule centred in each gap (`THIRDS` and `HALVES` in `TopStory.tsx`), so the pair lines up with the deck's byline third |
+
+**Phones are the same in every layout** (Anthony, 2026-12-02): they always
+get Layout I's phone arrangement (below), from Layout I's slots
+(`phonePlan`, `HOME_TOP_PHONE_LAYOUT`). A layout only changes computers and
+tablets. So every layout arranges the nine stories Layout I picks
+(`planHomeTopForWidths` in `lib/homeTop.ts`), in any mix of photo and text
+slots, and never shows others; the section blocks under the top skip those
+nine at every width (tested in `tests/lib/homeTop.test.ts`). Layout II has
+eight slots, so on computers the last of the nine it fills is left out of
+the top (and, like the others, out of the section blocks): it shows on
+phones only. A
+voice slot (II has two: the first third's `quote`, then the rail's under
+the newsletter box) takes the newest voice piece among those nine, else the
+newest story left; it never reaches past them.
 
 Columns end on one line (`BalanceColumns`): photos change height, rail
 summaries show when there's room, and story summaries go when a column runs
@@ -67,7 +83,7 @@ headline is on the first screen (`data-balance-fold`).
   voice piece; the newsletter box (edge to edge); Most Read (compact);
   another photo story across the page (only a story with a photo fills
   it); a second voice piece, so Most Read isn't next to the print edition;
-  the print edition. A slot with no fitting story is skipped, and phones
+  the print edition; the Get involved ad (edge to edge, 2026-12-02). A slot with no fitting story is skipped, and phones
   skip the stories left over (they aren't in the section blocks either).
   The lead photo starts 14px under the date bar, half the bar's height.
   Phone type is a size up from the computer cards (kickers 14px, lead
@@ -165,7 +181,8 @@ IP to 5 tries per 10 minutes, and stores it in the `newsletter-signups`
 collection. Admins and the EIC see the list in the admin to export it once
 an email service is chosen.
 
-**The print edition** (`PrintEdition.tsx`) is in Layout I's top only,
+**The print edition** (`PrintEdition.tsx`) is in Layout I's top only on
+computers (phones always get it),
 under the two photo stories below the lead (moved above them on
 2026-11-30, back under them on 2026-12-01). It shows two facing pages on tablets and
 computers (the front page opens on the right with a plain card on the left:
@@ -209,8 +226,8 @@ yet; arrows and swipe change them there.
   week's PDF in the CMS, with the pages rendered to images on upload.
 - **Newsletter**: the box collects a waitlist (`newsletter-signups`); the
   newsletter itself waits on an email service, then the list is exported.
-- **Layouts**: Layout II is to be designed; until then the top is always
-  Layout I.
+- **Layouts**: Layout II is a first draft (2026-12-02), on the dev
+  server's switcher only; `/` shows Layout I.
 
 ## News
 

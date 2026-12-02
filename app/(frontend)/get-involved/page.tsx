@@ -94,7 +94,8 @@ export default async function GetInvolvedPage() {
             <div className="min-w-0 lg:contents">
               <div className="contents lg:block lg:pb-6">
                 <PathLabel>Join the staff</PathLabel>
-                <h2 id="join-heading" className="mt-4 font-copy text-[34px] font-normal leading-[1.05] md:text-[44px]">Come to a meeting.</h2>
+                {/* Waves when the homepage's Get involved ad brings a reader here (components/FrontPage/top/GetInvolvedPromo.tsx) */}
+                <WaveHeading as="h2" id="join-heading" text="Come to a meeting." hash="join" className="mt-4 font-copy text-[34px] font-normal leading-[1.05] md:text-[44px]" />
                 <p className="mt-4 font-copy text-[19px] leading-[1.55]">No application or experience needed. Pick a desk to see what it does.</p>
               </div>
               <div className="contents lg:row-start-3 lg:block">

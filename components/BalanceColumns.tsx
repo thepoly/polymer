@@ -70,6 +70,13 @@ import React, { useLayoutEffect, useRef, useSyncExternalStore } from "react";
  * On a first page load this runs from an inline script right after the
  * columns, before the browser paints them, so nothing visibly moves. After
  * that (client navigation, resizes, web fonts arriving) it runs from here.
+ *
+ * It balances when it mounts, not when its children change. A server
+ * component's arrangement is invisible to React in the browser, so two
+ * arrangements that each render this component in the same spot with the
+ * same props share one instance across a client navigation, and the new
+ * one is never balanced: give each its own `key` (the homepage top's
+ * layouts do, 2026-12-02).
  */
 
 /**
