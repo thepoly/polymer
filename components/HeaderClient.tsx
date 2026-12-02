@@ -417,7 +417,8 @@ export default function Header({ compact = false, mobileTight = false, flushMobi
                 >
                   <WeatherIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {weather.shortForecast && <span className="min-w-0 truncate">{weather.shortForecast}</span>}
-                  <span className="shrink-0" style={{ color: tempColor }}>{`${Math.round(weather.temperature)}°`}</span>
+                  {/* lining-nums: Raleway's default old-style figures drop the 3, 4, 5, 7 and 9 below the line */}
+                  <span className="shrink-0 [font-variant-numeric:lining-nums]" style={{ color: tempColor }}>{`${Math.round(weather.temperature)}°`}</span>
                 </div>
               );
             })()}
