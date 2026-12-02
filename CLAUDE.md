@@ -32,7 +32,7 @@ For deeper architectural context, see [`docs/`](docs/) (architecture, data model
 - `migrations/`: Payload-format TypeScript migrations registered via `migrations/index.ts`
 - `mobile/`: Capacitor Android + iOS shells (separate `package.json`; install with `pnpm install --ignore-workspace`)
 - `scripts/`: deploy/runtime scripts (`run_deploy_sql_migrations.sh`, `deploy-smoke.mjs`, `generate-env.js`)
-- `patches/`: pnpm dependency patches (currently a Payload 3.80.0 CLI backport); see `patches/README.md` for provenance and when to remove each
+- `patches/`: pnpm dependency patches (currently a Payload 3.80.0 CLI backport and a Next 16.1.7 React hydration fix); see `patches/README.md` for provenance and when to remove each
 - `middleware.ts`: returns `410 Gone` for matching article URLs whose row is unpublished
 - `.github/workflows/`: CI, production deploy, Android release, and iOS simulator build workflows
 

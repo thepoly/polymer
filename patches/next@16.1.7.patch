@@ -1,0 +1,190 @@
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index cafcb37d6e2a957ca9e6204df33a2e30cab1f617..17f05cd6be646655b049c518e21ba83585821a60 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js	
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -19047,6 +19047,14 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          var fiber = unitOfWork;
++          fiber === hydrationParentFiber &&
++            (isHydrating
++              ? (popToNextHostParent(fiber),
++                5 === fiber.tag &&
++                  null != fiber.stateNode &&
++                  (nextHydratableInstance = fiber.stateNode))
++              : (popToNextHostParent(fiber), (isHydrating = !0)));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 3a420ad9ce7ba45896012244ac58ab35232b2335..f2ad7db40d36a157b8be4b752608acbec6b21ada 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js	
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -12508,6 +12508,14 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      var fiber = next;
++      fiber === hydrationParentFiber &&
++        (isHydrating
++          ? (popToNextHostParent(fiber),
++            5 === fiber.tag &&
++              null != fiber.stateNode &&
++              (nextHydratableInstance = fiber.stateNode))
++          : (popToNextHostParent(fiber), (isHydrating = !0)));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+index 763580b370d68fae387202c823df15950f492c08..c2523c5973be570d6fb9ec281fef2fd91bf2ee1b 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js	
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+@@ -19055,6 +19055,14 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          var fiber = unitOfWork;
++          fiber === hydrationParentFiber &&
++            (isHydrating
++              ? (popToNextHostParent(fiber),
++                5 === fiber.tag &&
++                  null != fiber.stateNode &&
++                  (nextHydratableInstance = fiber.stateNode))
++              : (popToNextHostParent(fiber), (isHydrating = !0)));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+index c84cea6bcedfcd230856e59460828ba0d211d437..bc86655f8f76dcb092ed3a590e800f04a5b2ee93 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js	
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+@@ -14146,6 +14146,14 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      var fiber = next;
++      fiber === hydrationParentFiber &&
++        (isHydrating
++          ? (popToNextHostParent(fiber),
++            5 === fiber.tag &&
++              null != fiber.stateNode &&
++              (nextHydratableInstance = fiber.stateNode))
++          : (popToNextHostParent(fiber), (isHydrating = !0)));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+index 98aca313aaff6ce63ea720a7629bc6fbf348f49c..0eac5b1e90d6b160cfc0edc16f0b115810952eda 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js	
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+@@ -20085,6 +20085,14 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          var fiber = unitOfWork;
++          fiber === hydrationParentFiber &&
++            (isHydrating
++              ? (popToNextHostParent(fiber),
++                5 === fiber.tag &&
++                  null != fiber.stateNode &&
++                  (nextHydratableInstance = fiber.stateNode))
++              : (popToNextHostParent(fiber), (isHydrating = !0)));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+index add531a036fa07bb5672c7f4b34987d0dea5e6d2..cdaa44d51b3cf87e8099bef0185f192dd67c9485 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js	
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+@@ -13363,6 +13363,14 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      var fiber = next;
++      fiber === hydrationParentFiber &&
++        (isHydrating
++          ? (popToNextHostParent(fiber),
++            5 === fiber.tag &&
++              null != fiber.stateNode &&
++              (nextHydratableInstance = fiber.stateNode))
++          : (popToNextHostParent(fiber), (isHydrating = !0)));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+index e7105ac33808ba5b164976d7ca7189e679b32749..85cbe2ceb84bface2b2ab4599397d09568384ea9 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js	
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+@@ -20093,6 +20093,14 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          var fiber = unitOfWork;
++          fiber === hydrationParentFiber &&
++            (isHydrating
++              ? (popToNextHostParent(fiber),
++                5 === fiber.tag &&
++                  null != fiber.stateNode &&
++                  (nextHydratableInstance = fiber.stateNode))
++              : (popToNextHostParent(fiber), (isHydrating = !0)));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+index deaf32f197e14af329d78e250557c95f6b95e43b..2af0296419c2445a013e935157925f96e804acc0 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js	
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+@@ -15108,6 +15108,14 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      var fiber = next;
++      fiber === hydrationParentFiber &&
++        (isHydrating
++          ? (popToNextHostParent(fiber),
++            5 === fiber.tag &&
++              null != fiber.stateNode &&
++              (nextHydratableInstance = fiber.stateNode))
++          : (popToNextHostParent(fiber), (isHydrating = !0)));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.development.js
+index e6c6879e61c178490b6b509c095b347001221956..fb356f6a7cfb21d8796977161ff66161678ee385 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.development.js	
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.development.js
+@@ -20308,6 +20308,14 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          var fiber = unitOfWork;
++          fiber === hydrationParentFiber &&
++            (isHydrating
++              ? (popToNextHostParent(fiber),
++                5 === fiber.tag &&
++                  null != fiber.stateNode &&
++                  (nextHydratableInstance = fiber.stateNode))
++              : (popToNextHostParent(fiber), (isHydrating = !0)));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.production.js b/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.production.js
+index e2f98f79c76783535683cdf73360ea50707bcf11..f2c33317bd9550641d66ccf18f07c06d442ce4d3 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.production.js	
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-unstable_testing.production.js
+@@ -13635,6 +13635,14 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      var fiber = next;
++      fiber === hydrationParentFiber &&
++        (isHydrating
++          ? (popToNextHostParent(fiber),
++            5 === fiber.tag &&
++              null != fiber.stateNode &&
++              (nextHydratableInstance = fiber.stateNode))
++          : (popToNextHostParent(fiber), (isHydrating = !0)));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =

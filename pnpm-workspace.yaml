@@ -18,4 +18,5 @@ overrides:
   yaml@^1: ^1.10.3
   yaml@^2: ^2.8.3
 patchedDependencies:
+  next@16.1.7: patches/next@16.1.7.patch
   payload@3.80.0: patches/payload@3.80.0.patch
