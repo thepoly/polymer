@@ -203,6 +203,22 @@ export function PhotoStory({
 }
 
 /**
+ * A voice piece's opening quote mark (“), drawn rather than typed: on iOS
+ * the serif's glyph came out as small plain quotes (2026-12-02). 48px of
+ * type's worth on computers, 56px on phones, in the accent red.
+ */
+function QuoteMark() {
+  return (
+    <span aria-hidden="true" className="block pt-1 text-[48px] leading-none text-accent max-md:text-[56px] dark:text-[#d96b76]">
+      <svg viewBox="0 0 22 18" className="block h-[0.36em] w-[0.44em]" fill="currentColor">
+        <path d="M9.4 1.2C5 2.8 1 6.8 1 12.4c0 3 2 5 4.4 5 2.3 0 4-1.7 4-3.9 0-2.2-1.6-3.8-3.7-3.8-.8 0-1.4.2-1.9.5.6-3.3 2.9-6.2 6-7.8Z" />
+        <path d="M21.4 1.2c-4.4 1.6-8.4 5.6-8.4 11.2 0 3 2 5 4.4 5 2.3 0 4-1.7 4-3.9 0-2.2-1.6-3.8-3.7-3.8-.8 0-1.4.2-1.9.5.6-3.3 2.9-6.2 6-7.8Z" />
+      </svg>
+    </span>
+  );
+}
+
+/**
  * Kicker, headline, byline and a summary that may go (`summary={false}`:
  * none); no photo. `small`: phones' two side by side.
  *
@@ -254,12 +270,7 @@ export function TextStory({
     <TransitionLink href={getArticleUrl(article)} className={`group block ${focus}`}>
       {voice ? (
         <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5">
-          <span
-            aria-hidden="true"
-            className="-mt-0.5 font-copy text-[48px] leading-[0.8] text-accent max-md:text-[56px] dark:text-[#d96b76]"
-          >
-            “
-          </span>
+          <QuoteMark />
           <div className="min-w-0">{text}</div>
         </article>
       ) : (

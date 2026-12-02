@@ -5,6 +5,7 @@ import { dateLabel, gameDay, gameSides, scoreDigits, scoreSentence, seriesSummar
 import { GameStatus } from './GameStatus'
 import { ScoreboardBar } from './ScoreboardBar'
 import { ScoreSide } from './ScoreSide'
+import WinnerArrow from './WinnerArrow'
 
 function SeriesBoards({ games, rpiTeam, lead, sport }: {
   games: GameResult[]
@@ -40,7 +41,7 @@ function SeriesBoards({ games, rpiTeam, lead, sport }: {
                 </div>
                 <div className={`grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 min-[390px]:gap-2.5 sm:gap-4 sm:@max-[250px]:gap-2.5 ${digits >= 2 ? 'max-sm:@max-[160px]:gap-1' : ''}`}>
                   <ScoreSide side={left} left size={size} digits={digits} />
-                  <span data-score-arrow aria-hidden="true" className="w-3 text-center text-[9px] leading-none sm:w-3.5 sm:text-[11px]">{left.result > 0 ? '◀' : right.result > 0 ? '▶' : null}</span>
+                  <span data-score-arrow aria-hidden="true" className="w-3 text-center text-[9px] leading-none sm:w-3.5 sm:text-[11px]">{left.result > 0 ? <WinnerArrow dir="left" /> : right.result > 0 ? <WinnerArrow dir="right" /> : null}</span>
                   <ScoreSide side={right} left={false} size={size} digits={digits} />
                 </div>
                 <GameStatus game={game} className="max-w-full break-words text-[10px] font-semibold uppercase tracking-[0.08em] sm:text-xs" />
