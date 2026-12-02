@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { MOST_READ_MAX_AGE_DAYS, MOST_READ_VIEW_DAYS, mostReadWindow, pickMostRead } from '@/lib/mostRead'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MOST_READ_MAX_AGE_DAYS, MOST_READ_VIEW_DAYS, mostReadRanking, mostReadWindow, pickMostRead, resetMostReadRanking } from '@/lib/mostRead'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -44,5 +44,44 @@ describe('pickMostRead', () => {
 
   it('returns fewer when not enough are found', () => {
     expect(pickMostRead(['1', '98', '99'], stories, 5).map((s) => s.id)).toEqual(['1'])
+  })
+})
+
+describe('mostReadRanking', () => {
+  const hour = (h: number) => mostReadWindow(new Date(Date.UTC(2026, 10, 10, h, 30)))
+  const later = <T,>(value: T, ms: number) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms))
+  const failing = (ms: number) => () => new Promise<string[]>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+
+  beforeEach(() => resetMostReadRanking())
+
+  it('waits for the first ranking, up to the cold wait', async () => {
+    expect(await mostReadRanking(hour(14), { query: () => later(['1', '2'], 10), coldWaitMs: 200 })).toEqual(['1', '2'])
+  })
+
+  it('gives up on a slow first ranking after the cold wait, and has it for the next page', async () => {
+    const query = vi.fn(() => later(['7'], 80))
+    expect(await mostReadRanking(hour(14), { query, coldWaitMs: 20 })).toBeNull()
+    await later(null, 100)
+    expect(await mostReadRanking(hour(14), { query, coldWaitMs: 20 })).toEqual(['7'])
+    expect(query).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the previous hour at once while the new hour loads', async () => {
+    await mostReadRanking(hour(14), { query: () => later(['old'], 1), coldWaitMs: 200 })
+    const query = vi.fn(() => later(['new'], 50))
+    expect(await mostReadRanking(hour(15), { query, coldWaitMs: 200 })).toEqual(['old'])
+    await later(null, 80)
+    expect(await mostReadRanking(hour(15), { query, coldWaitMs: 200 })).toEqual(['new'])
+    expect(query).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the last good ranking when a refresh fails, and waits before asking again', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await mostReadRanking(hour(14), { query: () => later(['good'], 1), coldWaitMs: 200 })
+    const query = vi.fn(failing(5))
+    expect(await mostReadRanking(hour(15), { query, coldWaitMs: 200 })).toEqual(['good'])
+    await later(null, 20)
+    expect(await mostReadRanking(hour(15), { query, coldWaitMs: 200 })).toEqual(['good'])
+    expect(query).toHaveBeenCalledTimes(1)
   })
 })

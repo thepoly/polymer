@@ -126,25 +126,90 @@ async function queryRanking(period: MostReadWindow): Promise<string[]> {
   return body.results.map((row) => String(row[0])).filter((id) => /^\d+$/.test(id))
 }
 
-// One cached ranking per period end (so it refreshes hourly, and not at all
-// during the freeze), shared by concurrent renders.
-let cached: { key: string; ranking: Promise<string[] | null>; failedAt?: number } | null = null
+/**
+ * Longest a page waits for PostHog when there's no ranking at all yet (the
+ * first page after the server starts): past this it shows the fallback (the
+ * newest stories) and the ranking keeps loading for the pages after it.
+ * PostHog usually answers in 1.5 to 2 s, sometimes more than 5.
+ */
+const COLD_WAIT_MS = 1500
 
-/** Article ids, most opened first, for `period`; null when PostHog isn't configured or can't be reached */
-export function mostReadRanking(period: MostReadWindow): Promise<string[] | null> {
-  if (!config()) return Promise.resolve(null)
-  const key = period.end.toISOString()
-  const retry = cached?.failedAt !== undefined && Date.now() - cached.failedAt > RETRY_AFTER_MS
-  if (cached?.key === key && !retry) return cached.ranking
+/**
+ * The last ranking PostHog returned and the one being fetched. Kept on
+ * globalThis so it survives the dev server reloading this file.
+ */
+type RankingStore = {
+  key: string | null
+  ids: string[] | null
+  inFlight: { key: string; promise: Promise<string[] | null> } | null
+  failedAt: number | null
+}
+const STORE_KEY = '__polyMostReadRanking'
+const store: RankingStore = ((globalThis as unknown as Record<string, RankingStore | undefined>)[STORE_KEY] ??= {
+  key: null,
+  ids: null,
+  inFlight: null,
+  failedAt: null,
+})
 
-  const entry: NonNullable<typeof cached> = {
-    key,
-    ranking: queryRanking(period).catch((err) => {
-      entry.failedAt = Date.now()
-      console.error('[most-read]', err instanceof Error ? err.message : err)
+/** Asks PostHog for `key`'s ranking unless it's already asking, or failed less than RETRY_AFTER_MS ago */
+function refresh(key: string, period: MostReadWindow, query: typeof queryRanking): Promise<string[] | null> | null {
+  if (store.inFlight?.key === key) return store.inFlight.promise
+  if (store.failedAt !== null && Date.now() - store.failedAt < RETRY_AFTER_MS) return null
+  const promise: Promise<string[] | null> = query(period)
+    .then((ids) => {
+      store.key = key
+      store.ids = ids
+      store.failedAt = null
+      return ids
+    })
+    .catch((err) => {
+      store.failedAt = Date.now()
+      // The page falls back to the last ranking or the newest stories
+      console.warn('[most-read]', err instanceof Error ? err.message : err)
       return null
-    }),
+    })
+    .finally(() => {
+      if (store.inFlight?.promise === promise) store.inFlight = null
+    })
+  store.inFlight = { key, promise }
+  return promise
+}
+
+/**
+ * Article ids, most opened first, for `period`; null when PostHog isn't
+ * configured or no ranking is available in time. Never holds a page for
+ * PostHog once a ranking has been fetched: a new hour (period end) shows the
+ * previous hour's ranking while the new one loads, and a failed refresh keeps
+ * showing the last good one. Only the first page after the server starts
+ * waits, and then at most COLD_WAIT_MS. During the freeze the period end
+ * doesn't move, so nothing is refetched.
+ */
+export async function mostReadRanking(
+  period: MostReadWindow,
+  { query = queryRanking, coldWaitMs = COLD_WAIT_MS }: { query?: typeof queryRanking; coldWaitMs?: number } = {},
+): Promise<string[] | null> {
+  if (!config() && query === queryRanking) return null
+  const key = period.end.toISOString()
+  if (store.key === key && store.ids) return store.ids
+  const refreshing = refresh(key, period, query)
+  if (store.ids) return store.ids
+  if (!refreshing) return null
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), coldWaitMs)
+  })
+  try {
+    return await Promise.race([refreshing, late])
+  } finally {
+    clearTimeout(timer)
   }
-  cached = entry
-  return entry.ranking
+}
+
+/** Forgets the stored ranking (tests) */
+export function resetMostReadRanking() {
+  store.key = null
+  store.ids = null
+  store.inFlight = null
+  store.failedAt = null
 }
