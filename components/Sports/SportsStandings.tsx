@@ -87,7 +87,7 @@ function SportTabs({
   const listRef = useRef<HTMLDivElement>(null);
   const previousBar = useRef<BarSpot | null>(null);
   const desktop = useSyncExternalStore(subscribeToDesktop, isDesktopViewport, () => false);
-  const { handlers, stopMomentum } = useMomentumScroll(listRef, { mouseDrag: desktop, touchDrag: false });
+  const { handlers, stopMomentum } = useMomentumScroll(listRef, { mouseDrag: desktop });
   const edges = useScrollEdges(listRef);
 
   useLayoutEffect(() => {

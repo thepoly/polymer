@@ -194,7 +194,7 @@ export default function SportsFeatured({ articles, focus }: { articles: Componen
       <div className="relative -mt-2 -mb-6">
         <div
           ref={viewportRef}
-          className="overflow-x-auto overflow-y-hidden pt-2 pb-6 touch-pan-y touch-pinch-zoom [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:cursor-grab lg:select-none lg:active:cursor-grabbing lg:[&_a]:cursor-inherit"
+          className="overflow-x-auto overflow-y-hidden pt-2 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:cursor-grab lg:select-none lg:active:cursor-grabbing lg:[&_a]:cursor-inherit"
           {...handlers}
         >
           <div ref={trackRef} className="flex" style={{ gap: GAP }}>

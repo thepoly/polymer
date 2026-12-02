@@ -109,8 +109,8 @@ function GameCell({ game, rpiTeam }: { game: ScheduleGame; rpiTeam: GameTeam }) 
 
 /**
  * RPI's last two finals and next game in each standings sport (see
- * lib/schedule.ts for how gaps are filled), one group per sport. The row
- * supports finger and trackpad swipes, plus desktop mouse dragging with a
+ * lib/schedule.ts for how gaps are filled), one group per sport. Fingers and
+ * trackpads scroll the row natively; desktop mice can also drag it, with a
  * coast. Desktop arrows sit on the cut-off edges.
  */
 export default function SportsScoreStrip({
@@ -190,7 +190,7 @@ export default function SportsScoreStrip({
       <div
         ref={listRef}
         // The header's bottom rule also serves as the strip's top border.
-        className="flex overflow-x-auto overscroll-x-contain touch-pan-y touch-pinch-zoom border-b border-rule [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:cursor-grab lg:select-none lg:active:cursor-grabbing lg:[&_a]:cursor-[inherit]"
+        className="flex overflow-x-auto overscroll-x-contain border-b border-rule [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:cursor-grab lg:select-none lg:active:cursor-grabbing lg:[&_a]:cursor-[inherit]"
         {...handlers}
       >
         {schedule.map((s, i) => (

@@ -33,11 +33,13 @@ and a soft shadow. Hover strengthens the fill and turns the arrow red;
 keyboard focus gets an accent outline. Dark mode uses a smoky dark fill,
 and browsers without backdrop blur get a more opaque fallback.
 Dragging a card does not open its story; a normal click or tap still does.
-Quick finger flicks in the score strip and More Headlines coast farther than
-slow drags; desktop mouse dragging in both rows also coasts after release. Touching a
-moving row stops it, and holding still before release prevents a coast.
-Vertical page scrolling and pinch zoom remain available. With reduced motion
-enabled, the rows stop on release. Trackpads keep their native momentum.
+Fingers and trackpads scroll the score strip and More Headlines natively,
+with the device's own momentum (2026-12-01: the scripted finger dragging
+they had before didn't move them on iPadOS Safari). Desktop mouse dragging
+in both rows coasts after release; pressing a moving row stops it, and
+holding still before release prevents a coast. With reduced motion enabled,
+the rows stop on release. A sideways swipe that starts on any of these rows
+never opens the site menu.
 
 The page components are in [`components/Sports/`](../components/Sports/).
 On mobile, Standings initially selects the leftmost displayed sport, even if
