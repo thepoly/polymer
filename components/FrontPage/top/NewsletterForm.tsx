@@ -16,6 +16,10 @@ type State = { kind: "idle" | "sending" | "done" } | { kind: "error"; message: s
  * line; the browser's own bubble is off (`noValidate`) so every message
  * looks the same. Typing clears it. A sign-up sends `newsletter-joined` on
  * the box, which sets off the heading's rainbow (PolyWave).
+ *
+ * Spacing: the email line (`mt-1` plus the field's padding) and "You're on
+ * the list" (`mt-3`) sit as far under the heading as "Coming soon" sits
+ * above it, about 18px between the letters (2026-12-02).
  */
 export default function NewsletterForm({ id, onPhoto }: { id: string; onPhoto: boolean }) {
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -24,7 +28,7 @@ export default function NewsletterForm({ id, onPhoto }: { id: string; onPhoto: b
 
   if (state.kind === "done") {
     return (
-      <p role="status" className={`mt-4 font-meta text-[14px] font-medium leading-[1.4] ${text}`}>
+      <p role="status" className={`mt-3 font-meta text-[14px] font-medium leading-[1.4] ${text}`}>
         You&rsquo;re on the list.
       </p>
     );
@@ -33,7 +37,7 @@ export default function NewsletterForm({ id, onPhoto }: { id: string; onPhoto: b
   return (
     <form
       noValidate
-      className="mt-4 flex w-full max-w-[360px] flex-col items-center [text-shadow:none]"
+      className="mt-1 flex w-full max-w-[360px] flex-col items-center [text-shadow:none]"
       onSubmit={async (e) => {
         e.preventDefault();
         const formEl = e.currentTarget;

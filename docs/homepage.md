@@ -40,7 +40,7 @@ rail. What changes is the arrangement of the stories:
 
 | Layout | For | Computers |
 | --- | --- | --- |
-| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones and tablets get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) at the top, two photo stories, then a headline (shown without its photo). Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
+| I | Everyday (Daily Bruin style) | Three columns. Middle: the lead's kicker and headline over its photo (as tall as square), summary, byline, then two photo stories side by side (photo above kicker, headline, byline and summary), then the print edition with no visible heading (compact: smaller card type, arrows inside the pages; phones get it at the end of the top). Left: a photo story, the newsletter box (on the Get involved photo; see below), a photo story, then a headline (shown without its photo). Right: a compact Most Read (smaller headlines, grey numbers, no kickers) at the top, two photo stories, then a headline (shown without its photo). Photos in the outer columns and under the lead may go as tall as square so the three columns end together |
 | II | Photo day | The lead (photo, headline, summary) with two photo stories under it; rail: three headlines, then Most Read |
 | III | Two big stories | Two leads side by side, three headlines under them; rail: two headlines, then Most Read |
 | IV | One huge story | The lead's photo across the page (as tall as the window allows with the headline still on the first screen), headline left, summary right; under it three columns of a photo story over a headline, and Most Read |
@@ -48,11 +48,19 @@ rail. What changes is the arrangement of the stories:
 Columns end on one line (`BalanceColumns`): photos change height, rail
 summaries show when there's room, and story summaries go when a column runs
 long; the lead keeps its summary. The lead's photo also gives way so its
-headline is on the first screen (`data-balance-fold`). Phones and tablets
-get one arrangement for every layout: the lead (both leads in III), the
-other stories as a list with small photos, then Most Read (one copy per
-width, CSS-hidden; the lead photo has the same `sizes` in both so it loads
-once).
+headline is on the first screen (`data-balance-fold`). Tablets (768 to
+1023px) get the computer layout shrunk to fit: laid out at the 976px a
+1024px window gives it, then CSS `zoom` (`components/FrontPage/top/TabletZoom.tsx`;
+on trial since 2026-12-01). The newsletter box's pinned photo and the print
+edition opt out of the zoom (both are placed by measurement), and the
+section blocks below aren't zoomed. Phones get one arrangement for every
+layout, in the computer layouts' order of rank (2026-12-01): the lead
+(both leads in III); two photo stories side by side (the layout's pair
+under the lead, else the first two with photos); one photo story across
+the page with its summary; the newsletter box; the other stories as plain
+headlines (no photos or summaries); a compact Most Read; then the print
+edition (Layout I). One copy per width, CSS-hidden; the lead photo has the
+same `sizes` in both so it loads once.
 
 **Which stories.** The lead is the story editors pin as the lead in the
 Homepage Layout editor today (Gemini's lead, otherwise the main story Aries
@@ -91,8 +99,8 @@ The band that sat under the top (Get Involved and the newest photo story,
 `ReaderBand.tsx`) was removed on 2026-12-01; git history has it.
 
 **The newsletter box** (`NewsletterSignup.tsx` + `NewsletterForm.tsx`) is
-second in Layout I's left column, and right after the lead on phones and
-tablets (edge to edge on phones). It's a window onto a photo pinned to the
+second in Layout I's left column, and right after the lead on phones
+(edge to edge). It's a window onto a photo pinned to the
 screen, as on Get involved (`components/PhotoWindow`). Editors pick the
 photo in the Homepage Layout editor's "Newsletter box" panel (drop a story
 to use its featured photo) and place it per screen with the same phone,

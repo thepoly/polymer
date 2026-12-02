@@ -26,6 +26,7 @@ const CARD_SELECT = {
   imageCaption: true,
   section: true,
   kicker: true,
+  opinionType: true,
   publishedDate: true,
   createdAt: true,
   authors: true,

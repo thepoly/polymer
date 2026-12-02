@@ -218,7 +218,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\u003c') }} />
       <ArticleScrollBar />
-      <Header liveEntries={liveStripEntries} />
+      {/* Phones and tablets: no header padding under the date bar. The top
+          sets the space: 14px on phones, half the bar's height (pt-3.5), and
+          28px on tablets (md:pt-7), the bar's full height */}
+      <Header liveEntries={liveStripEntries} flushMobileBottom />
       <div className="w-full bg-bg-main text-text-main transition-colors duration-300">
         <div className="mx-auto max-w-[1280px] px-4 md:px-6 md:pb-2 xl:px-[30px]">
           <HomeTop content={top} />

@@ -5,6 +5,7 @@ import { SUMMARY_CLASS } from "@/components/summaryClass";
 import { photoCredit } from "@/components/News/NewsLead";
 import { getArticleUrl } from "@/utils/getArticleUrl";
 import { leadDate, recentAge } from "@/utils/articleDates";
+import { isVoicePiece } from "@/lib/opinionVoice";
 import { Byline } from "../Byline";
 import type { Article } from "../types";
 
@@ -21,14 +22,13 @@ const focus = "focus-visible:outline-2 focus-visible:outline-accent focus-visibl
 const cardDate = (a: Article) => recentAge(a.publishedDate || a.isoDate);
 const leadDateOf = (a: Article) => recentAge(a.publishedDate || a.isoDate) ?? leadDate(a);
 
-const SECTION_NAMES: Record<string, string> = { news: "News", features: "Features", opinion: "Opinion", sports: "Sports" };
 
-/** The story's kicker, or its section when it has none */
+/** The story's own kicker; none when it has none (never one made up from its section, 2026-12-02) */
 export function Kicker({ article, className = "" }: { article: Article; className?: string }) {
-  const label = article.kicker || SECTION_NAMES[article.section] || null;
+  const label = article.kicker?.trim() || null;
   if (!label) return null;
   return (
-    <span className={`block font-meta text-[12px] font-medium uppercase tracking-[0.08em] text-accent dark:text-[#d96b76] ${className}`}>
+    <span className={`block font-meta text-[12px] font-medium uppercase tracking-[0.08em] text-accent max-md:text-[14px] dark:text-[#d96b76] ${className}`}>
       {label}
     </span>
   );
@@ -102,9 +102,11 @@ export function LeadStory({
   headlineFirst?: boolean;
 }) {
   const credit = photoCredit(article);
+  // From 768px up a lead is only ever in a computer layout (zoomed to fit on
+  // tablets, TabletZoom), so it takes the computer size there
   const headline = {
-    lead: "text-[28px] leading-[1.08] md:text-[34px] lg:text-[38px]",
-    half: "text-[26px] leading-[1.1] md:text-[28px] lg:text-[32px]",
+    lead: "text-[30px] leading-[1.08] md:text-[38px]",
+    half: "text-[26px] leading-[1.1] md:text-[32px]",
     banner: "text-[30px] leading-[1.05] md:text-[42px] lg:text-[50px]",
   }[size];
   const title = (
@@ -148,7 +150,7 @@ export function LeadStory({
           </>
         )}
         {article.excerpt && (
-          <p className={`mt-2.5 ${SUMMARY_CLASS} text-[16px] leading-[1.45] md:text-[17px] ${centered ? "mx-auto max-w-[60ch]" : ""}`}>
+          <p className={`mt-2.5 ${SUMMARY_CLASS} text-[17px] leading-[1.45] ${centered ? "mx-auto max-w-[60ch]" : ""}`}>
             {article.excerpt}
           </p>
         )}
@@ -158,19 +160,40 @@ export function LeadStory({
   );
 }
 
-/** Photo above, kicker, headline, byline; the summary may go if its column runs long */
-export function PhotoStory({ article, sizes, flex }: { article: Article; sizes: string; flex?: string }) {
+/**
+ * Photo above, kicker, headline, byline; the summary may go if its column
+ * runs long. `small` (phones' pair, two side by side): a smaller headline
+ * and no summary.
+ */
+export function PhotoStory({
+  article,
+  sizes,
+  flex,
+  small = false,
+  bylineSize = "sm",
+}: {
+  article: Article;
+  sizes: string;
+  flex?: string;
+  small?: boolean;
+  /** The phone top passes "md" */
+  bylineSize?: "sm" | "md";
+}) {
   return (
     <TransitionLink href={getArticleUrl(article)} className={`group block ${focus}`}>
       <article>
-        <Photo article={article} sizes={sizes} flex={flex} className="mb-3" />
+        <Photo article={article} sizes={sizes} flex={flex} className={small ? "mb-2.5" : "mb-3"} />
         <Kicker article={article} />
-        <h3 className="mt-1 font-copy text-[20px] font-medium leading-[1.15] text-text-main transition-colors group-hover:text-accent md:text-[21px]">
+        <h3
+          className={`mt-1 font-copy font-medium text-text-main transition-colors group-hover:text-accent ${
+            small ? "text-[19px] leading-[1.2]" : "text-[22px] leading-[1.15] md:text-[21px]"
+          }`}
+        >
           {article.richTitle || article.title}
         </h3>
-        <Byline authors={article.authorLinks} date={cardDate(article)} size="sm" margin="mt-1.5" />
-        {article.excerpt && (
-          <p data-balance-trim className={`mt-1.5 ${SUMMARY_CLASS} text-[14px] leading-[1.45] line-clamp-3`}>
+        <Byline authors={article.authorLinks} date={cardDate(article)} size={bylineSize} margin="mt-1.5" />
+        {!small && article.excerpt && (
+          <p data-balance-trim className={`mt-1.5 ${SUMMARY_CLASS} text-[14px] leading-[1.45] line-clamp-3 max-md:text-[15px]`}>
             {article.excerpt}
           </p>
         )}
@@ -179,26 +202,69 @@ export function PhotoStory({ article, sizes, flex }: { article: Article; sizes: 
   );
 }
 
-/** Kicker, headline, byline and a summary that may go; no photo */
-export function TextStory({ article, large = false }: { article: Article; large?: boolean }) {
+/**
+ * Kicker, headline, byline and a summary that may go (`summary={false}`:
+ * none); no photo. `small`: phones' two side by side.
+ *
+ * A voice piece (lib/opinionVoice.ts: a column, op-ed, editorial, letter…)
+ * is set as a voice, at every width: a large red opening quote mark beside
+ * the text, and an italic headline (2026-12-02, the homepage convention).
+ */
+export function TextStory({
+  article,
+  large = false,
+  small = false,
+  summary = true,
+  bylineSize = "sm",
+}: {
+  article: Article;
+  large?: boolean;
+  small?: boolean;
+  summary?: boolean;
+  /** The phone top passes "md" */
+  bylineSize?: "sm" | "md";
+}) {
+  const voice = isVoicePiece(article);
+  const text = (
+    <>
+      <Kicker article={article} />
+      <h3
+        className={`mt-1 font-copy font-medium text-text-main transition-colors group-hover:text-accent ${
+          voice ? "italic " : ""
+        }${
+          large
+            ? "text-[21px] leading-[1.15] md:text-[22px]"
+            : small
+              ? "text-[21px] leading-[1.18]"
+              : // Phones: voices a size up, as their quote mark is
+                `text-[19px] leading-[1.18] ${voice ? "max-md:text-[21px]" : "max-md:text-[20px]"}`
+        }`}
+      >
+        {article.richTitle || article.title}
+      </h3>
+      <Byline authors={article.authorLinks} date={cardDate(article)} size={bylineSize} margin="mt-1.5" />
+      {summary && article.excerpt && (
+        <p data-balance-trim className={`mt-1.5 ${SUMMARY_CLASS} text-[14px] leading-[1.45] line-clamp-3`}>
+          {article.excerpt}
+        </p>
+      )}
+    </>
+  );
   return (
     <TransitionLink href={getArticleUrl(article)} className={`group block ${focus}`}>
-      <article>
-        <Kicker article={article} />
-        <h3
-          className={`mt-1 font-copy font-medium text-text-main transition-colors group-hover:text-accent ${
-            large ? "text-[21px] leading-[1.15] md:text-[22px]" : "text-[19px] leading-[1.18]"
-          }`}
-        >
-          {article.richTitle || article.title}
-        </h3>
-        <Byline authors={article.authorLinks} date={cardDate(article)} size="sm" margin="mt-1.5" />
-        {article.excerpt && (
-          <p data-balance-trim className={`mt-1.5 ${SUMMARY_CLASS} text-[14px] leading-[1.45] line-clamp-3`}>
-            {article.excerpt}
-          </p>
-        )}
-      </article>
+      {voice ? (
+        <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5">
+          <span
+            aria-hidden="true"
+            className="-mt-0.5 font-copy text-[48px] leading-[0.8] text-accent max-md:text-[56px] dark:text-[#d96b76]"
+          >
+            “
+          </span>
+          <div className="min-w-0">{text}</div>
+        </article>
+      ) : (
+        <article>{text}</article>
+      )}
     </TransitionLink>
   );
 }

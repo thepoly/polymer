@@ -27,7 +27,7 @@ export default function MostRead({
       <h2
         id={id}
         className={`border-accent font-meta font-semibold uppercase tracking-[0.1em] text-text-main ${
-          compact ? "border-b-2 pb-1 text-[12px]" : "border-b-[3px] pb-1.5 text-[13px]"
+          compact ? "border-b-2 pb-1 text-[12px] max-md:text-[13px]" : "border-b-[3px] pb-1.5 text-[13px]"
         }`}
       >
         Most Read
@@ -45,7 +45,7 @@ export default function MostRead({
                 aria-hidden="true"
                 // Compact: grey numbers, so the list sits quietly under the photo stories
                 className={`shrink-0 font-copy font-medium leading-none ${
-                  compact ? "w-4 text-[20px] text-text-muted" : "w-6 text-[30px] text-accent dark:text-[#d96b76]"
+                  compact ? "w-4 text-[20px] text-text-muted max-md:w-6 max-md:text-[24px]" : "w-6 text-[30px] text-accent dark:text-[#d96b76]"
                 }`}
               >
                 {i + 1}
@@ -54,7 +54,7 @@ export default function MostRead({
                 {!compact && <Kicker article={article} className="text-[11px]" />}
                 <span
                   className={`block font-copy font-medium text-text-main transition-colors group-hover:text-accent ${
-                    compact ? "text-[15px] leading-[1.22]" : "mt-0.5 text-[17px] leading-[1.2]"
+                    compact ? "text-[15px] leading-[1.22] max-md:text-[19px] max-md:leading-[1.2]" : "mt-0.5 text-[17px] leading-[1.2]"
                   }`}
                 >
                   {article.richTitle || article.title}

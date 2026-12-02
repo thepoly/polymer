@@ -114,6 +114,12 @@ function balance(root: HTMLElement | null) {
   // Type scales in whole steps, so sizes don't drift by fractions between loads
   const STEP = 0.02;
   const feather = parseFloat(root.getAttribute("data-balance-feather") || "48");
+  // Inside a CSS zoom (the homepage top on tablets, FrontPage/top/TabletZoom)
+  // a browser may measure in zoomed px while heights are set in CSS px:
+  // `unit` is measured px per CSS px, 1 everywhere else
+  const cssWidth = parseFloat(getComputedStyle(root).width);
+  const unit = cssWidth > 0 ? root.getBoundingClientRect().width / cssWidth : 1;
+  const px = (measured: number) => (measured / unit).toFixed(2) + "px";
   // Columns keep their own height while measured, instead of stretching
   root.setAttribute("data-balancing", "");
 
@@ -200,7 +206,7 @@ function balance(root: HTMLElement | null) {
     for (let i = 0; i < boxes.length; i++) {
       const lim = limitsOf(boxes[i]);
       if (lim && (lim[2] > lim[1] + TOLERANCE || lim[2] < lim[0] - TOLERANCE)) {
-        boxes[i].style.setProperty("--balance-h", Math.max(lim[0], Math.min(lim[1], lim[2])).toFixed(2) + "px");
+        boxes[i].style.setProperty("--balance-h", px(Math.max(lim[0], Math.min(lim[1], lim[2]))));
       }
     }
   };
@@ -217,7 +223,7 @@ function balance(root: HTMLElement | null) {
         const lim = limitsOf(open[i]);
         if (!lim) continue;
         const target = Math.max(lim[0], Math.min(lim[1], lim[2] + share));
-        open[i].style.setProperty("--balance-h", target.toFixed(2) + "px");
+        open[i].style.setProperty("--balance-h", px(target));
         left -= target - lim[2];
         // A box that took its whole share can take more next round
         if (Math.abs(target - (lim[2] + share)) < 0.01) still.push(open[i]);

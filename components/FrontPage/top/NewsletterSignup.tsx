@@ -27,10 +27,13 @@ export default function NewsletterSignup({
   id = "home-newsletter",
   photo,
   className = "",
+  slim = false,
 }: {
   id?: string;
   photo?: PitchPhoto | null;
   className?: string;
+  /** Phones: less padding above and below, so the box sits thinner between stories */
+  slim?: boolean;
 }) {
   const onPhoto = Boolean(photo);
   return (
@@ -39,7 +42,7 @@ export default function NewsletterSignup({
       data-newsletter-box=""
       style={photo ? (photo.vars as React.CSSProperties) : undefined}
       className={`relative flex flex-col items-center justify-center text-center ${
-        onPhoto ? "px-5 py-8 text-white" : ""
+        onPhoto ? `px-5 ${slim ? "py-5" : "py-8"} text-white` : ""
       } ${className}`}
     >
       {photo && (
@@ -67,7 +70,7 @@ export default function NewsletterSignup({
         <h2
           id={id}
           aria-label="The Poly newsletter"
-          className={`mt-1.5 text-balance font-copy text-[24px] leading-[1.2] ${onPhoto ? "text-white" : "text-text-main"}`}
+          className={`mt-2 text-balance font-copy text-[24px] leading-[1.2] ${onPhoto ? "text-white" : "text-text-main"}`}
         >
           <PolyWave onPhoto={onPhoto} />
         </h2>
