@@ -35,7 +35,7 @@ server (dev only). That page reads `tokens.css` directly and uses the real
 | `components/Newsroom/Nav/` | The sidebar (`admin.components.Nav`). |
 | `components/Newsroom/Today/` | The landing page (`admin.components.views.dashboard`): the copy feed (see below). |
 | `lib/copySheet.ts`, `lib/copySheetParse.ts` | Reading and parsing the copy desk's Google Sheet; `app/api/newsroom/copy-feed` serves it to the page. |
-| `components/Newsroom/Login/Brand.tsx` | Payload's `graphics.Logo`: the masthead wordmark (`public/logo-light.svg`, as in the site header) and the "Newsroom" rule at the top of the login card. |
+| `components/Newsroom/Login/Brand.tsx` | Payload's `graphics.Logo`: the Newsroom wordmark (`public/newsroom-logo.svg`) at the top of the login card. |
 | `components/Newsroom/roles.ts` | Role and section names in words. |
 | `components/Newsroom/routes.ts` | `NEWSROOM = '/newsroom'`. Use it for links (see Gotchas). |
 
@@ -101,11 +101,23 @@ first name, picked at random on each load from `lib/newsroomGreeting.ts`
 saying swaps it for its English meaning, and clicking again swaps back
 (`Today/Greeting.tsx`); hovering shows the language and a pronunciation for
 non-Latin scripts. The saying sits in a `<bdi lang>` so Arabic reads right
-to left without moving the name. The masthead wordmark
-(`public/logo-light.svg`) sits large and centered at the very top, above the
+to left without moving the name. The Newsroom wordmark
+(`public/newsroom-logo.svg`) sits large and centered at the very top, above the
 greeting (48px high, 32px on phones), and opens the public site in a new tab.
 It is pulled up into Payload's top bar, which is empty and transparent on
 this page, 12px from the top of the window. Add only well-known sayings, checked by a native speaker.
+
+The Newsroom wordmark is the site masthead (`public/logo-light.svg`) with
+"newsroom" in place of "polytechnic". The vertical "the" is the masthead's
+own path, copied unchanged. "newsroom" is Raleway (`public/fonts/raleway`)
+at weight 555, scale 0.2074, tracking −4.5 units, baseline y 151.6, starting
+at x 106.1. The tagline ("serving The Polytechnic since 1885") is Raleway
+Italic at weight 441, scale 0.042, tracking −15 units, baseline y 202.5,
+ending 98.5 units past the end of "newsroom", the same overhang the
+masthead's tagline has past "polytechnic". These settings match the masthead's
+outlines when laid over them, so the two marks share size and baseline. To
+change the tagline, set it in the same font at the same settings and convert
+it to outlines.
 
 The header's menu button and the sidebar's collapse arrow are bare icons,
 no box (`payload-theme.css`, `.hamburger`). The sidebar's top shows only

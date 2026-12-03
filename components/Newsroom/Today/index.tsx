@@ -33,9 +33,9 @@ export async function Today() {
     <div className="nr-today">
       <VersionSplash shouldShow={showSplash} version={APP_VERSION} versionName={getVersionName()} releaseNotes={getReleaseNotes()} />
       <div className="nr-today__top">
-        {/* The masthead wordmark, as in the site header and on the login card */}
+        {/* The Newsroom wordmark, as on the login card */}
         <a href="/" target="_blank" rel="noopener noreferrer" className="nr-today__logo" title="Open the site">
-          <Image src="/logo-light.svg" alt="The Polytechnic" width={1337} height={213} priority unoptimized />
+          <Image src="/newsroom-logo.svg" alt="The Newsroom" width={1215} height={213} priority unoptimized />
         </a>
         <Greeting saying={saying} name={name} />
       </div>
