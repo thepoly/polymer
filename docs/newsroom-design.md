@@ -35,6 +35,7 @@ server (dev only). That page reads `tokens.css` directly and uses the real
 | `components/Newsroom/Nav/` | The sidebar (`admin.components.Nav`). |
 | `components/Newsroom/Search/`, `lib/newsroomSearch.ts` | The search palette (⌘K / Ctrl+K); `app/api/newsroom/search` is its server half. |
 | `components/Newsroom/Today/` | The landing page (`admin.components.views.dashboard`): the copy feed (see below). |
+| `components/Newsroom/People/`, `lib/peopleRoster.ts`, `lib/people.ts` | The People page: the Users collection's list view (see below). |
 | `lib/copySheet.ts`, `lib/copySheetParse.ts` | Reading and parsing the copy desk's Google Sheet; `app/api/newsroom/copy-feed` serves it to the page. |
 | `lib/copyMine.ts` | Which stories on the sheet involve the signed-in person ("Yours"). |
 | `components/Newsroom/Login/Brand.tsx` | Payload's `graphics.Logo`: the Newsroom wordmark (`public/newsroom-logo.svg`) at the top of the login card. |
@@ -276,6 +277,39 @@ the hour; a new hour's load serves the last good result meanwhile, and a
 failure waits 5 minutes before trying again. While loading, a gray block
 holds the space. Without `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID`
 the section is left out.
+
+## People (the Users list)
+
+`/newsroom/collections/users` is the staff roster (`components/Newsroom/People/`,
+set as the Users collection's `admin.components.views.list`). Only admins and
+the editor in chief can read other people's accounts, so only they get it;
+everyone else is redirected to their own account. Payload's "choose a user"
+drawers render the same component without route params and get Payload's own
+list, unchanged.
+
+- **Head**: "People" and the staff count; a search box (name, email, role,
+  title; every word must match); **Copy emails** (everyone listed under the
+  current filters, comma-separated); **Add person** (Payload's create page).
+- **Filters**: Staff / Retired (the `retired` flag); Everyone, Admin & EIC,
+  Section editors, Writers; **Incomplete profiles** (staff only).
+- **Columns**: photo or initials; name with a "You" chip, a red "Locked until"
+  chip while failed sign-ins lock the account, and the email; role (a section
+  editor's section dot); current titles (positions started and not ended);
+  **Profile**, what the public staff page is missing (photo, title, one-liner,
+  major, bio; a bio with no text counts as missing; "Empty" when all five
+  are), or a green "Complete";
+  **Stories**, published articles with them in the byline; **Last story**,
+  the latest one's publish date; **Photos**, media credited to them; **Last edit**, their latest
+  save of an article, live blog or homepage layout (from the version tables).
+- Sorted in masthead order by default (admin, EIC, section editors by
+  section, writers, then last name). Name, Role, Stories, Last story, Photos and
+  Last edit sort on click; counts and dates start biggest or newest first.
+- Narrower than 1100px, Title and Photos drop; narrower than 760px, only
+  photo, name and role stay.
+- One `payload.find` for the users (headshots and job titles populated; the
+  media select must include `filename`, or Payload can't build `url`) and one
+  SQL query for the counts, run in parallel. Dates are formatted on the server
+  in New York time.
 
 ## Signed-out pages
 

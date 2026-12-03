@@ -1620,3 +1620,239 @@ a.nr-stories__title:hover {
     display: none;
   }
 }
+
+/* ── People (the Users list) ───────────────────────────────────── */
+
+.nr-people {
+  container: nr-people / inline-size;
+  max-width: 1440px;
+  padding: 8px var(--gutter-h) 64px;
+  font-size: var(--nr-size-m);
+}
+.nr-people__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.nr-people__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--nr-size-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.nr-people__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nr-people__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 240px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-bg);
+  color: var(--nr-text-3);
+}
+.nr-people__search:focus-within {
+  border-color: var(--nr-text-2);
+}
+.nr-people__search .nr-search__input {
+  font-size: var(--nr-size-s);
+}
+.nr-people__actions .nr-button:disabled {
+  color: var(--nr-text-3);
+  cursor: default;
+}
+
+/* Filter bar: segmented buttons, square, joined by their borders */
+.nr-people__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.nr-seg {
+  display: flex;
+}
+.nr-seg__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0 -1px 0 0;
+  padding: 0 10px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-bg);
+  color: var(--nr-text-2);
+  font: inherit;
+  font-size: var(--nr-size-s);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nr-seg__item--alone {
+  margin: 0;
+}
+.nr-seg__item:hover {
+  background: var(--nr-side);
+}
+.nr-seg__item[aria-selected='true'],
+.nr-seg__item[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--nr-text);
+  background: var(--nr-text);
+  color: #fff;
+}
+.nr-seg__item[aria-selected='true'] .nr-count,
+.nr-seg__item[aria-pressed='true'] .nr-count {
+  color: rgba(255, 255, 255, 0.7);
+}
+.nr-seg__item .nr-count {
+  font-size: var(--nr-size-s);
+}
+
+/* The table: avatar, name, role, title, profile, stories, photos, last edit */
+.nr-row--person {
+  grid-template-columns: 28px minmax(200px, 1.5fr) 128px minmax(120px, 1fr) minmax(130px, 1fr) 56px 80px 52px 80px;
+}
+.nr-row--header.nr-row--person {
+  min-height: 30px;
+}
+.nr-people__face {
+  display: flex;
+}
+.nr-people__face .nr-avatar,
+.nr-people__photo {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+}
+.nr-people__photo {
+  object-fit: cover;
+  background: var(--nr-side);
+}
+.nr-people__name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.nr-people__fullname {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.nr-people__name .nr-chip {
+  align-self: center;
+}
+.nr-people__email {
+  overflow: hidden;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-s);
+  text-overflow: ellipsis;
+}
+.nr-chip--alert {
+  border-color: var(--nr-red-line);
+  background: var(--nr-red-soft);
+  color: var(--nr-red);
+}
+.nr-people__col-gaps {
+  min-width: 0;
+}
+.nr-people__gaps {
+  display: block;
+  overflow: hidden;
+  color: var(--nr-amber);
+  font-size: var(--nr-size-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-people__complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--nr-green);
+  font-size: var(--nr-size-s);
+}
+.nr-people__num {
+  color: var(--nr-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.nr-people__col-edit {
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+}
+.nr-people__when {
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+}
+.nr-people__none {
+  color: var(--nr-text-3);
+}
+.nr-people__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.nr-people__sort:hover,
+.nr-people__sort.is-active {
+  color: var(--nr-text);
+}
+.nr-people__sort--right {
+  width: 100%;
+  justify-content: flex-end;
+}
+.nr-people__foot {
+  margin: 8px 0 0;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-s);
+}
+
+/* Narrower: drop photos, then title, then the profile and stories columns */
+@container nr-people (max-width: 1099px) {
+  .nr-row--person {
+    grid-template-columns: 28px minmax(180px, 1.5fr) 124px minmax(130px, 1fr) 56px 80px 80px;
+  }
+  .nr-people__col-photos,
+  .nr-people__col-titles {
+    display: none;
+  }
+}
+@container nr-people (max-width: 759px) {
+  .nr-row--person {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+  .nr-people__col-titles,
+  .nr-people__col-gaps,
+  .nr-people__col-stories,
+  .nr-people__col-laststory,
+  .nr-people__col-photos,
+  .nr-people__col-edit,
+  .nr-people__email {
+    display: none;
+  }
+  .nr-people__search {
+    width: 100%;
+  }
+  .nr-people__actions {
+    width: 100%;
+  }
+}

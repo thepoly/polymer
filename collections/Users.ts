@@ -31,6 +31,12 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['firstName', 'lastName', 'roles'],
+    components: {
+      views: {
+        // The newsroom People page (admins and the EIC); everyone else is sent to their account.
+        list: { Component: '@/components/Newsroom/People#People' },
+      },
+    },
   },
   access: {
     read: ({ req: { user } }) => {
