@@ -5,6 +5,7 @@ import Link from 'next/link';
 import posthog from 'posthog-js';
 import { LexicalNode } from '@/components/Article/RichTextParser';
 import type { StaffPortfolioPhoto } from '@/lib/staffProfile';
+import { photoAlt } from '@/lib/photoText';
 
 export interface StaffProfileUser {
   id: number;
@@ -45,6 +46,9 @@ export interface StaffProfilePhoto {
   url?: string | null;
   title?: string | null;
   alt?: string | null;
+  caption?: string | null;
+  description?: string | null;
+  filename?: string | null;
   width?: number | null;
   thumbnailURL?: string | null;
   height?: number | null;
@@ -238,7 +242,7 @@ export function StaffProfile({
             <div className="relative w-full max-w-[320px] mx-auto md:mx-0 aspect-[4/5] mb-4 md:mb-6 rounded-sm overflow-hidden bg-gray-100 dark:bg-zinc-800 shadow-sm transition-colors">
               <Image
                 src={headshot.url}
-                alt={headshot.title || `${user.firstName} ${user.lastName}`}
+                alt={`${user.firstName} ${user.lastName}`}
                 fill
                 className="object-cover"
                 sizes="320px"
@@ -359,7 +363,7 @@ export function StaffProfile({
                     const imageNode = (
                       <Image
                         src={src}
-                        alt={photo.title || ""}
+                        alt={photoAlt(photo)}
                         width={photo.width || photo.sizes?.card?.width || 1200}
                         height={photo.height || photo.sizes?.card?.height || 800}
                         sizes={`(max-width: 768px) 100vw, ${Math.round(100 / portfolioColumnCount)}vw`}

@@ -13,6 +13,7 @@ import {
 // PLACEHOLDER from the local dev media, used until an editor picks a photo in
 // the Get Involved Page global.
 import placeholderPhoto from '@/components/GetInvolved/photos/hero.webp'
+import { photoAlt } from '@/lib/photoText'
 
 export type GetInvolvedPhoto = PhotoSource & { alt: string; credit: string | null }
 
@@ -45,7 +46,7 @@ function readPhoto(media: Media | number | null | undefined): GetInvolvedPhoto {
   const credit = staff.length
     ? `${staff.map((u) => `${u.firstName} ${u.lastName}`).join(', ')}/The Polytechnic`
     : writeIn
-  return { src: media.url, width: media.width, height: media.height, alt: media.alt || '', credit }
+  return { src: media.url, width: media.width, height: media.height, alt: photoAlt(media), credit }
 }
 
 /**

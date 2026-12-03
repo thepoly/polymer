@@ -15,6 +15,7 @@ import { getArticleAuthors, isStaffEditorial } from '@/utils/articleAuthors';
 import { longDate } from '@/utils/articleDates';
 import { resolveCredit } from '@/components/Article/PhotoCaption';
 import { ArticleSectionLabel } from '@/components/Article/ArticleSectionLabel';
+import { photoAlt } from '@/lib/photoText';
 
 type Props = {
   article: Article;
@@ -55,7 +56,7 @@ export const ArticleHeader: React.FC<Props> = ({ article }) => {
           <div className="absolute inset-0 w-full h-full z-0 pointer-events-none">
             <Image
               src={featuredImage.url}
-              alt={featuredImage.title || ""}
+              alt={photoAlt(featuredImage)}
               fill
               className="object-cover opacity-90"
               // h-screen crops this photo hard on tall viewports; the focal

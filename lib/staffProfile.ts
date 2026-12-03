@@ -7,7 +7,7 @@ export const STAFF_PORTFOLIO_PAGE_SIZE = 24;
 
 export type StaffPortfolioPhoto = Pick<
   Media,
-  'id' | 'url' | 'title' | 'alt' | 'width' | 'height' | 'sizes' | 'thumbnailURL' | 'filename' | 'sourceUrl'
+  'id' | 'url' | 'title' | 'alt' | 'caption' | 'description' | 'width' | 'height' | 'sizes' | 'thumbnailURL' | 'filename' | 'sourceUrl'
 >;
 
 type StaffPortfolioArticle = Pick<Article, 'slug' | 'section' | 'publishedDate' | 'createdAt'>;
@@ -238,6 +238,8 @@ export async function getStaffPortfolioPage(userId: number, page = 1, limit = ST
       url: true,
       title: true,
       alt: true,
+      caption: true,
+      description: true,
       width: true,
       height: true,
       sizes: true,

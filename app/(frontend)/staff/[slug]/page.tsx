@@ -74,6 +74,9 @@ const toPublicStaffPhoto = (photo: PublicStaffPhotoSource): StaffProfilePhoto =>
   url: photo.url,
   title: photo.title,
   alt: photo.alt,
+  caption: photo.caption,
+  description: photo.description,
+  filename: photo.filename,
   width: photo.width,
   height: photo.height,
   thumbnailURL: photo.thumbnailURL,
@@ -103,7 +106,7 @@ export async function generateMetadata({ params }: StaffArgs): Promise<Metadata>
       type: 'profile',
       url: `/staff/${user.slug || user.id}`,
       ...(headshot?.url && {
-        images: [{ url: headshot.url, alt: headshot.title || name }],
+        images: [{ url: headshot.url, alt: name }],
       }),
     },
   };

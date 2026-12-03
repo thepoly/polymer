@@ -4,6 +4,7 @@ import { getPayload, type Where } from 'payload'
 import configPromise from '@payload-config'
 import { NEWSROOM } from '@/components/Newsroom/routes'
 import { cleanQuery, SEARCH_MIN_CHARS, slugFromQuery, type SearchGroup, type SearchItem, type SearchResponse } from '@/lib/newsroomSearch'
+import { photoLabel } from '@/lib/photoText'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -74,12 +75,12 @@ export async function GET(request: Request) {
         collection: 'media',
         limit: 4,
         sort: '-createdAt',
-        where: { or: [{ title: { contains: q } }, { alt: { contains: q } }, { filename: { contains: q } }] },
-        select: { title: true, alt: true, filename: true },
+        where: { or: [{ caption: { contains: q } }, { shoot: { contains: q } }, { title: { contains: q } }, { alt: { contains: q } }, { filename: { contains: q } }] },
+        select: { caption: true, description: true, title: true, alt: true, filename: true },
       })
       .then((r) => ({
         label: 'Photos',
-        items: r.docs.map((d) => ({ label: d.title || d.alt || d.filename || `Photo ${d.id}`, hint: d.filename ?? undefined, href: `${NEWSROOM}/collections/media/${d.id}`, icon: 'photo' })),
+        items: r.docs.map((d) => ({ label: photoLabel(d) || `Photo ${d.id}`, hint: d.filename ?? undefined, href: `${NEWSROOM}/collections/media/${d.id}`, icon: 'photo' })),
       })),
     payload
       .find({

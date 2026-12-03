@@ -6,6 +6,7 @@ import { Article, Media, User } from '@/payload-types';
 import { renderLexicalHeadline } from '@/utils/formatArticle';
 import { ArticleByline } from './ArticleByline';
 import { ArticleSectionLabel } from './ArticleSectionLabel';
+import { photoAlt, photoCaption } from '@/lib/photoText';
 
 type Props = {
   article: Article;
@@ -17,7 +18,9 @@ export const ArticleHeader: React.FC<Props> = ({ article, scoreBand }) => {
   const writeInPhotographer = featuredImage
     ? ((featuredImage as unknown as Record<string, unknown>).writeInPhotographer as string | null | undefined)
     : null;
-  const imageCaption = (article as unknown as Record<string, unknown>).imageCaption as string | undefined;
+  const storyCaption = (article as unknown as Record<string, unknown>).imageCaption as string | undefined;
+  // The story's own caption, else the photo's
+  const imageCaption = photoCaption(featuredImage, storyCaption);
   const hasPhotographer = Boolean((featuredImage?.photographer && typeof featuredImage.photographer === 'object') || writeInPhotographer);
   // A photo with nothing under it: the byline keeps a clear gap, so it
   // isn't read as the photo's credit
@@ -49,7 +52,7 @@ export const ArticleHeader: React.FC<Props> = ({ article, scoreBand }) => {
             >
               <Image
                 src={featuredImage.url}
-                alt={featuredImage.title || ""}
+                alt={photoAlt(featuredImage, { caption: storyCaption, captionShown: true })}
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 680px"

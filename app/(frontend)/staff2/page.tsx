@@ -181,7 +181,7 @@ export default async function Staff2Page() {
                 {user.headshot?.url ? (
                   <Image
                     src={user.headshot.url}
-                    alt={user.headshot.title || `${user.firstName} ${user.lastName}`}
+                    alt={`${user.firstName} ${user.lastName}`}
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"

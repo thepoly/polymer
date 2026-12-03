@@ -11,6 +11,7 @@ import { Article, Media, User } from '@/payload-types';
 import { getArticleUrl } from '@/utils/getArticleUrl';
 import { getArticleAuthors } from '@/utils/articleAuthors';
 import { shortDate } from '@/utils/articleDates';
+import { photoAlt } from '@/lib/photoText';
 
 type Props = {
   currentArticle: Article;
@@ -42,6 +43,9 @@ type RecommendationImage = {
   url?: string | null;
   title?: string | null;
   alt?: string | null;
+  caption?: string | null;
+  description?: string | null;
+  filename?: string | null;
   sizes?: {
     card?: {
       url?: string | null;
@@ -157,6 +161,9 @@ const toPublicRecommendationArticle = (article: Article): RecommendationArticle 
           url: article.featuredImage.url,
           title: article.featuredImage.title,
           alt: article.featuredImage.alt,
+          caption: article.featuredImage.caption,
+          description: article.featuredImage.description,
+          filename: article.featuredImage.filename,
           sizes: article.featuredImage.sizes,
         }
       : null,
@@ -250,7 +257,7 @@ export async function ArticleRecommendations({ currentArticle }: Props) {
                 <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-zinc-800">
                   <Image
                     src={leadImage.url}
-                    alt={leadImage.title || ""}
+                    alt={photoAlt(leadImage)}
                     fill
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 720px"
@@ -301,7 +308,7 @@ export async function ArticleRecommendations({ currentArticle }: Props) {
                         <div className="relative hidden aspect-square overflow-hidden bg-gray-100 dark:bg-zinc-800 sm:block">
                           <Image
                             src={image.url}
-                            alt={image.title || ""}
+                            alt={photoAlt(image)}
                             fill
                             className="object-cover"
                             sizes="104px"

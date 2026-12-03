@@ -34,6 +34,7 @@ import {
   type SectionLayout,
 } from '@/lib/featuresFront';
 import { photographerOf, pitchPhotoOf, type PitchPhoto } from '@/lib/pitchPhoto';
+import { photoAlt } from '@/lib/photoText';
 
 /*
  * /features, top to bottom (rendered by app/(frontend)/[section]/page.tsx,
@@ -409,6 +410,10 @@ type MediaLike = {
   width?: number | null;
   height?: number | null;
   alt?: string | null;
+  title?: string | null;
+  caption?: string | null;
+  description?: string | null;
+  filename?: string | null;
   photographer?: unknown;
   writeInPhotographer?: string | null;
 };
@@ -422,7 +427,7 @@ function framesOf(content: unknown): Frame[] {
     const m = media as MediaLike;
     if (!m.url || !m.width || !m.height || seen.has(m.url)) return;
     seen.add(m.url);
-    frames.push({ src: m.url, width: m.width, height: m.height, alt: m.alt || '', credit: credit(photographerOf(m)) });
+    frames.push({ src: m.url, width: m.width, height: m.height, alt: photoAlt(m), credit: credit(photographerOf(m)) });
   };
   const walk = (node: LexicalNode | undefined) => {
     if (!node) return;

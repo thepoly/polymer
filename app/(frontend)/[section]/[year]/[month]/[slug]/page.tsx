@@ -15,6 +15,7 @@ import type { Metadata } from 'next';
 import type { Article, Media, User } from '@/payload-types';
 import { SPORTS_GAME_SELECT } from '@/lib/sportsPage';
 import { toPublicArticle, withPopulatedPhotographer } from '@/lib/publicArticle';
+import { photoAlt } from '@/lib/photoText';
 
 export const revalidate = 60;
 
@@ -128,7 +129,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       section: section.charAt(0).toUpperCase() + section.slice(1),
       authors,
       ...(imageUrl && {
-        images: [{ url: imageUrl, alt: image?.title || "" }],
+        images: [{ url: imageUrl, alt: photoAlt(image, { caption: article.imageCaption }) }],
       }),
     },
     twitter: {

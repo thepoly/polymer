@@ -12,6 +12,7 @@ import { extractTextFromLexical, renderLexicalHeadline } from '@/utils/formatArt
 import LiveBadge from '@/components/LiveArticle/LiveBadge';
 import LiveUpdate from '@/components/LiveArticle/LiveUpdate';
 import { formatRelativeTime } from '@/components/LiveArticle/relativeTime';
+import { photoAlt } from '@/lib/photoText';
 
 export const revalidate = 30;
 
@@ -127,7 +128,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       publishedTime: article.publishedDate,
       modifiedTime: article.updatedAt,
       ...(article.hero?.url && {
-        images: [{ url: article.hero.url, alt: article.hero.alt || article.plainTitle }],
+        images: [{ url: article.hero.url, alt: photoAlt(article.hero, { fallback: article.plainTitle }) }],
       }),
     },
     twitter: {
@@ -192,7 +193,7 @@ export default async function LiveArticlePage({ params }: Args) {
               <div className="relative aspect-[3/2] w-screen max-w-none bg-gray-100 dark:bg-zinc-800 overflow-hidden left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] md:left-auto md:right-auto md:ml-0 md:mr-0 md:w-full">
                 <Image
                   src={article.hero.url}
-                  alt={article.hero.alt || article.plainTitle}
+                  alt={photoAlt(article.hero, { captionShown: true, fallback: article.plainTitle })}
                   fill
                   sizes="(max-width: 768px) 100vw, 680px"
                   className="object-cover"

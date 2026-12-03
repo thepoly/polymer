@@ -154,7 +154,7 @@ function StaffPortrait({
     <div className={`relative bg-gray-100 dark:bg-zinc-800 overflow-hidden transition-colors ${className}`}>
       <Image
         src={user.headshot.url}
-        alt={user.headshot.title || `${user.firstName} ${user.lastName}`}
+        alt={`${user.firstName} ${user.lastName}`}
         fill
         className="object-cover"
         sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"

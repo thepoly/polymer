@@ -1879,5 +1879,16 @@ CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_newsletter_signups_id_
 INSERT INTO payload_migrations (name, batch, updated_at, created_at)
 SELECT '20261201_000000_add_newsletter_signups', 40, NOW(), NOW()
 WHERE NOT EXISTS (SELECT 1 FROM payload_migrations WHERE name = '20261201_000000_add_newsletter_signups');
+
+-- Batch 41: photos get a caption (also their alt text), a "describe differently" alt text, shoot, day taken, and the Drive file they came from
+ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "caption" varchar;
+ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "description" varchar;
+ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "shoot" varchar;
+ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "taken_on" timestamp(3) with time zone;
+ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "drive_file_id" varchar;
+CREATE UNIQUE INDEX IF NOT EXISTS "media_drive_file_id_idx" ON "media" USING btree ("drive_file_id");
+INSERT INTO payload_migrations (name, batch, updated_at, created_at)
+SELECT '20261203_000000_media_caption_and_shoot', 41, NOW(), NOW()
+WHERE NOT EXISTS (SELECT 1 FROM payload_migrations WHERE name = '20261203_000000_media_caption_and_shoot');
 COMMIT;
 SQL

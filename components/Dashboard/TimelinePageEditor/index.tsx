@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { photoLabel } from '@/lib/photoText';
 import { useStepNav } from '@payloadcms/ui';
 import { activateNewsLayout, readAllDocs, readNewsLayout } from '../newsLayoutRequests';
 import { useNewsEditorState } from '../newsEditorState';
@@ -131,7 +132,7 @@ type PhotoTarget = 'term' | 'default';
 
 const mediaThumb = (m: MediaDoc | null | undefined) => m?.sizes?.card?.url || m?.thumbnailURL || m?.url || null;
 const mediaLarge = (m: MediaDoc | null | undefined) => m?.sizes?.gallery?.url || m?.url || null;
-const mediaName = (m: MediaDoc) => m.title || m.alt || m.filename || `Photo ${m.id}`;
+const mediaName = (m: MediaDoc) => photoLabel(m) || `Photo ${m.id}`;
 
 
 const shortDate = (iso: string) =>

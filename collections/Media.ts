@@ -48,22 +48,37 @@ export const Media: CollectionConfig = {
   },
   fields: [
     {
-      name: 'title',
-      type: 'text',
+      // The photo's caption, and its alt text: lib/photoText.ts reads it for
+      // screen readers wherever the caption isn't printed next to the photo.
+      name: 'caption',
+      type: 'textarea',
       admin: {
-        description: 'The title of the image, used for alt text across the site.',
+        rows: 2,
+        description:
+          'Say what’s in the frame first: who, doing what, where. Shown under the photo unless a story writes its own, and read aloud to readers who can’t see it.',
       },
     },
     {
-      name: 'alt',
+      name: 'description',
       type: 'text',
+      label: 'Describe differently',
+      admin: {
+        description:
+          'Optional. Only when the caption doesn’t say what the picture shows (a chart, an illustration). Read aloud instead of the caption.',
+      },
     },
+    // Older alt text fields. Kept for photos uploaded before captions lived on
+    // the photo; lib/photoText.ts falls back to them (skipping filenames).
+    { name: 'title', type: 'text', admin: { hidden: true } },
+    { name: 'alt', type: 'text', admin: { hidden: true } },
     {
       name: 'photographer',
       type: 'relationship',
       relationTo: 'users',
+      defaultValue: ({ user }) => user?.id,
       admin: {
         position: 'sidebar',
+        description: 'Whoever uploads, unless you change it.',
       },
     },
     {
@@ -73,6 +88,30 @@ export const Media: CollectionConfig = {
         position: 'sidebar',
         condition: (data) => !data?.photographer,
       },
+    },
+    {
+      name: 'shoot',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        description: 'The event, e.g. “Army MHOC”. Photos from one shoot are grouped on the Photos page.',
+      },
+    },
+    {
+      name: 'takenOn',
+      type: 'date',
+      label: 'Taken on',
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'MMM d, yyyy' },
+      },
+    },
+    {
+      // Set by the Google Drive import; a frame can't be imported twice.
+      name: 'driveFileId',
+      type: 'text',
+      unique: true,
+      admin: { hidden: true, readOnly: true },
     },
     {
       name: 'sourceUrl',

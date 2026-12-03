@@ -47,6 +47,7 @@ import { getArticleUrl } from '@/utils/getArticleUrl'
 import { focalObjectPosition } from '@/utils/focalPoint'
 import type { Article as ComponentArticle } from '@/components/FrontPage/types'
 import type { Media } from '@/payload-types'
+import { photoAlt } from '@/lib/photoText'
 
 /**
  * Title for a timeline page. `segment` is the term's part of the URL ("56",
@@ -111,7 +112,7 @@ function chosenPhoto(photo: TimelinePhoto | null, media: Map<number, Media>): Pa
   const frames = photoFrames(photo, focalObjectPosition(m))
   return {
     src: m.url,
-    alt: m.alt || m.title || 'Rensselaer campus',
+    alt: photoAlt(m, { fallback: 'Rensselaer campus' }),
     ...frames,
     sizes: panelPhotoSizes(m.width && m.height ? m.width / m.height : null, frames.desktop.zoom, frames.mobile.zoom),
   }

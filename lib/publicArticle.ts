@@ -34,6 +34,9 @@ type PublicArticleMedia = {
   url?: string | null;
   title?: string | null;
   alt?: string | null;
+  caption?: string | null;
+  description?: string | null;
+  filename?: string | null;
   width?: number | null;
   height?: number | null;
   photographer?: PublicArticleUser | null;
@@ -79,6 +82,9 @@ const toPublicArticleMedia = (media: Article['featuredImage']): PublicArticleMed
     url: media.url,
     title: (media as unknown as Record<string, unknown>).title as string | null | undefined,
     alt: media.alt,
+    caption: media.caption,
+    description: media.description,
+    filename: media.filename,
     width: media.width,
     height: media.height,
     photographer,

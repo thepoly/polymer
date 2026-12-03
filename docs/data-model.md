@@ -69,9 +69,25 @@ can only see/edit themselves.
 
 ### `media` — [`collections/Media.ts`](../collections/Media.ts)
 
-Uploaded assets. Fields include `alt`, `title`, `caption`, `sourceUrl`,
-`photographer` (relationship to `users`), and `writeInPhotographer`
-(plain text fallback when the photographer isn't a staff user).
+Uploaded assets. Fields:
+
+- `caption`: the photo's caption, which is also its alt text. Shown under the
+  photo wherever a story doesn't write its own.
+- `description` ("Describe differently"): optional alt text for a photo whose
+  caption doesn't say what it shows (charts, illustrations).
+- `photographer` (relationship to `users`, defaults to the uploader) or
+  `writeInPhotographer` (plain text when the photographer isn't staff).
+- `shoot` (the event) and `takenOn` (day taken).
+- `driveFileId`: the Google Drive file a photo was imported from; unique.
+- `title`, `alt`: older alt text, hidden in the admin. Still read as a
+  fallback for photos without a caption, except where they hold a filename
+  (the legacy import wrote filenames there).
+- `sourceUrl`: legacy-archive photos served from the old site.
+
+Every caption and alt on the site goes through `lib/photoText.ts`: the caption
+is a story's own for that use, else the photo's; where it is printed next to
+the photo the image's alt is empty (read once, not twice), elsewhere the
+caption is the alt; "Describe differently" wins over both.
 
 The `media` upload field inside Lexical also has a per-instance `caption`
 and `credit` override (see `payload.config.ts`) so you can re-caption an

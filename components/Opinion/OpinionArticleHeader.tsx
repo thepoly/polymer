@@ -6,6 +6,7 @@ import { opinionTypeLabels } from './opinionTypeLabels';
 import { renderLexicalHeadline } from '@/utils/formatArticle';
 import { ArticleByline } from '@/components/Article';
 import { ArticleSectionLabel } from '@/components/Article/ArticleSectionLabel';
+import { photoAlt, photoCaption } from '@/lib/photoText';
 
 type Props = {
   article: Article;
@@ -14,7 +15,9 @@ type Props = {
 export const OpinionArticleHeader: React.FC<Props> = ({ article }) => {
   const featuredImage = article.featuredImage as Media | null;
   const opinionType = (article as unknown as Record<string, unknown>).opinionType as string | undefined;
-  const imageCaption = (article as unknown as Record<string, unknown>).imageCaption as string | undefined;
+  const storyCaption = (article as unknown as Record<string, unknown>).imageCaption as string | undefined;
+  // The story's own caption, else the photo's
+  const imageCaption = photoCaption(featuredImage, storyCaption);
   const typeLabel = opinionTypeLabels[opinionType || 'opinion'] || 'Op-Ed';
   const hasFeaturedImage = Boolean(featuredImage?.url);
   const writeInPhotographer = featuredImage
@@ -56,7 +59,7 @@ export const OpinionArticleHeader: React.FC<Props> = ({ article }) => {
             <div className="relative aspect-[3/2] w-screen max-w-none bg-gray-100 dark:bg-zinc-800 overflow-hidden left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] md:left-auto md:right-auto md:ml-0 md:mr-0 md:w-full">
               <Image
                 src={featuredImage.url}
-                alt={featuredImage.title || ""}
+                alt={photoAlt(featuredImage, { caption: storyCaption, captionShown: true })}
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 680px"

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { Media } from '@/payload-types'
 import { getCaptionPlacement, type CaptionPlacement } from '@/lib/imageLuminance'
+import { photoAlt, photoCaption } from '@/lib/photoText'
 import {
   captionPlainText,
   CreditedImage,
@@ -40,10 +41,13 @@ export async function PhotoGallery({ images, caption }: Props) {
   const mdGridCols = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3' }[colCount]
 
   const galleryCaption = caption?.trim()
-  // Dropped before sampling so the area measured below matches what is drawn.
-  const entries = galleryCaption
-    ? populated.map((entry) => ({ ...entry, caption: null }))
-    : populated
+  // Each photo's caption is the gallery's own for it, else the photo's. A
+  // gallery caption replaces them all; they're dropped before sampling so the
+  // area measured below matches what is drawn.
+  const entries = populated.map((entry) => ({
+    ...entry,
+    caption: galleryCaption ? null : photoCaption(entry.image, entry.caption) || null,
+  }))
 
   // The caption and credit sit on the photo, so both the corner they occupy and
   // their colour come from the pixels they will actually cover.
@@ -64,7 +68,7 @@ export async function PhotoGallery({ images, caption }: Props) {
               <figure key={i} className="m-0 relative">
                 <Image
                   src={entry.image.url!}
-                  alt={entry.image.title || ""}
+                  alt={photoAlt(entry.image, { caption: entry.caption, captionShown: Boolean(entry.caption) })}
                   width={entry.image.width || 1200}
                   height={entry.image.height || 800}
                   sizes={`(max-width: 768px) 100vw, ${Math.round(100 / colCount)}vw`}

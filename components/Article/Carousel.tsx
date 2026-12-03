@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { Media } from '@/payload-types'
+import { photoAlt, photoCaption } from '@/lib/photoText'
 import { CreditedImage, PhotoCaption, PopulatedCreditedImage } from './PhotoCaption'
 
 type Props = {
@@ -7,9 +8,12 @@ type Props = {
 }
 
 export function Carousel({ images }: Props) {
-  const populated = images.filter((img): img is PopulatedCreditedImage =>
-    typeof img.image === 'object' && img.image !== null && !!(img.image as Media).url
-  )
+  // Each photo's caption is the carousel's own for it, else the photo's
+  const populated = images
+    .filter((img): img is PopulatedCreditedImage =>
+      typeof img.image === 'object' && img.image !== null && !!(img.image as Media).url
+    )
+    .map((entry) => ({ ...entry, caption: photoCaption(entry.image, entry.caption) || null }))
   if (!populated.length) return null
 
   return (
@@ -29,7 +33,7 @@ export function Carousel({ images }: Props) {
                 <div className="relative h-[360px] md:h-[480px] overflow-hidden">
                   <Image
                     src={image.url!}
-                    alt={image.title || ""}
+                    alt={photoAlt(image, { caption: entry.caption, captionShown: Boolean(entry.caption) })}
                     fill
                     sizes="(max-width: 768px) 80vw, 40vw"
                     loading="lazy"

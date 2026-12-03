@@ -46,7 +46,7 @@ export const FEATURES_STORY_SELECT = {
 export const FEATURES_POPULATE = {
   users: { firstName: true, lastName: true, slug: true },
   // filename: Payload builds an upload's url from it
-  media: { filename: true, url: true, alt: true, width: true, height: true, focalX: true, focalY: true, title: true, photographer: true, writeInPhotographer: true },
+  media: { filename: true, url: true, alt: true, caption: true, description: true, width: true, height: true, focalX: true, focalY: true, title: true, photographer: true, writeInPhotographer: true },
 } as const
 
 export type FrontStory = {

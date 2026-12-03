@@ -6,6 +6,7 @@ import { getArticleUrl } from '@/utils/getArticleUrl'
 import { getPlainText } from '@/utils/getPlainText'
 import { getSeo } from '@/lib/getSeo'
 import type { Article, Media, User } from '@/payload-types'
+import { photoAlt, photoCaption } from '@/lib/photoText'
 
 // Minimal HTML escaper for attribute values and text content inside CDATA-bound HTML
 function escapeHtml(value: string): string {
@@ -52,8 +53,8 @@ function renderGalleryImages(
     parts.push(
       renderFigure({
         url: absolute,
-        alt: img.alt || img.title || item.caption || '',
-        caption: sharedCaption ? null : item.caption || null,
+        alt: photoAlt(img, { caption: item.caption }),
+        caption: sharedCaption ? null : photoCaption(img, item.caption) || null,
         width: img.width || null,
         height: img.height || null,
       }),
@@ -199,7 +200,7 @@ export async function GET(): Promise<Response> {
     const subdeck = article.subdeck || ''
     const featured = featuredImageFor(article)
     const featuredUrl = featured ? toAbsoluteUrl(featured.url, siteUrl) : null
-    const featuredAlt = featured?.title || featured?.alt || title
+    const featuredAlt = photoAlt(featured, { caption: article.imageCaption, fallback: title })
 
     // Build content:encoded body HTML. Prepend featured image so readers that
     // only render content:encoded still see it.
@@ -208,7 +209,7 @@ export async function GET(): Promise<Response> {
       bodyHtml += renderFigure({
         url: featuredUrl,
         alt: featuredAlt,
-        caption: article.imageCaption || null,
+        caption: photoCaption(featured, article.imageCaption) || null,
         width: featured?.width ?? null,
         height: featured?.height ?? null,
       })
@@ -240,13 +241,8 @@ export async function GET(): Promise<Response> {
               }
               const absolute = toAbsoluteUrl(media.url, siteUrl)
               if (!absolute) return ''
-              const caption = uploadNode.fields?.caption ?? null
-              const alt =
-                uploadNode.fields?.alt ||
-                media.alt ||
-                media.title ||
-                caption ||
-                ''
+              const caption = photoCaption(media, uploadNode.fields?.caption) || null
+              const alt = uploadNode.fields?.alt || photoAlt(media, { caption })
               return renderFigure({
                 url: absolute,
                 alt,

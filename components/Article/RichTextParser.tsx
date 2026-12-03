@@ -7,6 +7,7 @@ import { PhotoGallery } from './PhotoGallery';
 import { Carousel } from './Carousel';
 import { ArticleGraph } from './ArticleGraph';
 import type { CreditedImage } from './PhotoCaption';
+import { photoAlt, photoCaption } from '@/lib/photoText';
 
 export type LexicalNode = {
   type: string;
@@ -136,7 +137,9 @@ const serialize = (nodes: LexicalNode[], pCount: number, isRoot: boolean): { chi
         const media = node.value as Media;
         if (!media || !media.url) return null;
         const fields = node.fields as Record<string, unknown> | undefined;
-        const caption = fields?.caption as string | undefined;
+        const useCaption = fields?.caption as string | undefined;
+        // This use's caption, else the photo's own
+        const caption = photoCaption(media, useCaption);
         const creditUser = (fields?.credit as User | null | undefined) || (media.photographer && typeof media.photographer === 'object' ? media.photographer as User : null);
         const writeInPhotographer = (media as unknown as Record<string, unknown>).writeInPhotographer as string | null | undefined;
         // Legacy-archive media (rows whose `url` resolves via `source_url`,
@@ -155,7 +158,7 @@ const serialize = (nodes: LexicalNode[], pCount: number, isRoot: boolean): { chi
             <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen max-w-none md:static md:ml-0 md:mr-0 md:w-full bg-gray-100 dark:bg-zinc-800 overflow-hidden transition-colors">
               <Image
                 src={media.url}
-                alt={media.title || ""}
+                alt={photoAlt(media, { caption: useCaption, captionShown: Boolean(caption) })}
                 width={media.width || 1200}
                 height={media.height || 800}
                 sizes="(max-width: 768px) 100vw, 680px"

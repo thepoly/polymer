@@ -240,12 +240,26 @@ export interface User {
 export interface Media {
   id: number;
   /**
-   * The title of the image, used for alt text across the site.
+   * Say what’s in the frame first: who, doing what, where. Shown under the photo unless a story writes its own, and read aloud to readers who can’t see it.
    */
+  caption?: string | null;
+  /**
+   * Optional. Only when the caption doesn’t say what the picture shows (a chart, an illustration). Read aloud instead of the caption.
+   */
+  description?: string | null;
   title?: string | null;
   alt?: string | null;
+  /**
+   * Whoever uploads, unless you change it.
+   */
   photographer?: (number | null) | User;
   writeInPhotographer?: string | null;
+  /**
+   * The event, e.g. “Army MHOC”. Photos from one shoot are grouped on the Photos page.
+   */
+  shoot?: string | null;
+  takenOn?: string | null;
+  driveFileId?: string | null;
   sourceUrl?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1141,10 +1155,15 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  caption?: T;
+  description?: T;
   title?: T;
   alt?: T;
   photographer?: T;
   writeInPhotographer?: T;
+  shoot?: T;
+  takenOn?: T;
+  driveFileId?: T;
   sourceUrl?: T;
   updatedAt?: T;
   createdAt?: T;
