@@ -297,15 +297,6 @@
 .nr-nav__brand:hover {
   background: var(--nr-hover);
 }
-.nr-nav__brand-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  background: var(--nr-red);
-  color: #fff;
-}
 .nr-nav__close {
   display: none;
   padding: 4px;
@@ -419,18 +410,13 @@
   }
 }
 
-/* ── Landing page ──────────────────────────────────────────────── */
+/* ── Landing page: the copy feed (components/Newsroom/Today) ───── */
 
 .nr-today {
-  max-width: 1240px;
+  /* Wide: the copy table has the sheet's thirteen columns. */
+  max-width: 1680px;
   padding: 24px var(--gutter-h) 64px;
   font-size: var(--nr-size-m);
-}
-.nr-today__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
 }
 .nr-today__title {
   margin: 0;
@@ -439,55 +425,318 @@
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
-.nr-today__sub {
-  margin: 2px 0 0;
-  color: var(--nr-text-2);
-}
-.nr-today__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  align-items: start;
-  gap: 24px;
-}
-.nr-today__side {
+
+/* The masthead wordmark, large and centered at the very top (Anthony), then
+   the greeting under it. Payload's top bar (--app-header-height, 56px) is
+   empty and transparent on this page, so the wordmark moves up into it:
+   12px from the top of the window, above the page's 24px top padding. */
+.nr-today__top {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 22px;
+  margin-top: calc(12px - 24px - var(--app-header-height, 56px));
 }
-.nr-profile {
+.nr-today__logo {
+  position: relative;
+  z-index: 31; /* above Payload's top bar (z-index 30), so it stays clickable */
+  display: block;
+  align-self: center;
+  line-height: 0;
+}
+.nr-today__logo img {
+  width: auto;
+  height: 48px;
+}
+@media (max-width: 720px) {
+  .nr-today__top {
+    gap: 16px;
+  }
+  .nr-today__logo img {
+    height: 32px;
+  }
+}
+/* A non-English saying: click for English. Looks exactly like the heading, no hover cue (Anthony). */
+.nr-today__saying {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.nr-today__saying:focus-visible {
+  outline: 1px solid var(--nr-text-3);
+  outline-offset: 2px;
+}
+.nr-copy__head {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  color: var(--nr-text);
-  text-decoration: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 22px 0 14px;
 }
-.nr-profile:hover {
+.nr-copy__heading {
+  margin: 0;
+  font-size: var(--nr-size-l);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.nr-copy__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  margin: 2px 0 0;
+  color: var(--nr-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.nr-copy__sep {
+  color: var(--nr-text-3);
+}
+.nr-copy__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nr-text-3);
+}
+.nr-copy__pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--nr-green);
+}
+.nr-copy__pulse--off {
+  background: var(--nr-text-3);
+}
+.nr-copy__notice {
+  margin: -8px 0 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-side);
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+}
+
+.nr-copy__problem p {
+  margin: 0;
+}
+.nr-copy__headers {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  max-width: 820px;
+  margin: 14px auto 0;
+  color: var(--nr-text-2);
+  font-family: var(--nr-mono);
+  font-size: var(--nr-size-xs);
+  text-align: left;
+}
+.nr-copy__headers dt {
+  color: var(--nr-text-3);
+}
+.nr-copy__headers dd {
+  margin: 0;
+}
+
+/*
+ * One table, the sheet's columns left to right under its group labels.
+ * Section + title are one frozen cell (sticky) so they stay put while the
+ * reads scroll sideways, like the sheet's two frozen columns.
+ */
+.nr-copy__table {
+  overflow-x: auto;
+}
+.nr-copy__row {
+  grid-template-columns:
+    minmax(220px, 1.4fr) /* section + title */
+    84px /* author */
+    40px /* photo */
+    80px 80px 80px /* structural, 1st, 2nd */
+    56px 58px 80px /* 3rd: section editor, changes, senior editor */
+    52px /* final */
+    58px 48px /* published, pushed */
+    minmax(100px, 1fr); /* comments */
+  gap: 8px;
+  /* The tracks' minimums + gaps + padding: fits a 1280px window. */
+  min-width: 1156px;
+}
+.nr-copy__row:not(.nr-row--header) {
+  min-height: 40px;
+}
+.nr-copy__groups {
+  min-height: 26px;
+  align-items: end;
+  border-bottom: 0;
+}
+.nr-copy__group-label {
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--nr-line-strong);
+  color: var(--nr-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-copy__cols {
+  min-height: 30px;
+  padding-top: 2px;
+  padding-bottom: 6px;
+  align-items: start;
+  line-height: 1.25;
+}
+.nr-copy__cols > span {
+  cursor: default;
+}
+
+/* Frozen first cell: section + title */
+.nr-copy__frozen {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  align-self: stretch;
+  margin-left: -12px;
+  padding-left: 12px;
+  border-right: 1px solid var(--nr-line);
+  background: var(--nr-bg);
+}
+.nr-row--header .nr-copy__frozen {
+  align-items: start;
   background: var(--nr-side);
 }
-.nr-profile__photo {
-  flex-shrink: 0;
-  border-radius: 999px;
-  object-fit: cover;
+.nr-copy__groups .nr-copy__frozen {
+  border-right-color: transparent;
 }
-.nr-profile__name {
-  display: block;
+.nr-copy__row:not(.nr-row--header):hover .nr-copy__frozen {
+  background: var(--nr-side);
+}
+.nr-copy__row--changed,
+.nr-copy__row--changed .nr-copy__frozen {
+  animation: nr-copy-flash 2.4s ease-out;
+}
+@keyframes nr-copy-flash {
+  from {
+    background-color: color-mix(in srgb, var(--nr-amber) 16%, var(--nr-bg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nr-copy__row--changed,
+  .nr-copy__row--changed .nr-copy__frozen {
+    animation: none;
+    background-color: color-mix(in srgb, var(--nr-amber) 10%, var(--nr-bg));
+  }
+}
+
+.nr-copy__section {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+}
+.nr-copy__section .nr-dot {
+  width: 7px;
+  height: 7px;
+}
+.nr-copy__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 10px;
   font-weight: 500;
 }
-.nr-profile__role {
-  display: block;
-  color: var(--nr-text-3);
-  font-size: var(--nr-size-xs);
+.nr-copy__title > a:first-child,
+.nr-copy__title > span:first-child {
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.nr-profile__chevron {
-  margin-left: auto;
+.nr-copy__title > a:first-child:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nr-copy__notes {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--nr-text-3);
+}
+.nr-copy__notes:hover {
+  color: var(--nr-text);
+}
+
+.nr-copy__cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--nr-size-s);
+}
+.nr-copy__text {
+  display: block;
+  overflow: hidden;
+  color: var(--nr-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-copy__comment {
+  color: var(--nr-text-2);
+}
+.nr-copy__mark {
+  flex-shrink: 0;
+}
+.nr-copy__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-copy__name--waiting {
+  color: var(--nr-text-2);
+}
+.nr-copy__none {
   color: var(--nr-text-3);
 }
 
-@media (max-width: 1100px) {
-  .nr-today__grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 720px) {
+  .nr-copy__head {
+    flex-direction: column;
   }
+  .nr-copy__sep {
+    display: none;
+  }
+  .nr-copy__live {
+    flex-basis: 100%;
+  }
+  /* Phones: a narrower frozen cell, so some of the reads show beside it. */
+  .nr-copy__row {
+    grid-template-columns:
+      minmax(190px, 1fr) 84px 40px 80px 80px 80px 56px 58px 80px 52px 58px 48px 120px;
+    min-width: 1078px;
+  }
+  .nr-copy__frozen {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 200px;
+  }
+  .nr-copy__frozen > :first-child {
+    display: none;
+  }
+}
+/* The article rows' rule below hides headers on phones; the copy table keeps its own. */
+@media (max-width: 640px) {
+  .nr-copy__row.nr-row--header {
+    display: grid;
+  }
+}
+
+/* Article rows (the newsroom lab's reference table) */
+@media (max-width: 1100px) {
   .nr-row--article {
     grid-template-columns: 14px minmax(0, 1fr) 92px 84px;
   }

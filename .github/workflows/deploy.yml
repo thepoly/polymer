@@ -50,6 +50,9 @@ jobs:
             ./ "$RELEASE_DIR/"
 
       - name: Create Shared Runtime Files
+        env:
+          COPY_SHEET_SERVICE_ACCOUNT_JSON: ${{ secrets.COPY_SHEET_SERVICE_ACCOUNT_JSON }}
+          COPY_SHEET_ID: ${{ secrets.COPY_SHEET_ID }}
         run: |
           set -euo pipefail
 
@@ -64,6 +67,16 @@ jobs:
             "POSTHOG_PROJECT_ID=${{ secrets.POSTHOG_PROJECT_ID }}" \
             "GRAPH_DIR=$SHARED_DIR/graphs" \
             > "$SHARED_DIR/.env"
+
+          # Copy feed (newsroom landing page). The key is JSON full of double
+          # quotes, so it comes in through env (not inlined into the shell
+          # line), is compacted to one line and single-quoted for dotenv.
+          # Without both secrets the feed says it isn't connected.
+          if [ -n "${COPY_SHEET_SERVICE_ACCOUNT_JSON:-}" ] && [ -n "${COPY_SHEET_ID:-}" ]; then
+            printf "COPY_SHEET_SERVICE_ACCOUNT_JSON='%s'\nCOPY_SHEET_ID=%s\n" \
+              "$(node -e 'process.stdout.write(JSON.stringify(JSON.parse(process.env.COPY_SHEET_SERVICE_ACCOUNT_JSON)))')" \
+              "$COPY_SHEET_ID" >> "$SHARED_DIR/.env"
+          fi
 
           # Runtime may not use the same UNIX user as the deploy runner.
           # Keep the file readable by the app process user to avoid startup

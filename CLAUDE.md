@@ -105,6 +105,7 @@ Optional:
 - `NEXT_PUBLIC_POSTHOG_HOST` (defaults to `https://t.poly.rpi.edu`)
 - `INTERNAL_PUSH_SECRET` (required to actually fan out breaking-news pushes)
 - `FCM_SERVICE_ACCOUNT_JSON` (raw JSON, not base64 — required for FCM v1)
+- `COPY_SHEET_SERVICE_ACCOUNT_JSON` + `COPY_SHEET_ID` (newsroom landing page copy feed: a read-only Google service account key, raw JSON, and the copy desk sheet id; see `docs/newsroom-design.md`)
 - `PAYLOAD_DISABLE_PUSH=1` (disables Payload's dev-mode `db.push` schema sync)
 
 `pnpm install` runs `scripts/generate-env.js` to create `.env` if missing.

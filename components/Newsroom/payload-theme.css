@@ -93,3 +93,34 @@ body {
   border-radius: 0;
   box-shadow: none;
 }
+
+/*
+ * The header's menu button and the sidebar's collapse arrow: a bare icon,
+ * no box around it (Anthony, 2026-12-02). Payload draws the box with a 1px
+ * box-shadow and a background on .hamburger. Keyboard focus still shows.
+ */
+.hamburger,
+.hamburger:hover {
+  background-color: transparent;
+  box-shadow: none;
+}
+.hamburger {
+  color: var(--nr-text-2);
+}
+.hamburger:hover {
+  color: var(--nr-text);
+}
+.nav-toggler:focus-visible .hamburger {
+  outline: 1px solid var(--nr-text-3);
+  outline-offset: 1px;
+}
+
+/*
+ * No Poly P at the start of the breadcrumbs (Anthony, 2026-12-02). Payload
+ * puts graphics.Icon there as a link home; it goes, with the "/" after it,
+ * so "p / Articles / Title" reads "Articles / Title". Home is in the sidebar.
+ */
+.step-nav__home,
+.step-nav__home + span {
+  display: none;
+}

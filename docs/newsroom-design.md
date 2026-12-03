@@ -33,7 +33,8 @@ server (dev only). That page reads `tokens.css` directly and uses the real
 | `components/Newsroom/newsroom.css` | The components below, plus the release-notes splash. |
 | `components/Newsroom/Icon.tsx` | Stroke icons on a 24-unit grid, the Poly P, and `ENTITY_ICON` (one icon per collection). |
 | `components/Newsroom/Nav/` | The sidebar (`admin.components.Nav`). |
-| `components/Newsroom/Today/` | The landing page (`admin.components.views.dashboard`). |
+| `components/Newsroom/Today/` | The landing page (`admin.components.views.dashboard`): the copy feed (see below). |
+| `lib/copySheet.ts`, `lib/copySheetParse.ts` | Reading and parsing the copy desk's Google Sheet; `app/api/newsroom/copy-feed` serves it to the page. |
 | `components/Newsroom/Login/Brand.tsx` | Payload's `graphics.Logo`: the masthead wordmark (`public/logo-light.svg`, as in the site header) and the "Newsroom" rule at the top of the login card. |
 | `components/Newsroom/roles.ts` | Role and section names in words. |
 | `components/Newsroom/routes.ts` | `NEWSROOM = '/newsroom'`. Use it for links (see Gotchas). |
@@ -70,7 +71,7 @@ Geist and Geist Mono and passes them to the tokens as `--nr-font-sans` and
 - **Search field**: `nr-search` + `nr-search__input`.
 - **Stacked bar and legend**: `nr-stackbar`, `nr-legend`.
 - **Empty state**: `nr-empty`.
-- **Status icon**: `StatusIcon` in `Today/index.tsx`. A dashed ring for a
+- **Status icon**: `StatusIcon` (`components/Newsroom/StatusIcon.tsx`). A dashed ring for a
   draft, a filled red check for published.
 
 ## The sidebar
@@ -82,8 +83,85 @@ row (profile link, log out). `Nav/NavClient.tsx` keeps Payload's `nav`
 classes and `useNav()` state, because Payload's template uses them for the
 width, sticky position and phone slide-in.
 
-Payload closes the sidebar by default at 1440px wide and below and opens it
-over the page from the menu button; the old sidebar did the same.
+On computers (wider than 1024px) the sidebar starts open and remembers each
+user's choice: Payload's `nav` preference, saved when they use the menu
+button (Anthony, 2026-12-02). Payload itself only remembers above 1440px;
+`useRememberedNavOnLaptops` in `Nav/NavClient.tsx` covers 1025 to 1440px
+and re-opens the nav before the first paint, so there's no flash. At 1024px
+and below it starts closed and opens over the page from the menu button.
+
+## The landing page: copy feed
+
+The landing page is a live view of the copy desk's Google Sheet ("Copy
+Spreadsheet"); it replaced the greeting, search, recently edited list and
+version rollout on 2026-12-02. The release-notes splash still opens there
+once per release. Above the feed, an inspirational saying with the person's
+first name, picked at random on each load from `lib/newsroomGreeting.ts`
+(24 sayings in 21 languages, English included). Clicking a non-English
+saying swaps it for its English meaning, and clicking again swaps back
+(`Today/Greeting.tsx`); hovering shows the language and a pronunciation for
+non-Latin scripts. The saying sits in a `<bdi lang>` so Arabic reads right
+to left without moving the name. The masthead wordmark
+(`public/logo-light.svg`) sits large and centered at the very top, above the
+greeting (48px high, 32px on phones), and opens the public site in a new tab.
+It is pulled up into Payload's top bar, which is empty and transparent on
+this page, 12px from the top of the window. Add only well-known sayings, checked by a native speaker.
+
+The header's menu button and the sidebar's collapse arrow are bare icons,
+no box (`payload-theme.css`, `.hamburger`). The sidebar's top shows only
+"The Polytechnic"; the red P mark was removed (2026-12-02). The breadcrumbs'
+leading P (Payload's `graphics.Icon` home link) is hidden with the "/" after
+it, so they read "Articles / Title"; Home is in the sidebar.
+
+**The sheet.** One tab per week, named `M/D`, newest on the left after
+`Template`. The feed reads the leftmost visible dated tab. Row 3 names the
+columns; each row below is a story:
+
+| Columns | Meaning |
+| --- | --- |
+| Section, Title, Link, Notes/recordings, Author | The story. Link is a Google Docs chip; the feed links the title to it. |
+| Photo | Checkbox |
+| Senior editor + Done | Structural edit (often not needed) |
+| Reader + Done, Reader + Done | 1st read (done by 6:30), 2nd read |
+| Section editor | 3rd read: the section editor reads it and suggests more (checkbox) |
+| Changes | Every suggestion from the first three reads was read or applied (checkbox) |
+| Senior editor | One more senior editor looks it over (a name, no checkbox) |
+| EIC/senior board | Final sign-off (checkbox) |
+| Published, Pushed | Pushed = held to a later issue |
+| Comments | Free text |
+
+**Parsing.** By position, after checking the header row matches the
+template exactly (`COPY_SHEET_HEADER`). Column names repeat and older tabs
+order them differently, so on any mismatch the page shows the expected and
+found headers instead of guessing. Rows with no title and no link are
+empty slots. Steps are shown as ticked, not as one derived stage: the desk
+ticks them out of order. Only http(s) links are rendered.
+
+**On the page.** One table laid out like the sheet (Anthony, 2026-12-02:
+each story reads left to right, no grouping): the stories in sheet order,
+the sheet's columns in its order under its group labels (Structural, 1st,
+2nd, 3rd, Final, Status). Section and title form one frozen cell that stays
+put when the table scrolls sideways, like the sheet's frozen columns. The
+columns fit a 1280px window; narrower windows and phones scroll sideways
+(phones drop the section from the frozen cell). A read with a person shows
+a green check and the name when done, an amber ring and the name while it's
+being read, and a dash when nobody's on it. Published is the red check;
+Pushed is a gray check. Rows that change since the last read flash amber
+once.
+
+**Live.** The server reads the sheet at most every 30 seconds however many
+people have the page open (two Sheets API calls: tab list, then the tab's
+cells, about 0.4 s). The page polls `/api/newsroom/copy-feed` (signed-in
+staff only) every 30 seconds while the tab is visible. If Google can't be
+reached, the last good copy stays up with a notice.
+
+**Access.** A Google Cloud service account (project `polymer-copy-feed`,
+`polymer-copy-feed@polymer-copy-feed.iam.gserviceaccount.com`) with Viewer
+access to the sheet and the read-only Sheets scope. Env:
+`COPY_SHEET_SERVICE_ACCOUNT_JSON` (the key's raw JSON) and `COPY_SHEET_ID`.
+Production gets both from GitHub secrets of the same names (`deploy.yml`);
+without them the page says the feed isn't connected. To point it at a new
+sheet, share the sheet with the service account and change `COPY_SHEET_ID`.
 
 ## Signed-out pages
 
