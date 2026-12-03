@@ -21,7 +21,7 @@ function isTyping(target: EventTarget | null) {
 
 /**
  * The newsroom search: one box for jumping to any page in the sidebar and
- * finding articles, live blogs, people, photos, submissions and short links
+ * finding articles, people, photos, submissions and short links
  * (lib/newsroomSearch.ts, app/api/newsroom/search).
  *
  * Opens with Ctrl+K / ⌘K anywhere (except inside the article editor's text,

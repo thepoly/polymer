@@ -78,7 +78,6 @@ export async function Nav(props: ServerProps) {
 /** Ways to create something, offered first in the search palette when allowed. */
 const CREATE_PLACES: { slug: string; label: string; icon: string }[] = [
   { slug: 'articles', label: 'New article', icon: 'plus' },
-  { slug: 'live-articles', label: 'New live blog', icon: 'plus' },
   { slug: 'media', label: 'Upload a photo', icon: 'plus' },
 ]
 

@@ -108,9 +108,9 @@ outside closes it.
 - **Typing**: up to five matching pages ("Go to", matched in the browser:
   every word must appear; "feat lay" finds Features Layout), then the
   server's results: Articles (headline; a pasted article URL or path finds
-  that article by slug), Live, People, Photos, Submissions, Short links.
+  that article by slug), People, Photos, Submissions, Short links.
 - "Go to" is the sidebar's own list (`Nav/index.tsx`, `searchPlaces`), so
-  it shows only what the person can open, plus New article / New live blog /
+  it shows only what the person can open, plus New article /
   Upload a photo where they may create, and Your account.
 - `GET /api/newsroom/search?q=` is signed-in only and runs every query with
   the person's own access rules (`overrideAccess: false`); a collection
@@ -378,6 +378,15 @@ drawers get Payload's own list (`isInDrawer`).
   article's latest version once.
 - Not carried over from Payload's list: column picker, the where-builder, and
   bulk select (publish, unpublish, edit many, delete).
+
+## Live articles (hidden)
+
+The Live Articles collection is hidden from the newsroom
+(`admin.hidden` in `collections/LiveArticles.ts`): it was only ever used for
+one test. It isn't in the sidebar, the search palette or the create
+shortcuts. The collection, its tables, `/live/<slug>` and the homepage live
+strip stay as they were, so removing that one line brings it back. The
+Photos page still counts a photo used in a live article as used.
 
 ## Signed-out pages
 

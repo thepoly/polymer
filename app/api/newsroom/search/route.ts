@@ -19,9 +19,10 @@ const SECTION_NAMES: Record<string, string> = { news: 'News', features: 'Feature
  * rules, so nobody finds what they couldn't open from the sidebar.
  *
  * `?q=` shorter than SEARCH_MIN_CHARS returns the recently edited articles.
- * Otherwise: articles (headline, or the slug of a pasted article URL), live
- * articles, people, photos, submissions and short links. Each collection is
- * searched on its own; one that fails or is off limits is left out.
+ * Otherwise: articles (headline, or the slug of a pasted article URL),
+ * people, photos, submissions and short links. Each collection is searched
+ * on its own; one that fails or is off limits is left out. Live articles are
+ * hidden from the newsroom, so they aren't searched.
  */
 export async function GET(request: Request) {
   const payload = await getPayload({ config: configPromise })
@@ -46,12 +47,6 @@ export async function GET(request: Request) {
     payload
       .find({ ...as, collection: 'articles', draft: true, limit: 8, sort: '-updatedAt', where: articleWhere, select: { plainTitle: true, section: true, _status: true } })
       .then((r) => ({ label: 'Articles', items: r.docs.map(articleItem) })),
-    payload
-      .find({ ...as, collection: 'live-articles', draft: true, limit: 3, sort: '-updatedAt', where: { plainTitle: { contains: q } }, select: { plainTitle: true } })
-      .then((r) => ({
-        label: 'Live',
-        items: r.docs.map((d) => ({ label: d.plainTitle || 'Untitled live blog', href: `${NEWSROOM}/collections/live-articles/${d.id}`, icon: 'live' })),
-      })),
     payload
       .find({
         ...as,

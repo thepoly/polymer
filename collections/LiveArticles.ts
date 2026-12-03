@@ -84,6 +84,10 @@ const LiveArticles: CollectionConfig = {
   admin: {
     useAsTitle: 'plainTitle',
     defaultColumns: ['plainTitle', 'section', 'updatedAt'],
+    // Hidden from the newsroom: only ever used for one test. The collection,
+    // its tables, /live/<slug> and the homepage strip stay, so it can be
+    // shown again by removing this line.
+    hidden: true,
   },
   access: {
     // MIRROR Articles.ts — admin/eic/editor may update; editors are
