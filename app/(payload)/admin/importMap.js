@@ -37,10 +37,10 @@ import { SportsLayoutEditor as SportsLayoutEditor_6df05bc5fe37004d8e6293671456fb
 import { NewsLayoutEditor as NewsLayoutEditor_7346d059463d93735e9b56f2884b6999 } from '@/components/Dashboard/NewsLayoutEditor'
 import { ThemeColorField as ThemeColorField_083666974322f0a8b2244e62c210f3ce } from '@/components/admin/ThemeColorField'
 import { GetInvolvedPhotoField as GetInvolvedPhotoField_69a4a195c3d1af813b5cbb3faf71d4f8 } from '@/components/admin/GetInvolvedPhotoField'
+import { Nav as Nav_ab0eed793d3a0515a6c3bc888b85f290 } from '@/components/Newsroom/Nav'
 import { Icon as Icon_6823e23e6721eed83ef38d632cfc3284 } from '@/components/Dashboard/Icon'
-import { Logo as Logo_fb0cfd647438b613656b847e25f14183 } from '@/components/Dashboard/Login/Logo'
-import { NewsLayoutNavDropdown as NewsLayoutNavDropdown_f3b8e750166547bf62c27c359b052a37 } from '@/components/Dashboard/NewsLayoutNavDropdown'
-import { default as default_b39f2d96c5778d5698b3c9e7777aa63a } from '@/components/Dashboard'
+import { Brand as Brand_e5f5ceb038fde398ce7ab9bb7043e492 } from '@/components/Newsroom/Login/Brand'
+import { Today as Today_85bbca752451b047541a927efc5c95e8 } from '@/components/Newsroom/Today'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 export const importMap = {
@@ -83,9 +83,9 @@ export const importMap = {
   "@/components/Dashboard/NewsLayoutEditor#NewsLayoutEditor": NewsLayoutEditor_7346d059463d93735e9b56f2884b6999,
   "@/components/admin/ThemeColorField#ThemeColorField": ThemeColorField_083666974322f0a8b2244e62c210f3ce,
   "@/components/admin/GetInvolvedPhotoField#GetInvolvedPhotoField": GetInvolvedPhotoField_69a4a195c3d1af813b5cbb3faf71d4f8,
+  "@/components/Newsroom/Nav#Nav": Nav_ab0eed793d3a0515a6c3bc888b85f290,
   "@/components/Dashboard/Icon#Icon": Icon_6823e23e6721eed83ef38d632cfc3284,
-  "@/components/Dashboard/Login/Logo#Logo": Logo_fb0cfd647438b613656b847e25f14183,
-  "@/components/Dashboard/NewsLayoutNavDropdown#NewsLayoutNavDropdown": NewsLayoutNavDropdown_f3b8e750166547bf62c27c359b052a37,
-  "@/components/Dashboard#default": default_b39f2d96c5778d5698b3c9e7777aa63a,
+  "@/components/Newsroom/Login/Brand#Brand": Brand_e5f5ceb038fde398ce7ab9bb7043e492,
+  "@/components/Newsroom/Today#Today": Today_85bbca752451b047541a927efc5c95e8,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

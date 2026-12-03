@@ -100,6 +100,8 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // One mode only (2026-12-02): the newsroom's Quiet look is light.
+    theme: 'light',
     suppressHydrationWarning: true,
     importMap: {
       baseDir: path.resolve(dirname),
@@ -115,14 +117,14 @@ export default buildConfig({
     },
     components: {
       graphics: {
-        Logo: '@/components/Dashboard/Login/Logo#Logo',
+        Logo: '@/components/Newsroom/Login/Brand#Brand',
         Icon: '@/components/Dashboard/Icon#Icon',
       },
-      // Arrow beside "News Layout" opening the Senate / Executive Board page editors
-      afterNavLinks: ['@/components/Dashboard/NewsLayoutNavDropdown#NewsLayoutNavDropdown'],
+      // The newsroom sidebar (also holds the Senate / Executive Board page links)
+      Nav: '@/components/Newsroom/Nav#Nav',
       views: {
         dashboard: {
-          Component: '@/components/Dashboard#default',
+          Component: '@/components/Newsroom/Today#Today',
         },
       },
     },

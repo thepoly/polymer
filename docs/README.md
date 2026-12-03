@@ -20,6 +20,7 @@ root has lighter-weight onboarding (`/README.md`) and agent-oriented guides
 | [`news-section.md`](news-section.md) | `/news`, the Student Senate and Executive Board timelines, terms, the archive finder, launch steps and upkeep |
 | [`summaries.md`](summaries.md) | Styling a story summary (subdeck) anywhere on the public site: one shared class, sizes per context |
 | [`fit-text.md`](fit-text.md) | Closing blank space on any page: headlines that grow to fill the space beside a photo (`FitGroup`) and columns that end on the same line (`BalanceColumns`) |
+| [`newsroom-design.md`](newsroom-design.md) | Building or restyling any admin (`/newsroom`) screen: the Quiet instrument tokens, components, sidebar and gotchas |
 | [`analytics.md`](analytics.md) | Adding/removing PostHog events, privacy guardrails |
 | [`deployment.md`](deployment.md) | Production runbook: deploy steps, host setup, rollback, ownership rules |
 | [`android-release.md`](android-release.md) | Cutting an Android APK release |

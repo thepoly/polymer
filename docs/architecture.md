@@ -199,8 +199,10 @@ Payload is mounted in-process (no separate server). The config wires up:
 - the Lexical rich-text editor with two custom blocks (`photo_gallery`,
   `carousel`) and a `media` upload field that adds a caption + photo-credit
   override
-- a custom dashboard view (`@/components/Dashboard#default`) and login
-  graphics
+- the newsroom interface (`components/Newsroom/`, see
+  [`newsroom-design.md`](newsroom-design.md)): a custom sidebar
+  (`admin.components.Nav`) and landing page (`views.dashboard`), plus login
+  graphics; the admin is light-only (`admin.theme: 'light'`)
 - "Preview draft" / "Copy preview link" in the article edit view's three-dot
   menu (`admin.components.edit.editMenuItems`), which open
   `/preview/:id`: the latest saved version rendered through the public article

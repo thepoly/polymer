@@ -1,0 +1,95 @@
+/*
+ * Points Payload's own variables at the newsroom tokens, so the stock screens
+ * (lists, the article editor, media, users) take on the Quiet look before we
+ * rebuild them. Payload derives --theme-elevation-N from --color-base-N in
+ * light mode; the admin is light-only (admin.theme: 'light').
+ */
+:root {
+  --color-base-0: #ffffff;
+  --color-base-50: #f7f7f6;
+  --color-base-100: #f0f0ef;
+  --color-base-150: #e7e7e5;
+  --color-base-200: #d9d9d6;
+  --color-base-250: #cacac7;
+  --color-base-300: #b9b9b7;
+  --color-base-350: #a8a8aa;
+  --color-base-400: #94949a;
+  --color-base-450: #84848a;
+  --color-base-500: #75757b;
+  --color-base-550: #67676d;
+  --color-base-600: #5d5d63;
+  --color-base-650: #4f4f55;
+  --color-base-700: #424247;
+  --color-base-750: #36363a;
+  --color-base-800: #232326;
+  --color-base-850: #1d1d20;
+  --color-base-900: #18181a;
+  --color-base-950: #0f0f10;
+  --color-base-1000: #000000;
+
+  --font-body: var(--nr-font);
+  --font-mono: var(--nr-mono);
+  --style-radius-s: 0;
+  --style-radius-m: 0;
+  --style-radius-l: 0;
+  --nav-width: var(--nr-nav-width);
+}
+
+html[data-theme='light'] {
+  --theme-bg: var(--nr-bg);
+  --theme-text: var(--nr-text);
+  --theme-input-bg: var(--nr-bg);
+  --theme-border-color: var(--nr-line);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Square and flat. Payload hard-codes small radii and a drop shadow on its
+ * inputs, selects, buttons, cards and popups. Its CSS sits in a cascade
+ * layer, so these plain rules win without !important. Radio buttons and
+ * avatars are left round: they're circles, not corners.
+ */
+:is(.template-default, .template-minimal, .payload__modal-container, #portal)
+  :is(
+    input:not([type='radio']),
+    textarea,
+    select,
+    .btn,
+    .pill,
+    .card,
+    .react-select .rs__control,
+    .rs__menu,
+    .popup__content,
+    .popup-button,
+    .checkbox-input__input,
+    .code-editor,
+    .date-time-picker,
+    .date-time-picker input,
+    .relationship-add-new__add-button,
+    .file-field__filename,
+    .file-field__remote-file,
+    .file-details,
+    .file-details__remove,
+    .edit-upload__input,
+    .block-search__input,
+    .item-search__input,
+    .search-filter__input,
+    .auth-fields,
+    .card__actions,
+    .point,
+    .search-filter,
+    .list-controls__wrap,
+    .table,
+    .collapsible,
+    .array-field__row,
+    .blocks-field__row,
+    .drawer__content,
+    .toast,
+    .tooltip
+  ) {
+  border-radius: 0;
+  box-shadow: none;
+}

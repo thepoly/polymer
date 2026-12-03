@@ -64,7 +64,7 @@ const LoginHintInner = () => {
 
   return createPortal(
     <div className="login-hit-enter-hint">
-      hit enter
+      Press <kbd>Enter</kbd> to sign in
     </div>,
     target
   )

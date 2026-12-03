@@ -1,0 +1,784 @@
+/*
+ * Newsroom components in the Quiet instrument style. Values come from
+ * tokens.css only. Class prefix: nr-.
+ */
+
+/* ── Shared pieces ─────────────────────────────────────────────── */
+
+.nr-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--nr-text);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.nr-avatar--l {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+}
+
+.nr-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-bg);
+  color: var(--nr-text);
+  font-size: var(--nr-size-s);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nr-button:hover {
+  background: var(--nr-side);
+}
+.nr-button--primary {
+  border-color: var(--nr-text);
+  background: var(--nr-text);
+  color: #fff;
+}
+.nr-button--primary:hover {
+  background: #000;
+}
+
+.nr-card {
+  display: block;
+  border: 1px solid var(--nr-line);
+  background: var(--nr-bg);
+}
+.nr-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--nr-line);
+}
+.nr-card__head h2 {
+  margin: 0;
+  font-size: var(--nr-size-s);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.nr-card__body {
+  padding: 12px 16px 14px;
+}
+
+.nr-muted {
+  margin: 0;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+}
+
+.nr-chip {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--nr-line);
+  color: var(--nr-text-2);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.nr-count {
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-m);
+  font-variant-numeric: tabular-nums;
+}
+
+.nr-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--nr-text-3);
+}
+.nr-dot--news { background: var(--nr-news); }
+.nr-dot--features { background: var(--nr-features); }
+.nr-dot--opinion { background: var(--nr-opinion); }
+.nr-dot--sports { background: var(--nr-sports); }
+
+.nr-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.nr-section-head h2 {
+  margin: 0;
+  font-size: var(--nr-size-m);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.nr-section-head--spaced {
+  margin-top: 28px;
+}
+
+/* Table of rows (Linear-style list) */
+.nr-table {
+  overflow: hidden;
+  border: 1px solid var(--nr-line);
+  background: var(--nr-bg);
+}
+.nr-row {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--nr-row);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--nr-line);
+  color: var(--nr-text);
+  font-size: var(--nr-size-m);
+  text-decoration: none;
+}
+.nr-row:last-child {
+  border-bottom: 0;
+}
+.nr-row:hover {
+  background: var(--nr-side);
+}
+.nr-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-row__muted {
+  overflow: hidden;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-row__section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+}
+.nr-row--article {
+  grid-template-columns: 14px minmax(0, 1fr) 92px 160px 84px 112px;
+}
+.nr-row__date,
+.nr-row__edited {
+  color: var(--nr-text-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nr-row--header,
+.nr-row--header:hover {
+  min-height: 30px;
+  background: var(--nr-side);
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-xs);
+  font-weight: 500;
+}
+.nr-row--result {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.nr-empty {
+  padding: 28px 16px;
+  border: 1px dashed var(--nr-line-strong);
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-m);
+  text-align: center;
+}
+
+/* Search field */
+.nr-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 20px 0 24px;
+  padding: 0 12px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-bg);
+  color: var(--nr-text-3);
+}
+.nr-search:focus-within {
+  border-color: var(--nr-text-2);
+}
+.nr-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--nr-text);
+  font: inherit;
+  font-size: var(--nr-size-m);
+}
+.nr-search__input::placeholder {
+  color: var(--nr-text-3);
+}
+
+/* Stacked bar + legend (version rollout) */
+.nr-stackbar {
+  display: flex;
+  overflow: hidden;
+  height: 8px;
+  margin: 10px 0 12px;
+  background: var(--nr-hover);
+}
+.nr-stackbar span {
+  height: 100%;
+}
+.nr-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nr-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: var(--nr-size-s);
+}
+.nr-legend__swatch {
+  width: 8px;
+  height: 8px;
+}
+.nr-legend__label {
+  flex: 1;
+  color: var(--nr-text-2);
+}
+.nr-legend__value {
+  font-family: var(--nr-mono);
+  font-size: var(--nr-size-xs);
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+
+.nav.nr-nav {
+  border-right: 1px solid var(--nr-line);
+  border-left: 0;
+  background: var(--nr-side);
+  font-size: var(--nr-size-m);
+}
+.nr-nav .nr-nav__scroll {
+  gap: 0;
+  padding: 12px 10px;
+}
+/* The scroll column must not squeeze its parts when the list is long */
+.nr-nav__scroll > * {
+  flex-shrink: 0;
+}
+.nr-nav__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* Payload's collapse button sits over the sidebar's top-left corner */
+  padding-left: 30px;
+}
+.nr-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  color: var(--nr-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nr-nav__brand:hover {
+  background: var(--nr-hover);
+}
+.nr-nav__brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--nr-red);
+  color: #fff;
+}
+.nr-nav__close {
+  display: none;
+  padding: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.nr-nav__links {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 14px;
+}
+.nr-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 16px;
+}
+.nr-nav__group-label {
+  padding: 0 8px 4px;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-xs);
+  font-weight: 500;
+}
+.nr-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  padding: 0 8px;
+  color: var(--nr-text-2);
+  text-decoration: none;
+}
+.nr-nav__link svg {
+  flex-shrink: 0;
+  color: var(--nr-text-3);
+}
+.nr-nav__link:hover {
+  background: var(--nr-hover);
+  color: var(--nr-text);
+}
+.nr-nav__link--active {
+  background: var(--nr-active);
+  color: var(--nr-text);
+  font-weight: 500;
+}
+.nr-nav__link--active svg {
+  color: var(--nr-text);
+}
+.nr-nav__link--child {
+  min-height: 26px;
+  padding-left: 33px;
+  font-size: var(--nr-size-s);
+}
+.nr-nav__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-nav__account {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.nr-nav__me {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  color: var(--nr-text);
+  text-decoration: none;
+}
+.nr-nav__me:hover,
+.nr-nav__logout:hover {
+  background: var(--nr-hover);
+}
+.nr-nav__me-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.nr-nav__me-name {
+  overflow: hidden;
+  font-size: var(--nr-size-s);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-nav__me-role {
+  color: var(--nr-text-3);
+  font-size: 11px;
+}
+.nr-nav__logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--nr-text-3);
+}
+
+@media (max-width: 1024px) {
+  .nr-nav__close {
+    display: flex;
+  }
+}
+
+/* ── Landing page ──────────────────────────────────────────────── */
+
+.nr-today {
+  max-width: 1240px;
+  padding: 24px var(--gutter-h) 64px;
+  font-size: var(--nr-size-m);
+}
+.nr-today__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.nr-today__title {
+  margin: 0;
+  font-size: var(--nr-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.nr-today__sub {
+  margin: 2px 0 0;
+  color: var(--nr-text-2);
+}
+.nr-today__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 24px;
+}
+.nr-today__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nr-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--nr-text);
+  text-decoration: none;
+}
+.nr-profile:hover {
+  background: var(--nr-side);
+}
+.nr-profile__photo {
+  flex-shrink: 0;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.nr-profile__name {
+  display: block;
+  font-weight: 500;
+}
+.nr-profile__role {
+  display: block;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-xs);
+}
+.nr-profile__chevron {
+  margin-left: auto;
+  color: var(--nr-text-3);
+}
+
+@media (max-width: 1100px) {
+  .nr-today__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nr-row--article {
+    grid-template-columns: 14px minmax(0, 1fr) 92px 84px;
+  }
+  .nr-row__authors,
+  .nr-row__edited {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .nr-row--header {
+    display: none;
+  }
+  .nr-row--article {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+  .nr-row__section,
+  .nr-row__date {
+    display: none;
+  }
+}
+
+/* ── Login and the other signed-out pages (Payload's minimal template) ── */
+
+/* Campus photo behind the card (public/images/newsroom-login-*.webp) */
+.template-minimal {
+  min-height: 100vh;
+  background: var(--nr-side) url('/images/newsroom-login-2400.webp') center / cover no-repeat;
+}
+@media (max-width: 900px) {
+  .template-minimal {
+    background-image: url('/images/newsroom-login-1200.webp');
+  }
+}
+/* The card: square, flat, a Poly-red band across the top */
+.template-minimal .template-minimal__wrap {
+  position: relative;
+  max-width: 420px;
+  padding: 39px 40px 30px;
+  border: 1px solid var(--nr-line);
+  background: var(--nr-bg);
+  font-size: var(--nr-size-m);
+}
+/* A plain rectangle over the card's top edge (a thick border-top would meet
+   the thin side borders at an angle) */
+.template-minimal .template-minimal__wrap::before {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  left: -1px;
+  height: 4px;
+  background: var(--nr-red);
+  content: '';
+}
+.template-minimal .login__brand {
+  justify-content: center;
+  margin-bottom: 26px;
+}
+.nr-login-brand {
+  width: 100%;
+  text-align: center;
+}
+/* The masthead wordmark from the site header */
+.nr-login-brand__wordmark {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+}
+/* Hairline rule with "Newsroom" in the middle, like the masthead's dateline */
+.nr-login-brand__rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.nr-login-brand__rule::before,
+.nr-login-brand__rule::after {
+  flex: 1;
+  height: 1px;
+  background: var(--nr-line-strong);
+  content: '';
+}
+.nr-login-brand__sub {
+  margin: 14px 0 0;
+  color: var(--nr-text-2);
+  line-height: 1.5;
+}
+
+/* Fields */
+.template-minimal .login__form__inputWrap,
+.template-minimal .form .render-fields {
+  gap: 14px;
+}
+.template-minimal .field-label {
+  padding: 0 0 6px;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+  font-weight: 500;
+}
+.template-minimal .field-label .required {
+  color: var(--nr-text-3);
+}
+.template-minimal input[type='email'],
+.template-minimal input[type='password'],
+.template-minimal input[type='text'] {
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-bg);
+  color: var(--nr-text);
+  font-size: var(--nr-size-m);
+}
+.template-minimal input[type='email']:focus,
+.template-minimal input[type='password']:focus,
+.template-minimal input[type='text']:focus {
+  border-color: var(--nr-text-2);
+  outline: none;
+}
+
+/* "Forgot password?" and "Back to login" */
+.template-minimal .template-minimal__wrap a:not(.btn) {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+  text-decoration: none;
+}
+.template-minimal .template-minimal__wrap a:not(.btn):hover {
+  color: var(--nr-text);
+  text-decoration: underline;
+}
+
+/* The other signed-out pages (forgot / reset password) bring their own heading */
+.template-minimal .form-header {
+  margin-bottom: 18px;
+}
+.template-minimal .form-header h1 {
+  margin: 0;
+  font-size: var(--nr-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.template-minimal .form-header p {
+  margin: 4px 0 0;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-m);
+  line-height: 1.5;
+}
+.template-minimal .form-submit {
+  margin-top: 16px;
+}
+.template-minimal .btn--style-primary {
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  background: var(--nr-text);
+  font-size: var(--nr-size-s);
+}
+
+/* Login: no submit button, people press Enter (LoginHint shows the reminder) */
+.login__form .form-submit {
+  display: none !important;
+}
+.template-minimal .field-type.password {
+  position: relative;
+}
+/* Sits inside the password box, on the right */
+.login-hit-enter-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-xs);
+  line-height: 18px;
+  pointer-events: none;
+  animation: nr-fade-in 0.25s ease-out;
+}
+.login-hit-enter-hint kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-side);
+  color: var(--nr-text-2);
+  font-family: var(--nr-mono);
+  font-size: 10.5px;
+}
+@keyframes nr-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Release-notes splash (components/Dashboard/VersionSplash.tsx) ── */
+
+.newsroom-notice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(24, 24, 26, 0.32);
+  backdrop-filter: blur(2px);
+}
+.newsroom-notice-modal {
+  width: min(520px, 100%);
+  padding: 24px;
+  border: 1px solid var(--nr-line);
+  background: var(--nr-bg);
+  color: var(--nr-text);
+  font-size: var(--nr-size-m);
+}
+.newsroom-notice-eyebrow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-xs);
+}
+.newsroom-notice-eyebrow p {
+  margin: 0;
+}
+.newsroom-notice-version {
+  font-family: var(--nr-mono);
+}
+.newsroom-notice-modal h2 {
+  margin: 8px 0 0;
+  font-size: var(--nr-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.newsroom-notice-name {
+  margin-left: 8px;
+  color: var(--nr-text-3);
+  font-weight: 500;
+}
+.newsroom-notice-body {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nr-line);
+}
+.newsroom-notice-heading {
+  margin: 0 0 6px;
+  font-size: var(--nr-size-s);
+  font-weight: 500;
+}
+.newsroom-notice-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--nr-text-2);
+  line-height: 1.6;
+}
+.newsroom-notice-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.newsroom-notice-hint {
+  margin: 0;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-xs);
+}
+.newsroom-notice-button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--nr-text);
+  color: #fff;
+  font: inherit;
+  font-size: var(--nr-size-s);
+  font-weight: 500;
+  cursor: pointer;
+}
+.newsroom-notice-button:disabled {
+  opacity: 0.6;
+}

@@ -276,6 +276,9 @@ export const Users: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: 'sidebar',
+        // The admin has one mode since 2026-12-02, so the switch does nothing.
+        // Hidden, not removed: the column stays until a migration drops it.
+        hidden: true,
       },
     },
     {

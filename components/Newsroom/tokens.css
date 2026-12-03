@@ -1,0 +1,59 @@
+/*
+ * Newsroom design tokens: "Quiet instrument" (chosen 2026-12-02).
+ * One mode only (light). Every newsroom component reads these; nothing in
+ * components/Newsroom should hard-code a color or size.
+ * The reasoning and usage rules live in docs/newsroom-design.md.
+ */
+:root {
+  /* Surfaces */
+  --nr-bg: #ffffff;
+  --nr-side: #f7f7f6;
+  --nr-hover: #f0f0ef;
+  --nr-active: #e9e9e7;
+
+  /* Lines */
+  --nr-line: #e7e7e5;
+  --nr-line-strong: #d9d9d6;
+
+  /* Text */
+  --nr-text: #18181a;
+  --nr-text-2: #5d5d63;
+  --nr-text-3: #94949a;
+
+  /* Accent: Poly red, used sparingly (publish, alerts, the P) */
+  --nr-red: #d6001c;
+  --nr-red-soft: #fdf2f3;
+  --nr-red-line: #f3c9ce;
+
+  /* Status */
+  --nr-blue: #3b6fd8;
+  --nr-amber: #c98208;
+  --nr-green: #2e9d5b;
+  --nr-violet: #7c5bd6;
+
+  /* Sections */
+  --nr-news: #3b6fd8;
+  --nr-features: #c98208;
+  --nr-opinion: #7c5bd6;
+  --nr-sports: #2e9d5b;
+
+  /* Type */
+  --nr-font: var(--nr-font-sans, "Geist"), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nr-mono: var(--nr-font-mono, "Geist Mono"), ui-monospace, "SF Mono", Menlo, monospace;
+  --nr-size-xs: 11.5px;
+  --nr-size-s: 12.5px;
+  --nr-size-m: 13px;
+  --nr-size-l: 15px;
+  --nr-size-xl: 20px;
+  --nr-size-2xl: 24px;
+
+  /*
+   * Shape: square corners and no drop shadows, anywhere (Anthony,
+   * 2026-12-02). Lines separate things; nothing floats. The only round
+   * shapes are true circles: avatars and the status icons.
+   */
+
+  /* Layout */
+  --nr-nav-width: 232px;
+  --nr-row: 36px;
+}
