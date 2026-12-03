@@ -28,6 +28,7 @@ const RESERVED_PATHS = new Set([
   'rpi-finance-26',
   'admin',
   'newsroom',
+  'newsroom-lab',
   'api',
   'media',
   'fonts',

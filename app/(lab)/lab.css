@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/*
+ * Newsroom lab: dev-only prototypes of four directions for the admin's new
+ * look (polymer-notes/newsroom-revamp-plan.md). Nothing here ships; the
+ * chosen direction becomes real tokens in phase 2.
+ */
+
+/* ── The reader site's self-hosted fonts (same files as app/(frontend)) ── */
+@font-face { font-family: "Minion Pro"; src: url("/fonts/minion-pro/MinionPro-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minion Pro"; src: url("/fonts/minion-pro/MinionPro-It.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Minion Pro"; src: url("/fonts/minion-pro/MinionPro-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minion Pro"; src: url("/fonts/minion-pro/MinionPro-Semibold.otf") format("opentype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minion Pro"; src: url("/fonts/minion-pro/MinionPro-SemiboldIt.otf") format("opentype"); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Minion Pro"; src: url("/fonts/minion-pro/MinionPro-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Myriad Pro"; src: url("/fonts/myriad-pro/MYRIADPRO-REGULAR.OTF") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Myriad Pro"; src: url("/fonts/myriad-pro/MYRIADPRO-SEMIBOLD.OTF") format("opentype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Myriad Pro"; src: url("/fonts/myriad-pro/MYRIADPRO-BOLD.OTF") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bebas Neue Pro"; src: url("/fonts/bebas-neue-pro/Bebas Neue Pro Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bebas Neue Pro"; src: url("/fonts/bebas-neue-pro/Bebas Neue Pro Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Raleway"; src: url("/fonts/raleway/Raleway-Variable.ttf") format("truetype"); font-weight: 300 700; font-style: normal; font-display: swap; }
+
+html, body { margin: 0; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* ── A. Newsprint ── */
+.np {
+  --np-paper: #f4efe5;
+  --np-paper-2: #ece5d7;
+  --np-sheet: #fbf8f2;
+  --np-ink: #1c1915;
+  --np-ink-2: #4a443b;
+  --np-ink-3: #857c6e;
+  --np-rule: #cfc5b3;
+  --np-red: #d6001c;
+  --np-green: #2f6b3a;
+  --np-amber: #a8640a;
+  background: var(--np-paper);
+  color: var(--np-ink);
+  font-family: "Myriad Pro", "Helvetica Neue", Arial, sans-serif;
+}
+.np-serif { font-family: "Minion Pro", "Iowan Old Style", Georgia, serif; }
+.np-meta {
+  font-family: "Raleway", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── B. Quiet instrument ── */
+.qi {
+  --qi-bg: #ffffff;
+  --qi-side: #f7f7f6;
+  --qi-hover: #f0f0ef;
+  --qi-line: #e7e7e5;
+  --qi-line-2: #d9d9d6;
+  --qi-text: #18181a;
+  --qi-text-2: #5d5d63;
+  --qi-text-3: #94949a;
+  --qi-red: #d6001c;
+  --qi-blue: #3b6fd8;
+  --qi-amber: #c98208;
+  --qi-green: #2e9d5b;
+  --qi-violet: #7c5bd6;
+  background: var(--qi-bg);
+  color: var(--qi-text);
+  font-family: var(--font-geist), "Inter", system-ui, sans-serif;
+  font-size: 13px;
+}
+.qi-mono { font-family: var(--font-geist-mono), ui-monospace, monospace; }
+
+/* ── C. Production desk ── */
+.pd {
+  --pd-bg: #0c0e11;
+  --pd-panel: #13161a;
+  --pd-panel-2: #191d22;
+  --pd-line: #252a31;
+  --pd-line-2: #323843;
+  --pd-text: #e7e9ec;
+  --pd-text-2: #a2a9b4;
+  --pd-text-3: #6a727e;
+  --pd-red: #ff3b4e;
+  --pd-amber: #f5b13d;
+  --pd-blue: #5aa9ff;
+  --pd-green: #46d68c;
+  --pd-violet: #b18cff;
+  background: var(--pd-bg);
+  color: var(--pd-text);
+  font-family: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 13px;
+}
+.pd-mono { font-family: var(--font-plex-mono), ui-monospace, monospace; }
+.pd-cond { font-family: var(--font-plex-cond), "IBM Plex Sans Condensed", sans-serif; }
+
+/* ── D. Poly brand ── */
+.pb {
+  --pb-white: #ffffff;
+  --pb-off: #f3f1ee;
+  --pb-black: #111111;
+  --pb-gray: #6b6b6b;
+  --pb-line: #e2dfda;
+  --pb-red: #d6001c;
+  --pb-red-dark: #a80016;
+  background: var(--pb-white);
+  color: var(--pb-black);
+  font-family: "Myriad Pro", "Helvetica Neue", Arial, sans-serif;
+}
+.pb-display {
+  font-family: "Bebas Neue Pro", Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+}
+.pb-serif { font-family: "Minion Pro", Georgia, serif; }
