@@ -113,6 +113,9 @@ const PATHS: Record<string, React.ReactNode> = {
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   logout: <path d="M14 4.5h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />,
   bolt: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />,
+  grid: <path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" />,
+  list: <path d="M4 6h16M4 12h16M4 18h16" />,
+  upload: <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v5h14v-5" />,
 }
 
 export const ICON_NAMES = Object.keys(PATHS)

@@ -16,6 +16,14 @@ const getThumbFilename = (filename: string) =>
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  admin: {
+    components: {
+      views: {
+        // The newsroom Photos page (contact sheet, filters, where each photo is used)
+        list: { Component: '@/components/Newsroom/Photos#Photos' },
+      },
+    },
+  },
   access: {
     read: () => true,
     delete: isAdmin,

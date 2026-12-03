@@ -26,6 +26,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { PositionRowLabel as PositionRowLabel_86f57aac7d0693294032b493201ea313 } from '@/components/Dashboard/PositionRowLabel'
 import { PortfolioField as PortfolioField_31f5e66c31356ff566602624da4a9170 } from '@/components/admin/PortfolioField'
 import { People as People_aca3b135f645a2bc211815a2f1b87768 } from '@/components/Newsroom/People'
+import { Photos as Photos_7a0dae944e10150eb1d222f18321bc09 } from '@/components/Newsroom/Photos'
 import { KickerField as KickerField_e2595ae0a94be2629ae7712d78d40f23 } from '@/components/admin/KickerField'
 import { FeaturesPlacementHint as FeaturesPlacementHint_cc99f27425a829a9bfcfc54076a5fc1c } from '@/components/admin/FeaturesPlacementHint'
 import { SlugField as SlugField_d66ddfc75b0270bf9636e30c2125444d } from '../../../components/admin/SlugField'
@@ -73,6 +74,7 @@ export const importMap = {
   "@/components/Dashboard/PositionRowLabel#PositionRowLabel": PositionRowLabel_86f57aac7d0693294032b493201ea313,
   "@/components/admin/PortfolioField#PortfolioField": PortfolioField_31f5e66c31356ff566602624da4a9170,
   "@/components/Newsroom/People#People": People_aca3b135f645a2bc211815a2f1b87768,
+  "@/components/Newsroom/Photos#Photos": Photos_7a0dae944e10150eb1d222f18321bc09,
   "@/components/admin/KickerField#KickerField": KickerField_e2595ae0a94be2629ae7712d78d40f23,
   "@/components/admin/FeaturesPlacementHint#FeaturesPlacementHint": FeaturesPlacementHint_cc99f27425a829a9bfcfc54076a5fc1c,
   "/components/admin/SlugField#SlugField": SlugField_d66ddfc75b0270bf9636e30c2125444d,

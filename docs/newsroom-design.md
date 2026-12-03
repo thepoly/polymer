@@ -284,8 +284,9 @@ the section is left out.
 set as the Users collection's `admin.components.views.list`). Only admins and
 the editor in chief can read other people's accounts, so only they get it;
 everyone else is redirected to their own account. Payload's "choose a user"
-drawers render the same component without route params and get Payload's own
-list, unchanged.
+drawers render the same component and get Payload's own list, unchanged
+(`isInDrawer` in `components/Newsroom/listViewProps.ts`: drawers always pass
+`disableBulkDelete`; they pass route params too, so those can't tell).
 
 - **Head**: "People" and the staff count; a search box (name, email, role,
   title; every word must match); **Copy emails** (everyone listed under the
@@ -310,6 +311,38 @@ list, unchanged.
   media select must include `filename`, or Payload can't build `url`) and one
   SQL query for the counts, run in parallel. Dates are formatted on the server
   in New York time.
+
+## Photos (the Media list)
+
+`/newsroom/collections/media` is the photo library (`components/Newsroom/Photos/`,
+the Media collection's list view; data in `lib/photoLibrary.ts`, URL state in
+`lib/photos.ts`). Everyone signed in gets it; "choose a photo" drawers get
+Payload's own list (`isInDrawer`).
+
+- **Head**: "Photos" and the upload count; search (caption, alt text, file,
+  shoot, photographer; every word must match); **Upload** opens Payload's
+  multi-file upload drawer. The photographer defaults to whoever uploads.
+- **Filters** (all in the URL, so a view can be linked): Uploads / Old site
+  (legacy-archive photos, `sourceUrl` set: no credits, captions or usage);
+  Everyone / Mine / one photographer; All / **No credit** / **No caption** /
+  **Not used**, with library-wide counts.
+- **Grid** (contact sheet): square cells showing the whole frame on gray,
+  grouped under runs of one shoot (the photographer named when it's one
+  person). Under each: the caption (amber "No caption"), the credit (red "No
+  credit"), and where it's used ("In a story", "Used in 3", "Not used").
+- **Table**: thumbnail, caption + file, credit, shoot + day taken, used in
+  (first use linked, +N), size, uploaded. Narrower than 1100px shoot and size
+  drop; narrower than 760px only the photo, caption and credit stay.
+- The grid/table choice is remembered in the `nr-photos-view` cookie.
+- **Select** photos (checkbox on hover, or "Select this page") to set the
+  credit and/or shoot on all of them at once (one REST `PATCH /api/media`).
+- 60 per page, newest first; Newer / Older.
+- "Used in": lead photo or anywhere in an article's body (inline, gallery,
+  carousel), write-in author photo, live blog hero / updates / summary,
+  headshot, Get Involved photo, submission. Drafts are marked. Article bodies
+  are scanned only for articles saved since the oldest photo being asked
+  about (a photo can't be in a body saved before it was uploaded), so
+  untouched legacy articles are never read.
 
 ## Signed-out pages
 

@@ -1,9 +1,10 @@
 import { DefaultListView } from '@payloadcms/ui'
 import { redirect } from 'next/navigation'
-import type { ListViewClientProps, ListViewServerProps } from 'payload'
+import type { ListViewServerProps } from 'payload'
 import React from 'react'
 import { getPeopleRoster } from '@/lib/peopleRoster'
 import type { User } from '@/payload-types'
+import { clientPropsOf, isInDrawer } from '../listViewProps'
 import { NEWSROOM } from '../routes'
 import { PeopleTable } from './PeopleTable'
 
@@ -14,12 +15,12 @@ import { PeopleTable } from './PeopleTable'
  * Everyone else can read only their own account, so the page sends them there.
  *
  * Payload also renders this component inside "choose a user" drawers. Those
- * arrive without route params and get Payload's own list, unchanged.
+ * get Payload's own list, unchanged (`isInDrawer`).
  */
 export async function People(props: ListViewServerProps) {
-  const { payload, user, params, hasCreatePermission, newDocumentURL } = props
+  const { payload, user, hasCreatePermission, newDocumentURL } = props
 
-  if (!params) return <DefaultListView {...clientPropsOf(props)} />
+  if (isInDrawer(props)) return <DefaultListView {...clientPropsOf(props)} />
 
   const me = user as User | null
   if (!me) redirect(`${NEWSROOM}/login`)
@@ -32,13 +33,6 @@ export async function People(props: ListViewServerProps) {
       <PeopleTable people={people} meId={Number(me.id)} newUrl={hasCreatePermission ? newDocumentURL : null} />
     </div>
   )
-}
-
-/** Props only the server gets; Payload's stock list takes everything else. */
-const SERVER_ONLY = new Set(['collectionConfig', 'data', 'limit', 'listSearchableFields', 'payload', 'i18n', 'locale', 'params', 'searchParams', 'permissions', 'user'])
-
-function clientPropsOf(props: ListViewServerProps): ListViewClientProps {
-  return Object.fromEntries(Object.entries(props).filter(([key]) => !SERVER_ONLY.has(key))) as ListViewClientProps
 }
 
 export default People
