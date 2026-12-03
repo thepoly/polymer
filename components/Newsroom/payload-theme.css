@@ -33,6 +33,24 @@
   --style-radius-m: 0;
   --style-radius-l: 0;
   --nav-width: var(--nr-nav-width);
+
+  /*
+   * Page margins: half of Payload's, so pages sit
+   * closer to the sidebar. One variable for both sides of every screen.
+   * Payload: 60px, 40px at 1024px and below, 16px at 768px and below
+   * (phones keep theirs: the sidebar opens over the page there).
+   */
+  --gutter-h: 30px;
+}
+@media (max-width: 1024px) {
+  :root {
+    --gutter-h: 20px;
+  }
+}
+@media (max-width: 768px) {
+  :root {
+    --gutter-h: 16px;
+  }
 }
 
 html[data-theme='light'] {

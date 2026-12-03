@@ -4,7 +4,10 @@ import { Hamburger, useNav, usePreferences, useWindowInfo } from '@payloadcms/ui
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import React, { useEffect, useLayoutEffect, useRef } from 'react'
+import type { SearchPlace } from '@/lib/newsroomSearch'
 import { Icon } from '../Icon'
+import { SearchButton } from '../Search/SearchButton'
+import { SearchPalette } from '../Search/SearchPalette'
 
 export type NavItem = {
   slug: string
@@ -19,6 +22,8 @@ export type NavGroup = { label: string; items: NavItem[] }
 type Props = {
   adminRoute: string
   groups: NavGroup[]
+  /** Everything the search palette can jump to. */
+  places: SearchPlace[]
   account: { name: string; role: string; initials: string }
 }
 
@@ -67,7 +72,7 @@ function useRememberedNavOnLaptops(navOpen: boolean, setNavOpen: (open: boolean)
   }, [laptop, midBreak, setPreference])
 }
 
-export function NavClient({ adminRoute, groups, account }: Props) {
+export function NavClient({ adminRoute, groups, places, account }: Props) {
   const pathname = usePathname()
   const page = useSearchParams().get('page')
   const { hydrated, navOpen, navRef, setNavOpen, shouldAnimate } = useNav()
@@ -96,6 +101,7 @@ export function NavClient({ adminRoute, groups, account }: Props) {
             <Icon name="home" size={15} />
             Home
           </Link>
+          <SearchButton variant="nav" />
 
           {groups.map((group) => (
             <div key={group.label} className="nr-nav__group">
@@ -139,6 +145,7 @@ export function NavClient({ adminRoute, groups, account }: Props) {
           </Link>
         </div>
       </div>
+      <SearchPalette places={places} />
     </aside>
   )
 }

@@ -1,13 +1,19 @@
 'use client'
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { mineOnBoard, type CopyPart, type CopyPerson } from '@/lib/copyMine'
 import type { CopyBoard } from '@/lib/copySheet'
 import type { CopySection, CopyStep, CopyStory } from '@/lib/copySheetParse'
 import { COPY_SHEET_HEADER } from '@/lib/copySheetParse'
 import { Icon } from '../Icon'
 import { StatusIcon } from '../StatusIcon'
 
-type Props = { initialBoard: CopyBoard; refreshMs: number }
+type Props = {
+  initialBoard: CopyBoard
+  refreshMs: number
+  /** The signed-in person, for "Yours" (null without a first name). */
+  me: CopyPerson | null
+}
 type GoodBoard = Extract<CopyBoard, { ok: true }>
 
 const SECTION_NAMES: Record<CopySection, string> = {
@@ -53,10 +59,11 @@ function changedRows(prev: CopyBoard, next: CopyBoard): Set<string> {
   return new Set(next.stories.filter((s) => before.get(storyKey(s)) !== JSON.stringify(s)).map(storyKey))
 }
 
-export function CopyFeed({ initialBoard, refreshMs }: Props) {
+export function CopyFeed({ initialBoard, refreshMs, me }: Props) {
   const [board, setBoard] = useState(initialBoard)
   const [changed, setChanged] = useState<{ rows: Set<string>; at: string }>({ rows: new Set(), at: '' })
   const [offline, setOffline] = useState(false)
+  const [onlyMine, setOnlyMine] = useState(false)
   const boardRef = useRef(initialBoard)
   const lastPoll = useRef(0)
   const now = useNow()
@@ -101,11 +108,14 @@ export function CopyFeed({ initialBoard, refreshMs }: Props) {
   const held = good?.stories.filter((s) => s.pushed && !s.published) ?? []
   const published = good?.stories.filter((s) => s.published) ?? []
   const sheetUrl = board.sheetUrl
+  const mine = useMemo(() => (good && me ? mineOnBoard(good.stories, me) : null), [good, me])
+  const showMine = Boolean(mine && (mine.rows.size > 0 || onlyMine))
+  const shown = good ? (onlyMine && mine ? good.stories.filter((s) => mine.rows.has(s.row)) : good.stories) : []
 
   return (
     <div className="nr-copy">
       <header className="nr-copy__head">
-        <div>
+        <div className="nr-copy__headline">
           <h2 className="nr-copy__heading">Copy desk{board.tab ? ` · ${board.tab}` : ''}</h2>
           <p className="nr-copy__meta">
             {good && (
@@ -124,11 +134,29 @@ export function CopyFeed({ initialBoard, refreshMs }: Props) {
             </span>
           </p>
         </div>
-        {sheetUrl && (
+        <div className="nr-copy__actions">
+          {showMine && mine && (
+            <button
+              type="button"
+              className={`nr-button nr-copy__mine ${onlyMine ? 'nr-copy__mine--on' : ''}`}
+              aria-pressed={onlyMine}
+              onClick={() => setOnlyMine((v) => !v)}
+              title={onlyMine ? 'Show every story' : 'Show only the stories you’re on'}
+            >
+              Yours <span className="nr-copy__mine-count">{mine.rows.size}</span>
+              {mine.waiting > 0 && (
+                <span className="nr-copy__mine-waiting">
+                  · {mine.waiting} {mine.waiting === 1 ? 'read' : 'reads'} waiting
+                </span>
+              )}
+            </button>
+          )}
+          {sheetUrl && (
           <a href={sheetUrl} target="_blank" rel="noopener noreferrer" className="nr-button">
             Open sheet <Icon name="right" size={13} />
           </a>
-        )}
+          )}
+        </div>
       </header>
 
       {(offline || good?.staleSince) && (
@@ -141,8 +169,10 @@ export function CopyFeed({ initialBoard, refreshMs }: Props) {
         <BoardProblem board={board} />
       ) : board.stories.length === 0 ? (
         <div className="nr-empty">No stories on the {board.tab} tab yet.</div>
+      ) : shown.length === 0 ? (
+        <div className="nr-empty">You’re not on any story on the {board.tab} tab.</div>
       ) : (
-        <CopyTable stories={board.stories} changed={changed} />
+        <CopyTable stories={shown} changed={changed} mine={mine?.rows ?? null} />
       )}
     </div>
   )
@@ -170,8 +200,7 @@ function BoardProblem({ board }: { board: Exclude<CopyBoard, GoodBoard> }) {
  * like the sheet's two frozen columns.
  */
 const GROUPS: { label: string; from: number; span: number; hint?: string }[] = [
-  { label: 'Structural', from: 4, span: 1 },
-  { label: '1st (6:30)', from: 5, span: 1, hint: '1st read, done by 6:30' },
+  { label: '1st', from: 5, span: 1 },
   { label: '2nd', from: 6, span: 1 },
   { label: '3rd', from: 7, span: 3 },
   { label: 'Final', from: 10, span: 1 },
@@ -182,7 +211,7 @@ const COLUMNS: { label: string; hint: string }[] = [
   { label: 'Author', hint: 'Author' },
   { label: 'Photo', hint: 'Photo' },
   { label: 'Senior editor', hint: 'Structural edit by a senior editor' },
-  { label: 'Reader', hint: '1st read (done by 6:30)' },
+  { label: 'Reader', hint: '1st read' },
   { label: 'Reader', hint: '2nd read' },
   { label: 'Section editor', hint: '3rd read: the section editor reads it and suggests more' },
   { label: 'Changes', hint: 'Every suggestion from the first three reads was read or applied' },
@@ -190,10 +219,9 @@ const COLUMNS: { label: string; hint: string }[] = [
   { label: 'EIC / board', hint: 'EIC / senior board sign-off' },
   { label: 'Published', hint: 'Published' },
   { label: 'Pushed', hint: 'Held to a later issue' },
-  { label: 'Comments', hint: 'Comments' },
 ]
 
-function CopyTable({ stories, changed }: { stories: CopyStory[]; changed: { rows: Set<string>; at: string } }) {
+function CopyTable({ stories, changed, mine }: { stories: CopyStory[]; changed: { rows: Set<string>; at: string }; mine: Map<number, CopyPart[]> | null }) {
   return (
     <div className="nr-table nr-copy__table">
       <div className="nr-row nr-row--header nr-copy__row nr-copy__groups" aria-hidden="true">
@@ -205,9 +233,8 @@ function CopyTable({ stories, changed }: { stories: CopyStory[]; changed: { rows
         ))}
       </div>
       <div className="nr-row nr-row--header nr-copy__row nr-copy__cols" aria-hidden="true">
-        <span className="nr-copy__frozen">
-          <span>Section</span>
-          <span>Title</span>
+        <span className="nr-copy__frozen" title="Section (the colored square) and title">
+          Story
         </span>
         {COLUMNS.map((c, i) => (
           <span key={i} title={c.hint}>
@@ -217,34 +244,43 @@ function CopyTable({ stories, changed }: { stories: CopyStory[]; changed: { rows
       </div>
       {stories.map((story) => {
         const flash = changed.rows.has(storyKey(story))
-        return <StoryRow key={`${storyKey(story)}${flash ? `-${changed.at}` : ''}`} story={story} flash={flash} />
+        return <StoryRow key={`${storyKey(story)}${flash ? `-${changed.at}` : ''}`} story={story} flash={flash} parts={mine?.get(story.row) ?? null} />
       })}
     </div>
   )
 }
 
-function StoryRow({ story, flash }: { story: CopyStory; flash: boolean }) {
+/** Your parts on a story, for the tooltip on the row's mark. */
+const PART_NAMES: Record<CopyPart['step'], string> = {
+  author: 'you wrote it',
+  structural: 'structural edit',
+  first: '1st read',
+  second: '2nd read',
+  third: '3rd read (your section)',
+  senior: 'senior editor',
+}
+
+function StoryRow({ story, flash, parts }: { story: CopyStory; flash: boolean; parts: CopyPart[] | null }) {
   const section = story.section ? SECTION_NAMES[story.section] : null
+  const has = (step: CopyPart['step']) => Boolean(parts?.some((p) => p.step === step))
+  const waiting = Boolean(parts?.some((p) => p.waiting))
   return (
-    <div className={`nr-row nr-copy__row ${flash ? 'nr-copy__row--changed' : ''}`}>
-      <span className="nr-copy__frozen">
-        <span className="nr-copy__section">
-          {section ? (
-            <>
-              <span className={`nr-dot nr-dot--${story.section}`} />
-              {section}
-            </>
-          ) : (
-            <span className="nr-copy__none">—</span>
-          )}
-        </span>
+    <div className={['nr-row nr-copy__row', flash && 'nr-copy__row--changed', parts && 'nr-copy__row--mine', waiting && 'nr-copy__row--waiting'].filter(Boolean).join(' ')}>
+      <span className="nr-copy__frozen" title={parts ? `Yours: ${parts.map((p) => PART_NAMES[p.step] + (p.waiting ? ' (waiting on you)' : '')).join(', ')}` : undefined}>
         <span className="nr-copy__title">
+          {/* The section as its color, to keep the table narrow; the word is in the tooltip. */}
+          <span
+            className={`nr-dot nr-copy__dot ${story.section ? `nr-dot--${story.section}` : 'nr-copy__dot--none'}`}
+            title={section ?? 'No section'}
+            role="img"
+            aria-label={section ?? 'No section'}
+          />
           {story.docUrl ? (
-            <a href={story.docUrl} target="_blank" rel="noopener noreferrer" title={story.docTitle ? `${story.title}: open “${story.docTitle}”` : story.title}>
+            <a href={story.docUrl} target="_blank" rel="noopener noreferrer" className="nr-copy__title-text" title={story.docTitle ? `${story.title}: open “${story.docTitle}”` : story.title}>
               {story.title}
             </a>
           ) : (
-            <span title={story.docTitle ? `${story.title} (doc “${story.docTitle}” has no link in the sheet)` : story.title}>{story.title}</span>
+            <span className="nr-copy__title-text" title={story.docTitle ? `${story.title} (doc “${story.docTitle}” has no link in the sheet)` : story.title}>{story.title}</span>
           )}
           {story.notesUrl ? (
             <a href={story.notesUrl} target="_blank" rel="noopener noreferrer" className="nr-copy__notes" title="Notes / recordings">
@@ -259,32 +295,29 @@ function StoryRow({ story, flash }: { story: CopyStory; flash: boolean }) {
           )}
         </span>
       </span>
-      <span className="nr-copy__cell nr-copy__text" title={story.author || undefined}>
+      <span className={`nr-copy__cell nr-copy__text ${has('author') ? 'nr-copy__cell--you nr-copy__you' : ''}`} title={story.author || undefined}>
         {story.author || <span className="nr-copy__none">—</span>}
       </span>
       <Check done={story.photo} label="Photo" />
-      <Step step={story.structural} optional />
-      <Step step={story.first} />
-      <Step step={story.second} />
-      <Check done={story.sectionEditor} label="3rd read (section editor)" />
+      <Step step={story.structural} optional you={has('structural')} />
+      <Step step={story.first} you={has('first')} />
+      <Step step={story.second} you={has('second')} />
+      <Check done={story.sectionEditor} label="3rd read (section editor)" you={has('third')} />
       <Check done={story.changes} label="Changes" />
-      <span className="nr-copy__cell" title={story.seniorEditor ? `Senior editor: ${story.seniorEditor}` : 'No senior editor yet'}>
-        {story.seniorEditor ? <span className="nr-copy__name">{story.seniorEditor}</span> : <span className="nr-copy__none">—</span>}
+      <span className={`nr-copy__cell ${has('senior') ? 'nr-copy__cell--you' : ''}`} title={story.seniorEditor ? `Senior editor: ${story.seniorEditor}` : 'No senior editor yet'}>
+        {story.seniorEditor ? <span className={`nr-copy__name ${has('senior') ? 'nr-copy__you' : ''}`}>{story.seniorEditor}</span> : <span className="nr-copy__none">—</span>}
       </span>
       <Check done={story.final} label="Final (EIC / senior board)" />
       <span className="nr-copy__cell" title={story.published ? 'Published' : 'Not published'}>
         {story.published ? <StatusIcon published /> : <Mark state="empty" />}
       </span>
       <Check done={story.pushed} label="Pushed to a later issue" tone="neutral" />
-      <span className="nr-copy__cell nr-copy__text nr-copy__comment" title={story.comments || undefined}>
-        {story.comments}
-      </span>
     </div>
   )
 }
 
 /** A read with a person: ✓ name when done, ○ name while reading, — when nobody's on it. */
-function Step({ step, optional = false }: { step: CopyStep; optional?: boolean }) {
+function Step({ step, optional = false, you = false }: { step: CopyStep; optional?: boolean; you?: boolean }) {
   if (!step.name && !step.done) {
     return (
       <span className="nr-copy__cell" title={optional ? 'Not needed / not assigned' : 'Nobody assigned yet'}>
@@ -293,16 +326,16 @@ function Step({ step, optional = false }: { step: CopyStep; optional?: boolean }
     )
   }
   return (
-    <span className="nr-copy__cell" title={`${step.name ?? 'Done'}${step.done ? ': done' : ': reading'}`}>
+    <span className={`nr-copy__cell ${you ? 'nr-copy__cell--you' : ''}`} title={`${step.name ?? 'Done'}${step.done ? ': done' : ': reading'}`}>
       <Mark state={step.done ? 'done' : 'waiting'} />
-      {step.name && <span className={`nr-copy__name ${step.done ? '' : 'nr-copy__name--waiting'}`}>{step.name}</span>}
+      {step.name && <span className={['nr-copy__name', !step.done && 'nr-copy__name--waiting', you && 'nr-copy__you'].filter(Boolean).join(' ')}>{step.name}</span>}
     </span>
   )
 }
 
-function Check({ done, label, tone = 'good' }: { done: boolean; label: string; tone?: 'good' | 'neutral' }) {
+function Check({ done, label, tone = 'good', you = false }: { done: boolean; label: string; tone?: 'good' | 'neutral'; you?: boolean }) {
   return (
-    <span className="nr-copy__cell" title={`${label}: ${done ? 'yes' : 'not yet'}`}>
+    <span className={`nr-copy__cell ${you ? 'nr-copy__cell--you' : ''}`} title={`${label}: ${done ? 'yes' : 'not yet'}${you ? ' (yours)' : ''}`}>
       <Mark state={done ? (tone === 'good' ? 'done' : 'ticked') : 'empty'} />
     </span>
   )

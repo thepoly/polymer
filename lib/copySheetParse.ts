@@ -5,7 +5,7 @@
  * each column are in docs/newsroom-design.md ("Copy feed").
  *
  * One tab per week, named M/D. A header row (row 3 today) names the columns;
- * each row under it is one story. The current template's columns, A to S:
+ * each row under it is one story. The current template's columns, A to R:
  *
  *   SECTION, TITLE, LINK, NOTES/RECORDINGS, AUTHOR, PHOTO,
  *   SENIOR EDITOR + DONE (structural edit),
@@ -13,7 +13,10 @@
  *   SECTION EDITOR (3rd read, a checkbox), CHANGES (every suggestion from the
  *   first three reads was read or applied), SENIOR EDITOR (one more senior
  *   editor looks it over; a name), EIC/SENIOR BOARD (final), PUBLISHED,
- *   PUSHED (held to a later issue), COMMENTS
+ *   PUSHED (held to a later issue)
+ *
+ * A COMMENTS column after PUSHED (older copies of the template) is ignored,
+ * so the feed reads the tab with or without it.
  *
  * Column names repeat (READER, DONE, SENIOR EDITOR), and older tabs put the
  * columns in another order, so the parser reads by position and first checks
@@ -21,7 +24,7 @@
  * rather than guessing which column is which.
  */
 
-/** The current template's header row, columns A to S. */
+/** The current template's header row, columns A to R. */
 export const COPY_SHEET_HEADER = [
   'SECTION',
   'TITLE',
@@ -41,7 +44,6 @@ export const COPY_SHEET_HEADER = [
   'EIC/SENIOR BOARD',
   'PUBLISHED',
   'PUSHED',
-  'COMMENTS',
 ] as const
 
 const COL = {
@@ -63,7 +65,6 @@ const COL = {
   final: 15,
   published: 16,
   pushed: 17,
-  comments: 18,
 } as const
 
 /** The few fields of a Sheets API `CellData` the parser reads. */
@@ -109,7 +110,6 @@ export type CopyStory = {
   published: boolean
   /** Held to a later issue. */
   pushed: boolean
-  comments: string
 }
 
 export type CopyParseResult =
@@ -209,7 +209,6 @@ export function parseCopySheet(rows: SheetRow[], firstRow = 1): CopyParseResult 
       final: bool(v[COL.final]),
       published: bool(v[COL.published]),
       pushed: bool(v[COL.pushed]),
-      comments: text(v[COL.comments]),
     })
   }
   return { ok: true, stories }

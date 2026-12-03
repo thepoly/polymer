@@ -64,7 +64,6 @@ describe('parseCopySheet', () => {
       final: true,
       published: true,
       pushed: false,
-      comments: '',
     })
   })
 
@@ -139,5 +138,14 @@ describe('pickCurrentTab', () => {
     expect(pickCurrentTab([{ title: 'Template', index: 0 }, { title: 'Copy of Template', index: 1 }, { title: '12/7', index: 2, hidden: true }, { title: '11/30', index: 3 }])?.title).toBe('11/30')
     expect(pickCurrentTab([{ title: 'Template', index: 0 }, { title: 'copy 4/26', index: 1 }])?.title).toBe('copy 4/26')
     expect(pickCurrentTab([{ title: 'Template', index: 0 }])).toBeNull()
+  })
+})
+
+describe('parseCopySheet with a Comments column', () => {
+  it('still reads a tab that keeps COMMENTS after PUSHED', () => {
+    const withComments = [row(), top[1], row(...[...COPY_SHEET_HEADER, 'COMMENTS'].map((h) => t(h))), row(t('News'), t('A story'))]
+    const result = parseCopySheet(withComments)
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.stories.map((s) => s.title)).toEqual(['A story'])
   })
 })

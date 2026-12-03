@@ -33,8 +33,10 @@ server (dev only). That page reads `tokens.css` directly and uses the real
 | `components/Newsroom/newsroom.css` | The components below, plus the release-notes splash. |
 | `components/Newsroom/Icon.tsx` | Stroke icons on a 24-unit grid, the Poly P, and `ENTITY_ICON` (one icon per collection). |
 | `components/Newsroom/Nav/` | The sidebar (`admin.components.Nav`). |
+| `components/Newsroom/Search/`, `lib/newsroomSearch.ts` | The search palette (⌘K / Ctrl+K); `app/api/newsroom/search` is its server half. |
 | `components/Newsroom/Today/` | The landing page (`admin.components.views.dashboard`): the copy feed (see below). |
 | `lib/copySheet.ts`, `lib/copySheetParse.ts` | Reading and parsing the copy desk's Google Sheet; `app/api/newsroom/copy-feed` serves it to the page. |
+| `lib/copyMine.ts` | Which stories on the sheet involve the signed-in person ("Yours"). |
 | `components/Newsroom/Login/Brand.tsx` | Payload's `graphics.Logo`: the Newsroom wordmark (`public/newsroom-logo.svg`) at the top of the login card. |
 | `components/Newsroom/roles.ts` | Role and section names in words. |
 | `components/Newsroom/routes.ts` | `NEWSROOM = '/newsroom'`. Use it for links (see Gotchas). |
@@ -68,7 +70,8 @@ Geist and Geist Mono and passes them to the tokens as `--nr-font-sans` and
 - **Chip**: `nr-chip` (small outlined label).
 - **Section dot**: `nr-dot nr-dot--news|features|opinion|sports`.
 - **Avatar**: `nr-avatar` (initials), `nr-avatar--l`.
-- **Search field**: `nr-search` + `nr-search__input`.
+- **Search field**: `nr-search` + `nr-search__input`. The landing page's search box is `nr-searchbox`, a button that opens the palette.
+- **Key**: `nr-kbd` ("Ctrl K", "Esc"): square, 1px border, gray fill.
 - **Stacked bar and legend**: `nr-stackbar`, `nr-legend`.
 - **Empty state**: `nr-empty`.
 - **Status icon**: `StatusIcon` (`components/Newsroom/StatusIcon.tsx`). A dashed ring for a
@@ -90,6 +93,32 @@ button (Anthony, 2026-12-02). Payload itself only remembers above 1440px;
 and re-opens the nav before the first paint, so there's no flash. At 1024px
 and below it starts closed and opens over the page from the menu button.
 
+## Search (⌘K)
+
+One search for the whole newsroom (`components/Newsroom/Search/`). It opens
+with Ctrl+K (⌘K on a Mac) on any page, "/" when the cursor isn't in a field,
+the sidebar's Search row (under Home), or the landing page's search box.
+Ctrl+K inside the article editor's text is left to the editor. Arrows move,
+Enter opens, Ctrl/⌘+Enter or Ctrl-click opens a new tab, Esc or a click
+outside closes it.
+
+- **Empty**: the six recently edited articles, then every page in "Go to".
+- **Typing**: up to five matching pages ("Go to", matched in the browser:
+  every word must appear; "feat lay" finds Features Layout), then the
+  server's results: Articles (headline; a pasted article URL or path finds
+  that article by slug), Live, People, Photos, Submissions, Short links.
+- "Go to" is the sidebar's own list (`Nav/index.tsx`, `searchPlaces`), so
+  it shows only what the person can open, plus New article / New live blog /
+  Upload a photo where they may create, and Your account.
+- `GET /api/newsroom/search?q=` is signed-in only and runs every query with
+  the person's own access rules (`overrideAccess: false`); a collection
+  they can't read is left out. Articles are searched with `draft: true`, so
+  unpublished headlines are found.
+- The palette is mounted by the sidebar and rendered into `<body>`: the
+  sidebar is `inert` while closed, which would otherwise disable it. It is
+  a fixed box over a dimmed page (the dimming is not a shadow), square, 1px
+  border.
+
 ## The landing page: copy feed
 
 The landing page is a live view of the copy desk's Google Sheet ("Copy
@@ -106,6 +135,13 @@ to left without moving the name. The Newsroom wordmark
 greeting (48px high, 32px on phones), and opens the public site in a new tab.
 It is pulled up into Payload's top bar, which is empty and transparent on
 this page, 12px from the top of the window. Add only well-known sayings, checked by a native speaker.
+
+The wordmark has a newspaper's two "ears" in its row (equal side tracks keep
+it centered): on the left, today's date and the edition ("Vol. CXLIII,
+No. 17", `getCurrentEdition`); on the right, a search box that opens the
+search palette. With the sidebar closed the date moves 30px right, clear of
+the menu button. When the page is narrower than 760px the date is hidden
+and the search box shrinks to its icon.
 
 The Newsroom wordmark is the site masthead (`public/logo-light.svg`) with
 "newsroom" in place of "polytechnic". The vertical "the" is the masthead's
@@ -134,16 +170,16 @@ columns; each row below is a story:
 | Section, Title, Link, Notes/recordings, Author | The story. Link is a Google Docs chip; the feed links the title to it. |
 | Photo | Checkbox |
 | Senior editor + Done | Structural edit (often not needed) |
-| Reader + Done, Reader + Done | 1st read (done by 6:30), 2nd read |
+| Reader + Done, Reader + Done | 1st read, 2nd read |
 | Section editor | 3rd read: the section editor reads it and suggests more (checkbox) |
 | Changes | Every suggestion from the first three reads was read or applied (checkbox) |
 | Senior editor | One more senior editor looks it over (a name, no checkbox) |
 | EIC/senior board | Final sign-off (checkbox) |
 | Published, Pushed | Pushed = held to a later issue |
-| Comments | Free text |
 
 **Parsing.** By position, after checking the header row matches the
-template exactly (`COPY_SHEET_HEADER`). Column names repeat and older tabs
+template exactly (`COPY_SHEET_HEADER`). A Comments column after Pushed is
+ignored, so the tab reads with or without it. Column names repeat and older tabs
 order them differently, so on any mismatch the page shows the expected and
 found headers instead of guessing. Rows with no title and no link are
 empty slots. Steps are shown as ticked, not as one derived stage: the desk
@@ -151,15 +187,46 @@ ticks them out of order. Only http(s) links are rendered.
 
 **On the page.** One table laid out like the sheet (Anthony, 2026-12-02:
 each story reads left to right, no grouping): the stories in sheet order,
-the sheet's columns in its order under its group labels (Structural, 1st,
-2nd, 3rd, Final, Status). Section and title form one frozen cell that stays
-put when the table scrolls sideways, like the sheet's frozen columns. The
-columns fit a 1280px window; narrower windows and phones scroll sideways
-(phones drop the section from the frozen cell). A read with a person shows
+the sheet's columns in its order under its group labels (1st, 2nd, 3rd,
+Final, Status; no Structural label, no 6:30 time).
+No Comments column. Section and title form one frozen cell that stays
+put when the table scrolls sideways, like the sheet's frozen columns. It is
+compact, for less scrolling: 30px rows, the section shown as its
+colored square before the title (the word is in the tooltip; a hollow square
+means no section), heading and counts on one line, and tracks sized to the
+sheet's first names. The columns' minimums add up to 860px, so the table
+fits a 1280px window with the sidebar open; narrower windows and phones
+scroll sideways. A read with a person shows
 a green check and the name when done, an amber ring and the name while it's
 being read, and a dash when nobody's on it. Published is the red check;
 Pushed is a gray check. Rows that change since the last read flash amber
 once.
+
+**Yours.** Stories the signed-in person is on get a 2px bar down their left
+edge: amber while a read waits on them, black otherwise. Their own cells (their
+name, or a section editor's 3rd read) are filled light green, the name bold in
+them. A toggle in the heading ("Yours 3 · 2 reads waiting") shows only those
+stories. `lib/copyMine.ts` decides who's on what. A name in a cell is the
+person when its first word is their first name and any second word starts
+their last name ("Anthony S." yes, "Anthony Ruiz" no). Cells split on commas,
+&, /, + and "and". A read waits on them while it's unticked and the story isn't
+published or held. Section editors also own the 3rd read of every story in
+their section; it waits on them once the 1st and 2nd reads are ticked. Two
+people with the same first name both match a bare first name, as on the sheet.
+No toggle shows for someone who isn't on the sheet.
+
+**Shortcuts.** Between the greeting and the feed, a fixed strip of links,
+the same for everyone: New article, Edit article
+(the Articles list), Media, Homepage layout, News layout, Features layout,
+Sports layout, Opinion layout (`lib/newsroomShortcuts.ts`,
+`Today/getShortcuts.ts`, `Today/Shortcuts.tsx`). A link shows only if
+the collection is in the person's sidebar ("New article" also needs create
+permission), so a writer sees fewer. One row when the page is at least
+1300px wide; narrower, six or more links go to two rows (eight = four and
+four), so no label is cut; phones get two columns. With an odd count the
+last link spans two cells, so no row has an empty cell. An earlier
+version picked each person's most-used places; it's saved in
+`polymer-notes/newsroom-shortcuts-usage-20261203/`.
 
 **Live.** The server reads the sheet at most every 30 seconds however many
 people have the page open (two Sheets API calls: tab list, then the tab's
@@ -174,6 +241,41 @@ access to the sheet and the read-only Sheets scope. Env:
 Production gets both from GitHub secrets of the same names (`deploy.yml`);
 without them the page says the feed isn't connected. To point it at a new
 sheet, share the sheet with the service account and change `COPY_SHEET_ID`.
+
+## The landing page: readers
+
+Below the copy feed, readership from PostHog (`Today/ReaderStats.tsx`,
+`lib/readerStats.ts`, `GET /api/newsroom/stats`, signed-in only), there to
+show editors their work being read. Everyone on staff sees it.
+
+- **This semester**: from Aug 15 (fall) or Jan 1 (spring), New York time, up
+  to the current hour. It resets on its own at midnight on each of those
+  days (`semesterOf`).
+- **Four numbers** for the semester: Readers and Story views (each with its
+  average a day), Stories read (old ones included), and the Busiest day.
+  No comparison with earlier periods.
+- **Readers per day, last 8 weeks**: one column per New York day, days this
+  semester dark and earlier ones gray. Only the tallest column is labeled.
+  Hover, or focus and the arrow keys, show any day (today says "so far"). A
+  hidden table lists every day for screen readers. The chart is drawn at its
+  panel's measured size and grows to the height of the lists beside it.
+- Beside it, **Most read new stories** (published in the last 30 days) and
+  **Most read from the archive** (published before), five each, by readers
+  in the last 30 days, which each heading says. They link to the story on
+  poly.rpi.edu; headlines wrap to two lines.
+
+Counting matches Most Read: a reader is a distinct PostHog session with an
+`article_viewed` event, staff excluded. The counts come from production's
+PostHog project, also when running locally.
+
+**Speed.** PostHog takes several seconds per query (7 to 11 s for the three
+together over a fall semester), so the page never waits for it: the server
+starts the queries, in parallel, while it renders the page, and the browser
+asks for the result afterwards. Results are kept for
+the hour; a new hour's load serves the last good result meanwhile, and a
+failure waits 5 minutes before trying again. While loading, a gray block
+holds the space. Without `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID`
+the section is left out.
 
 ## Signed-out pages
 

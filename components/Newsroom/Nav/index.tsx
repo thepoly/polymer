@@ -4,6 +4,7 @@ import React from 'react'
 import { ENTITY_ICON } from '../Icon'
 import { roleLabel } from '../roles'
 import { NEWSROOM } from '../routes'
+import type { SearchPlace } from '@/lib/newsroomSearch'
 import { NavClient, type NavGroup } from './NavClient'
 
 /**
@@ -59,6 +60,8 @@ export async function Nav(props: ServerProps) {
     }),
   }))
 
+  const places = searchPlaces(adminRoute, navGroups, (slug) => Boolean(permissions.collections?.[slug]?.create))
+
   const u = user as unknown as { firstName?: string | null; lastName?: string | null; email?: string; roles?: string[] | null; section?: string | null } | undefined
   const name = [u?.firstName, u?.lastName].filter(Boolean).join(' ') || u?.email || 'Signed in'
 
@@ -66,9 +69,37 @@ export async function Nav(props: ServerProps) {
     <NavClient
       adminRoute={adminRoute}
       groups={navGroups}
+      places={places}
       account={{ name, role: roleLabel(u), initials: initialsOf(name) }}
     />
   )
+}
+
+/** Ways to create something, offered first in the search palette when allowed. */
+const CREATE_PLACES: { slug: string; label: string; icon: string }[] = [
+  { slug: 'articles', label: 'New article', icon: 'plus' },
+  { slug: 'live-articles', label: 'New live blog', icon: 'plus' },
+  { slug: 'media', label: 'Upload a photo', icon: 'plus' },
+]
+
+/** Every page in the sidebar (and the create pages above) for the search palette. */
+function searchPlaces(adminRoute: string, groups: NavGroup[], canCreate: (slug: string) => boolean): SearchPlace[] {
+  const inNav = new Set(groups.flatMap((g) => g.items.map((i) => i.slug)))
+  return [
+    ...CREATE_PLACES.filter((c) => inNav.has(c.slug) && canCreate(c.slug)).map((c) => ({
+      label: c.label,
+      href: `${adminRoute}/collections/${c.slug}/create`,
+      icon: c.icon,
+    })),
+    { label: 'Home', href: adminRoute, icon: 'home', hint: 'Copy desk' },
+    ...groups.flatMap((group) =>
+      group.items.flatMap((item) => [
+        { label: item.label, href: item.href, icon: item.icon, hint: group.label },
+        ...(item.children ?? []).map((child) => ({ label: child.label, href: child.href, icon: 'columns', hint: item.label })),
+      ]),
+    ),
+    { label: 'Your account', href: `${adminRoute}/account`, icon: 'people' },
+  ]
 }
 
 /** A collection's label is a string or a per-language object. */
