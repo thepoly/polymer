@@ -36,6 +36,7 @@ server (dev only). That page reads `tokens.css` directly and uses the real
 | `components/Newsroom/Search/`, `lib/newsroomSearch.ts` | The search palette (⌘K / Ctrl+K); `app/api/newsroom/search` is its server half. |
 | `components/Newsroom/Today/` | The landing page (`admin.components.views.dashboard`): the copy feed (see below). |
 | `components/Newsroom/People/`, `lib/peopleRoster.ts`, `lib/people.ts` | The People page: the Users collection's list view (see below). |
+| `components/Newsroom/Articles/`, `lib/articleDesk.ts`, `lib/articleDeskData.ts` | The Articles page: the Articles collection's list view (see below). |
 | `lib/copySheet.ts`, `lib/copySheetParse.ts` | Reading and parsing the copy desk's Google Sheet; `app/api/newsroom/copy-feed` serves it to the page. |
 | `lib/copyMine.ts` | Which stories on the sheet involve the signed-in person ("Yours"). |
 | `components/Newsroom/Login/Brand.tsx` | Payload's `graphics.Logo`: the Newsroom wordmark (`public/newsroom-logo.svg`) at the top of the login card. |
@@ -343,6 +344,40 @@ Payload's own list (`isInDrawer`).
   are scanned only for articles saved since the oldest photo being asked
   about (a photo can't be in a body saved before it was uploaded), so
   untouched legacy articles are never read.
+
+## Articles (the Articles list)
+
+`/newsroom/collections/articles` (`components/Newsroom/Articles/`, the
+Articles collection's list view; data in `lib/articleDeskData.ts`, URL state
+in `lib/articleDesk.ts`). Everyone signed in gets it; "choose an article"
+drawers get Payload's own list (`isInDrawer`).
+
+- **Head**: "Articles" and the published count; search (headline, kicker,
+  slug, byline; every word must match; a pasted article URL or path finds
+  that article by slug); **New article** where the person may create.
+- **Counts**, the landing page's ruled tiles: Published (and how many in the
+  last 7 days), Drafts (and when the oldest was last saved), Unpublished
+  changes (published stories with a newer draft saved), and Published since
+  the semester began (Aug 15 / Jan 1, `semesterOf`) with a count per section.
+- **Filters** (all in the URL): All / Drafts / Unpublished changes /
+  Published; Every section or one; **Mine** (in the byline, or saved last by
+  them).
+- **Columns**: status icon; headline with a red "Breaking" chip and an amber
+  "Unpublished changes" chip; section; byline (staff, then write-ins);
+  published day; last saved (the time today, else the day) and by whom.
+  Sorted by last saved, or by published date from its column head (`by=`
+  in the URL, since Payload reads `sort` itself).
+- Each story is shown as its latest save, as Payload's own list did: a
+  published story with a newer draft shows the draft's headline, section and
+  byline. "Draft" means never published (or unpublished).
+- 50 per page; Previous / Next.
+- Narrower than 1100px the byline drops; narrower than 760px only the
+  status, headline and last saved day stay, and the section buttons show only
+  their colored squares.
+- Two SQL queries in parallel (the page, the counts), each over every
+  article's latest version once.
+- Not carried over from Payload's list: column picker, the where-builder, and
+  bulk select (publish, unpublish, edit many, delete).
 
 ## Signed-out pages
 

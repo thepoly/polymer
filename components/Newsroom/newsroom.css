@@ -2229,3 +2229,182 @@ a.nr-stories__title:hover {
     display: none;
   }
 }
+
+/* ── Articles (the Articles list) ──────────────────────────────── */
+
+.nr-articles {
+  container: nr-articles / inline-size;
+  max-width: 1440px;
+  padding: 8px var(--gutter-h) 64px;
+  font-size: var(--nr-size-m);
+}
+.nr-articles__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.nr-articles__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--nr-size-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.nr-articles__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nr-articles__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--nr-line-strong);
+  background: var(--nr-bg);
+  color: var(--nr-text-3);
+}
+.nr-articles__search:focus-within {
+  border-color: var(--nr-text-2);
+}
+.nr-articles__search .nr-search__input {
+  font-size: var(--nr-size-s);
+}
+
+/* The counts: the landing page's ruled tiles */
+.nr-articles__tiles {
+  margin: 0 0 14px;
+}
+.nr-articles__split {
+  display: flex;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.nr-articles__split > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nr-articles__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.nr-articles__body.is-pending {
+  opacity: 0.55;
+  transition: opacity 120ms linear 150ms;
+}
+
+/* The table: status, headline, section, byline, published, last saved */
+.nr-row--story {
+  grid-template-columns: 14px minmax(0, 1fr) 84px minmax(120px, 220px) 92px 156px;
+}
+.nr-articles__status {
+  display: flex;
+}
+.nr-articles__headline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.nr-articles__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-chip--changed {
+  border-color: var(--nr-amber);
+  color: var(--nr-amber);
+}
+.nr-articles__when {
+  overflow: hidden;
+  color: var(--nr-text-2);
+  font-size: var(--nr-size-s);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nr-articles__by {
+  color: var(--nr-text-3);
+}
+.nr-articles__none {
+  color: var(--nr-text-3);
+}
+.nr-articles__sort {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.nr-articles__sort:hover,
+.nr-articles__sort.is-active {
+  color: var(--nr-text);
+}
+.nr-articles__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+  color: var(--nr-text-3);
+  font-size: var(--nr-size-s);
+}
+.nr-articles__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.nr-articles__pager .nr-button:disabled {
+  color: var(--nr-text-3);
+  cursor: default;
+}
+
+/* Narrower: drop the byline, then the section and published date */
+@container nr-articles (max-width: 1099px) {
+  .nr-row--story {
+    grid-template-columns: 14px minmax(0, 1fr) 84px 92px 156px;
+  }
+  .nr-articles__col-byline {
+    display: none;
+  }
+}
+@container nr-articles (max-width: 759px) {
+  .nr-articles__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nr-row--story {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+  }
+  /* Section buttons keep only their colored square (the name is the label and tooltip) */
+  .nr-articles__col-section,
+  .nr-articles__col-published,
+  .nr-articles__seclabel,
+  .nr-articles__by {
+    display: none;
+  }
+  .nr-articles__search,
+  .nr-articles__actions {
+    width: 100%;
+  }
+}

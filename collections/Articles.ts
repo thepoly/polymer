@@ -20,6 +20,10 @@ const Articles: CollectionConfig = {
     useAsTitle: 'plainTitle',
     defaultColumns: ['plainTitle', 'updatedAt', 'lastModifiedBy'],
     components: {
+      views: {
+        // The newsroom Articles page (counts, filters, each story as its latest save)
+        list: { Component: '@/components/Newsroom/Articles#Articles' },
+      },
       edit: {
         // "Preview draft" and "Copy preview link" in the three-dot menu beside
         // Publish. The preview itself lives at /preview/:id behind the login.
