@@ -1,7 +1,7 @@
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
-import type { LearnSuggestionRow } from './learnBlocks'
+import { toSuggestionRow, type LearnSuggestionRow } from './learnBlocks'
 
 export type LearnUser = { name: string; canReview: boolean }
 
@@ -29,17 +29,7 @@ export async function getSuggestions(page: string): Promise<LearnSuggestionRow[]
       depth: 0,
       pagination: false,
     })
-    return result.docs.map((doc) => ({
-      id: doc.id,
-      block: doc.block,
-      baseHash: doc.baseHash,
-      html: doc.html,
-      status: doc.status,
-      authorName: doc.authorName,
-      reviewedAt: doc.reviewedAt,
-      reviewedByName: doc.reviewedByName,
-      createdAt: doc.createdAt,
-    }))
+    return result.docs.map((doc) => toSuggestionRow(doc as unknown as Record<string, unknown>))
   } catch (error) {
     // The handbook should still read if the suggestions table is unavailable.
     console.error('[learn] Failed to load suggestions:', error)

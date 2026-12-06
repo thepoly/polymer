@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getLearnHtml, getLearnPage } from '@/lib/learn'
-import { approvedTimeline, headingFor } from '@/lib/learnBlocks'
+import { replay } from '@/lib/learnBlocks'
 import { getSuggestions } from '@/lib/learnData'
 import { wordDiff } from '@/lib/learnDiff'
 
@@ -20,13 +20,14 @@ const day = (iso: string) =>
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })
 
+const ACTIONS = { edit: '', add: 'Added', remove: 'Removed', move: 'Moved' }
+
 export default async function LearnHistoryPage({ params }: Props) {
   const { slug } = await params
   const page = getLearnPage(slug.join('/'))
   if (!page) notFound()
 
-  const base = getLearnHtml(page)
-  const edits = approvedTimeline(base, await getSuggestions(page.path)).reverse()
+  const edits = replay(getLearnHtml(page), page.path, await getSuggestions(page.path)).edits.reverse()
   const latest = edits.length + 1
 
   return (
@@ -40,7 +41,9 @@ export default async function LearnHistoryPage({ params }: Props) {
           const stamp = edit.suggestion.reviewedAt ?? edit.suggestion.createdAt
           const author = edit.suggestion.authorName || 'Staff'
           const reviewer = edit.suggestion.reviewedByName
-          const heading = headingFor(base, edit.block)
+          const action = ACTIONS[edit.suggestion.kind]
+          const heading = action && edit.label ? `${action}: ${edit.label}` : action || edit.label
+          const diff = wordDiff(edit.before, edit.after)
           return (
             <li key={edit.suggestion.id}>
               <div className="learn-timeline-mark">
@@ -57,7 +60,7 @@ export default async function LearnHistoryPage({ params }: Props) {
                   )}
                 </p>
                 {heading && <p className="learn-timeline-where">{heading}</p>}
-                <p className="learn-timeline-diff" dangerouslySetInnerHTML={{ __html: wordDiff(edit.before, edit.after) }} />
+                {diff && <p className="learn-timeline-diff" dangerouslySetInnerHTML={{ __html: diff }} />}
                 <p className="learn-timeline-who">
                   {reviewer && reviewer !== author ? `${author}, approved by ${reviewer}` : author}
                 </p>

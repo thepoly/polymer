@@ -8,6 +8,8 @@
   --l-rule: #e8e4da;
   --l-wash: #f4f1e9;
   --l-logo: #000000;
+  --l-del: #c8102e;
+  --l-ins: #1b4fd8;
 
   min-height: 100vh;
   padding-bottom: 6rem;
@@ -21,6 +23,8 @@
 }
 
 html.dark .learn {
+  --l-del: #ff7a7a;
+  --l-ins: #86adff;
   --l-bg: #161616;
   --l-ink: #ededed;
   --l-gray: #a3a3a3;
@@ -778,10 +782,12 @@ html.dark:has(.learn) body {
   color: var(--l-ink);
 }
 
-/* Suggestions: the standing text struck through, the proposed text beside a rule */
+/* Suggestions: red for what would go, blue for what would come */
 
-.learn-doc .ls-old {
-  color: var(--l-faint);
+.learn-doc .ls-old,
+.learn-doc .ls-rm > :not(.ls-meta),
+.learn-doc .ls-rm > :not(.ls-meta) * {
+  color: var(--l-del);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
@@ -790,17 +796,112 @@ html.dark:has(.learn) body {
   display: block;
   margin: 0.5rem 0 0.2rem;
   padding-left: 0.9rem;
-  border-left: 2px solid var(--l-ink);
+  border-left: 2px solid var(--l-ins);
   font-weight: 400;
 }
 
 .learn-doc .ls-new {
   display: block;
-  color: var(--l-ink);
+}
+
+.learn-doc .ls-new,
+.learn-doc .ls-new *,
+.learn-doc .ls-add > :not(.ls-meta),
+.learn-doc .ls-add > :not(.ls-meta) * {
+  color: var(--l-ins);
+}
+
+.learn-doc .ls-add > .ls-meta,
+.learn-doc .ls-rm > .ls-meta {
+  margin: 0.2rem 0 0.6rem;
 }
 
 .learn-doc .ls-by {
   color: var(--l-gray);
+}
+
+/* Adding, removing and moving items */
+
+.learn-doc .le-bar button[data-danger] {
+  color: var(--l-del);
+}
+
+.learn-doc .le-new {
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}
+
+.learn-doc .le-new > button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--l-gray);
+  font: inherit;
+  cursor: pointer;
+}
+
+.learn-doc .le-new > button:hover {
+  color: var(--l-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.learn-doc .le-new > button:focus-visible {
+  outline: 2px solid var(--l-ink);
+  outline-offset: 3px;
+}
+
+.learn-doc .le-new input,
+.learn-doc .le-new textarea {
+  width: 100%;
+  padding: 0.2rem 0 0.3rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--l-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--l-ink);
+  font-family: var(--font-copy);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+}
+
+.learn-doc .le-new input:first-child {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.learn-doc .le-new input:focus-visible,
+.learn-doc .le-new textarea:focus-visible {
+  border-bottom-width: 2.5px;
+  padding-bottom: calc(0.3rem - 1px);
+}
+
+.learn-doc .le-new .le-bar {
+  margin-top: 0;
+}
+
+.learn-doc li[draggable='true'] {
+  cursor: grab;
+}
+
+.learn-doc li[data-dragging] {
+  opacity: 0.35;
+}
+
+.learn-doc li[data-drop='before'] {
+  box-shadow: 0 -2px 0 var(--l-ins);
+}
+
+.learn-doc li[data-drop='after'] {
+  box-shadow: 0 2px 0 var(--l-ins);
 }
 
 /* Sign-in form */
@@ -982,14 +1083,12 @@ html.dark:has(.learn) body {
 }
 
 .learn-timeline-diff del {
-  color: var(--l-faint);
+  color: var(--l-del);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
 
 .learn-timeline-diff ins {
+  color: var(--l-ins);
   text-decoration: none;
-  background: var(--l-wash);
-  box-shadow: 0 0 0 0.12em var(--l-wash);
-  border-bottom: 1.5px solid var(--l-ink);
 }

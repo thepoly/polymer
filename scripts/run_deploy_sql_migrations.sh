@@ -62,7 +62,8 @@ VALUES
   ('20261022_020000_add_article_sport', 32, NOW(), NOW()),
   ('20261112_000000_add_user_portfolio', 33, NOW(), NOW()),
   ('20261119_000000_add_redirects', 34, NOW(), NOW()),
-  ('20261203_000000_add_learn_suggestions', 35, NOW(), NOW())
+  ('20261203_000000_add_learn_suggestions', 35, NOW(), NOW()),
+  ('20261206_000000_learn_suggestion_kinds', 36, NOW(), NOW())
 ON CONFLICT DO NOTHING;
 
 -- 20260317: Add opinion_type and image_caption columns
@@ -1680,4 +1681,13 @@ END $$;
 
 CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_learn_suggestions_id_idx"
   ON "payload_locked_documents_rels" ("learn_suggestions_id");
+
+-- 20261206_000000: handbook suggestions can add, remove and move items, not only edit text
+ALTER TABLE "learn_suggestions" ADD COLUMN IF NOT EXISTS "kind" varchar DEFAULT 'edit' NOT NULL;
+ALTER TABLE "learn_suggestions" ADD COLUMN IF NOT EXISTS "anchor" varchar;
+ALTER TABLE "learn_suggestions" ADD COLUMN IF NOT EXISTS "target" varchar;
+ALTER TABLE "learn_suggestions" ADD COLUMN IF NOT EXISTS "term" varchar;
+ALTER TABLE "learn_suggestions" ALTER COLUMN "block" DROP NOT NULL;
+ALTER TABLE "learn_suggestions" ALTER COLUMN "base_hash" DROP NOT NULL;
+ALTER TABLE "learn_suggestions" ALTER COLUMN "html" DROP NOT NULL;
 SQL

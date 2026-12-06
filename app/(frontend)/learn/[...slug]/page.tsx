@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import LearnDoc from '@/components/learn/LearnDoc'
 import { getLearnHtml, getLearnPage, getLearnPages } from '@/lib/learn'
-import { applyApproved, approvedTimeline, renderBlocks } from '@/lib/learnBlocks'
+import { itemKind, renderBlocks, replay } from '@/lib/learnBlocks'
 import { getLearnUser, getSuggestions } from '@/lib/learnData'
 
 type Props = { params: Promise<{ slug: string[] }>; searchParams: Promise<{ v?: string }> }
@@ -39,12 +39,13 @@ export default async function LearnDocPage({ params, searchParams }: Props) {
   const [suggestions, user, { v }] = await Promise.all([getSuggestions(page.path), getLearnUser(), searchParams])
 
   // The file's text is version 1; each approved edit makes the next version.
-  const latest = approvedTimeline(base, suggestions).length + 1
+  const current = replay(base, page.path, suggestions)
+  const latest = current.edits.length + 1
   const asked = Number(v)
   const viewing = Number.isInteger(asked) && asked >= 1 && asked < latest ? asked : null
 
-  const text = applyApproved(base, suggestions, viewing ?? undefined)
-  const html = viewing ? text : renderBlocks(base, suggestions, user?.canReview ?? false)
+  const text = viewing ? replay(base, page.path, suggestions, viewing).html : current.html
+  const html = viewing ? text : renderBlocks(text, page.path, suggestions, user?.canReview ?? false)
 
   const parent = slug.length > 1 ? getLearnPage(slug.slice(0, -1).join('/')) : null
   const isStylebook = page.path === 'style-guide'
@@ -91,6 +92,7 @@ export default async function LearnDocPage({ params, searchParams }: Props) {
           html={html}
           page={page.path}
           editable={!viewing}
+          items={itemKind(page.path)}
           className={`learn-doc${isStylebook ? ' learn-stylebook' : ''}${showRail ? ' has-rail' : ''}`}
         />
       </main>

@@ -822,9 +822,13 @@ export interface Redirect {
 export interface LearnSuggestion {
   id: number;
   page: string;
-  block: number;
-  baseHash: string;
-  html: string;
+  kind: string;
+  block?: number | null;
+  baseHash?: string | null;
+  html?: string | null;
+  anchor?: string | null;
+  target?: string | null;
+  term?: string | null;
   status: 'pending' | 'approved' | 'rejected';
   author?: (number | null) | User;
   authorName?: string | null;
@@ -1324,9 +1328,13 @@ export interface RedirectsSelect<T extends boolean = true> {
  */
 export interface LearnSuggestionsSelect<T extends boolean = true> {
   page?: T;
+  kind?: T;
   block?: T;
   baseHash?: T;
   html?: T;
+  anchor?: T;
+  target?: T;
+  term?: T;
   status?: T;
   author?: T;
   authorName?: T;

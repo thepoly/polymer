@@ -3,7 +3,7 @@ import StyleSearch from '@/components/learn/StyleSearch'
 import WordStream from '@/components/learn/WordStream'
 import { streamLanes } from '@/components/learn/streamLanes'
 import { getCloudPool, getLearnHtml, getLearnPage, getStyleEntries, pickCloudEntries } from '@/lib/learn'
-import { applyApproved } from '@/lib/learnBlocks'
+import { replay } from '@/lib/learnBlocks'
 import { getSuggestions } from '@/lib/learnData'
 
 const groups = [
@@ -12,8 +12,6 @@ const groups = [
     links: [
       { href: '/learn/style-guide', label: 'Style Guide' },
       { href: '/learn/style-guide/kickers', label: 'Kickers' },
-      { href: '/learn/style-guide/sports', label: 'Sports Style Guide' },
-      { href: '/learn/news-editor-manual', label: 'News Editor Manual' },
     ],
   },
   {
@@ -35,7 +33,7 @@ export default async function LearnHome() {
   // Search the guide as it reads now, with approved edits applied.
   const guide = getLearnPage('style-guide')
   const entries = guide
-    ? getStyleEntries(applyApproved(getLearnHtml(guide), await getSuggestions(guide.path)))
+    ? getStyleEntries(replay(getLearnHtml(guide), guide.path, await getSuggestions(guide.path)).html)
     : getStyleEntries()
   const pool = getCloudPool(entries)
 

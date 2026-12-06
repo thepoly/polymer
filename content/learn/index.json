@@ -372,51 +372,5 @@
         "text": "Sports"
       }
     ]
-  },
-  {
-    "path": "news-editor-manual",
-    "title": "News Editor Manual",
-    "description": "The News editor’s manual: the job, building a network, sourcing, and writing and editing standards.",
-    "toc": [
-      {
-        "id": "the-job",
-        "text": "I. The Job"
-      },
-      {
-        "id": "building-your-network",
-        "text": "II. Building your Network"
-      },
-      {
-        "id": "sourcing-and-verification",
-        "text": "III. Sourcing and Verification"
-      },
-      {
-        "id": "the-final-product",
-        "text": "IV. The Final Product/What Goes Out"
-      },
-      {
-        "id": "writing-and-editing-standards",
-        "text": "V. Writing and Editing Standards"
-      }
-    ]
-  },
-  {
-    "path": "style-guide/sports",
-    "title": "Sports Style Guide",
-    "description": "Style for sports coverage: team names, numbers and scores, game clocks, and player references.",
-    "toc": [
-      {
-        "id": "team-terms-and-style",
-        "text": "Team terms and style"
-      },
-      {
-        "id": "game-terms-and-style",
-        "text": "Game terms and style"
-      },
-      {
-        "id": "player-terms-and-style",
-        "text": "Player terms and style"
-      }
-    ]
   }
 ]
