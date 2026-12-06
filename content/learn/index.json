@@ -1,0 +1,422 @@
+[
+  {
+    "path": "brand/logos",
+    "title": "Logos",
+    "description": "Official Poly logos in every version, with SVG and PNG downloads.",
+    "toc": [
+      {
+        "id": "red",
+        "text": "Red"
+      },
+      {
+        "id": "red-with-tagline",
+        "text": "Red with tagline"
+      },
+      {
+        "id": "white",
+        "text": "White"
+      },
+      {
+        "id": "white-with-tagline",
+        "text": "White with tagline"
+      },
+      {
+        "id": "all-files",
+        "text": "All files"
+      },
+      {
+        "id": "brand-color",
+        "text": "Brand colors"
+      }
+    ]
+  },
+  {
+    "path": "governance",
+    "title": "Governance",
+    "description": "The documents that define how The Poly is organized, run, and held to account.",
+    "toc": [
+      {
+        "id": "quick-reference",
+        "text": "Quick reference"
+      }
+    ]
+  },
+  {
+    "path": "governance/bylaws",
+    "title": "Bylaws",
+    "description": "How The Poly runs day to day — every editor's duties, and the rules for business, content, and endorsement meetings.",
+    "toc": [
+      {
+        "id": "section-i-name",
+        "text": "Section I: Name"
+      },
+      {
+        "id": "section-ii-purpose",
+        "text": "Section II: Purpose"
+      },
+      {
+        "id": "section-iii-staff",
+        "text": "Section III: Staff"
+      },
+      {
+        "id": "section-iv-meetings",
+        "text": "Section IV: Meetings"
+      }
+    ]
+  },
+  {
+    "path": "governance/code-of-ethics",
+    "title": "Code of Ethics",
+    "description": "The standards every Poly staff member holds to while reporting — sourcing, plagiarism, conflicts of interest, privacy, and corrections.",
+    "toc": [
+      {
+        "id": "article-i-definition-of-acting-as-a-reporter-of-the-polytechnic",
+        "text": "Article I: Definition of “Acting as a reporter of The Polytechnic.”"
+      },
+      {
+        "id": "article-ii-stolen-materials",
+        "text": "Article II: Stolen Materials"
+      },
+      {
+        "id": "article-iii-plagiarism",
+        "text": "Article III: Plagiarism"
+      },
+      {
+        "id": "article-iv-recording",
+        "text": "Article IV: Recording"
+      },
+      {
+        "id": "article-v-confidential-and-anonymous-sources",
+        "text": "Article V: Confidential and Anonymous Sources"
+      },
+      {
+        "id": "article-vi-gifts",
+        "text": "Article VI: Gifts"
+      },
+      {
+        "id": "article-vii-conflict-of-interest",
+        "text": "Article VII: Conflict of Interest"
+      },
+      {
+        "id": "article-viii-story-confidentiality",
+        "text": "Article VIII: Story Confidentiality"
+      },
+      {
+        "id": "article-ix-alcohol",
+        "text": "Article IX: Alcohol"
+      },
+      {
+        "id": "article-x-fabrication-of-materials",
+        "text": "Article X: Fabrication of Materials"
+      },
+      {
+        "id": "article-xi-right-to-privacy-of-story-subjects",
+        "text": "Article XI: Right to Privacy of Story Subjects"
+      },
+      {
+        "id": "article-xii-profane-vulgar-or-explicit-language",
+        "text": "Article XII:  Profane, Vulgar, or Explicit Language"
+      },
+      {
+        "id": "article-xiii-stereotyping",
+        "text": "Article XIII: Stereotyping"
+      },
+      {
+        "id": "article-xiv-corrections",
+        "text": "Article XIV: Corrections"
+      },
+      {
+        "id": "article-xv-ownership-of-work",
+        "text": "Article XV: Ownership of Work"
+      },
+      {
+        "id": "article-xvi-violations-of-the-code-of-ethics",
+        "text": "Article XVI: Violations of the Code of Ethics"
+      }
+    ]
+  },
+  {
+    "path": "governance/constitution",
+    "title": "Constitution",
+    "description": "The founding governing document of The Rensselaer Polytechnic — membership, the Editorial Board, elections, succession, and finance.",
+    "toc": [
+      {
+        "id": "section-i-name",
+        "text": "Section I: Name"
+      },
+      {
+        "id": "section-ii-purpose",
+        "text": "Section II: Purpose"
+      },
+      {
+        "id": "section-iii-staff",
+        "text": "Section III: Staff"
+      },
+      {
+        "id": "section-iv-committees",
+        "text": "Section IV: Committees"
+      },
+      {
+        "id": "section-v-meetings",
+        "text": "Section V: Meetings"
+      },
+      {
+        "id": "section-vi-terms-of-office-vacancies-order-of-succession-and-removal",
+        "text": "Section VI: Terms of Office, Vacancies, Order of Succession, and Removal"
+      },
+      {
+        "id": "section-viii-finance",
+        "text": "Section VIII: Finance"
+      },
+      {
+        "id": "section-ix-parliamentary-authority",
+        "text": "Section IX: Parliamentary Authority"
+      },
+      {
+        "id": "section-x-policies-rules-and-bylaws",
+        "text": "Section X: Policies, Rules, and Bylaws"
+      },
+      {
+        "id": "section-xi-student-bill-of-rights-and-media-statement",
+        "text": "Section XI: Student Bill of Rights and Media Statement"
+      },
+      {
+        "id": "section-xii-ratification-and-amendments",
+        "text": "Section XII: Ratification and Amendments"
+      },
+      {
+        "id": "section-xiii-compliance-with-union-and-institute-standards",
+        "text": "Section XIII: Compliance with Union and Institute Standards"
+      }
+    ]
+  },
+  {
+    "path": "operations",
+    "title": "Operations",
+    "description": "How The Poly works day to day, starting with what we're here to do.",
+    "toc": []
+  },
+  {
+    "path": "operations/guiding-document",
+    "title": "Guiding Document",
+    "description": "Why The Poly exists, and the goals that keep us on track.",
+    "toc": [
+      {
+        "id": "our-mission",
+        "text": "Our Mission"
+      },
+      {
+        "id": "goals-immediately-supporting-our-mission",
+        "text": "Goals immediately supporting our mission"
+      }
+    ]
+  },
+  {
+    "path": "style-guide",
+    "title": "Style Guide",
+    "description": "The Poly's house style, A to Z — names, places, punctuation, and everything in between.",
+    "toc": [
+      {
+        "id": "numbers",
+        "text": "0–9"
+      },
+      {
+        "id": "a",
+        "text": "A"
+      },
+      {
+        "id": "b",
+        "text": "B"
+      },
+      {
+        "id": "c",
+        "text": "C"
+      },
+      {
+        "id": "d",
+        "text": "D"
+      },
+      {
+        "id": "e",
+        "text": "E"
+      },
+      {
+        "id": "f",
+        "text": "F"
+      },
+      {
+        "id": "g",
+        "text": "G"
+      },
+      {
+        "id": "h",
+        "text": "H"
+      },
+      {
+        "id": "i",
+        "text": "I"
+      },
+      {
+        "id": "j",
+        "text": "J"
+      },
+      {
+        "id": "k",
+        "text": "K"
+      },
+      {
+        "id": "l",
+        "text": "L"
+      },
+      {
+        "id": "m",
+        "text": "M"
+      },
+      {
+        "id": "n",
+        "text": "N"
+      },
+      {
+        "id": "o",
+        "text": "O"
+      },
+      {
+        "id": "p",
+        "text": "P"
+      },
+      {
+        "id": "q",
+        "text": "Q"
+      },
+      {
+        "id": "r",
+        "text": "R"
+      },
+      {
+        "id": "s",
+        "text": "S"
+      },
+      {
+        "id": "t",
+        "text": "T"
+      },
+      {
+        "id": "u",
+        "text": "U"
+      },
+      {
+        "id": "v",
+        "text": "V"
+      },
+      {
+        "id": "w",
+        "text": "W"
+      },
+      {
+        "id": "x",
+        "text": "X"
+      },
+      {
+        "id": "y",
+        "text": "Y"
+      },
+      {
+        "id": "z",
+        "text": "Z"
+      },
+      {
+        "id": "appendix-a-athletic-facilities",
+        "text": "Appendix A: Athletic Facilities"
+      },
+      {
+        "id": "appendix-b-rpi-buildings",
+        "text": "Appendix B: RPI Buildings"
+      },
+      {
+        "id": "appendix-c-colleges",
+        "text": "Appendix C: Colleges"
+      },
+      {
+        "id": "appendix-f-rpi-fraternities",
+        "text": "Appendix F: RPI Fraternities"
+      },
+      {
+        "id": "appendix-g-grammar",
+        "text": "Appendix G: Grammar"
+      },
+      {
+        "id": "appendix-s-rpi-sororities",
+        "text": "Appendix S: RPI Sororities"
+      }
+    ]
+  },
+  {
+    "path": "style-guide/kickers",
+    "title": "Kickers",
+    "description": "Every kicker we run above a headline, by section, and when to use each one.",
+    "toc": [
+      {
+        "id": "news",
+        "text": "News"
+      },
+      {
+        "id": "features",
+        "text": "Features"
+      },
+      {
+        "id": "opinion",
+        "text": "Opinion"
+      },
+      {
+        "id": "sports",
+        "text": "Sports"
+      }
+    ]
+  },
+  {
+    "path": "news-editor-manual",
+    "title": "News Editor Manual",
+    "description": "The News editor’s manual: the job, building a network, sourcing, and writing and editing standards.",
+    "toc": [
+      {
+        "id": "the-job",
+        "text": "I. The Job"
+      },
+      {
+        "id": "building-your-network",
+        "text": "II. Building your Network"
+      },
+      {
+        "id": "sourcing-and-verification",
+        "text": "III. Sourcing and Verification"
+      },
+      {
+        "id": "the-final-product",
+        "text": "IV. The Final Product/What Goes Out"
+      },
+      {
+        "id": "writing-and-editing-standards",
+        "text": "V. Writing and Editing Standards"
+      }
+    ]
+  },
+  {
+    "path": "style-guide/sports",
+    "title": "Sports Style Guide",
+    "description": "Style for sports coverage: team names, numbers and scores, game clocks, and player references.",
+    "toc": [
+      {
+        "id": "team-terms-and-style",
+        "text": "Team terms and style"
+      },
+      {
+        "id": "game-terms-and-style",
+        "text": "Game terms and style"
+      },
+      {
+        "id": "player-terms-and-style",
+        "text": "Player terms and style"
+      }
+    ]
+  }
+]

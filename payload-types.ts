@@ -83,6 +83,7 @@ export interface Config {
     'event-submissions': EventSubmission;
     'device-tokens': DeviceToken;
     redirects: Redirect;
+    'learn-suggestions': LearnSuggestion;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -106,6 +107,7 @@ export interface Config {
     'event-submissions': EventSubmissionsSelect<false> | EventSubmissionsSelect<true>;
     'device-tokens': DeviceTokensSelect<false> | DeviceTokensSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'learn-suggestions': LearnSuggestionsSelect<false> | LearnSuggestionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -815,6 +817,25 @@ export interface Redirect {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "learn-suggestions".
+ */
+export interface LearnSuggestion {
+  id: number;
+  page: string;
+  block: number;
+  baseHash: string;
+  html: string;
+  status: 'pending' | 'approved' | 'rejected';
+  author?: (number | null) | User;
+  authorName?: string | null;
+  reviewedBy?: (number | null) | User;
+  reviewedByName?: string | null;
+  reviewedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -900,6 +921,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'learn-suggestions';
+        value: number | LearnSuggestion;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1290,6 +1315,24 @@ export interface DeviceTokensSelect<T extends boolean = true> {
 export interface RedirectsSelect<T extends boolean = true> {
   path?: T;
   destination?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "learn-suggestions_select".
+ */
+export interface LearnSuggestionsSelect<T extends boolean = true> {
+  page?: T;
+  block?: T;
+  baseHash?: T;
+  html?: T;
+  status?: T;
+  author?: T;
+  authorName?: T;
+  reviewedBy?: T;
+  reviewedByName?: T;
+  reviewedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
