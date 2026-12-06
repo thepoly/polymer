@@ -62,6 +62,7 @@ Collections:
 - `logos`: branded section logos and homepage assets
 - `device-tokens`: registered Android and iOS FCM tokens (anonymous create via `/api/push/register`, admin-only read/delete)
 - `redirects`: short tracked links at `poly.rpi.edu/<path>` (`path` + `destination`); `middleware.ts` answers with a 302 and captures a `redirect_followed` PostHog event per hit
+- `learn-suggestions`: inline edits to the staff handbook at `/learn` (page, block number, hash of the block's original text, proposed HTML, status). Any signed-in user can create one; only `eic` can approve or reject. The handbook text itself lives in `content/learn/`; approved suggestions are laid over it at render time and each one is a new version
 - `schools`: opponents RPI teams play, each with a logo (upload collection; seeded from RPI Athletics schedules by `pnpm db:seed:schools`). Sports articles link one as `opponent`, alongside `homeAway`, `rpiScore`, `opponentScore` and `gameStatus`
 
 Globals:

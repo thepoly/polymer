@@ -52,6 +52,7 @@ import * as migration_20261022_010000_add_schools_and_game_result from './202610
 import * as migration_20261022_020000_add_article_sport from './20261022_020000_add_article_sport'
 import * as migration_20261112_000000_add_user_portfolio from './20261112_000000_add_user_portfolio'
 import * as migration_20261119_000000_add_redirects from './20261119_000000_add_redirects'
+import * as migration_20261203_000000_add_learn_suggestions from './20261203_000000_add_learn_suggestions'
 
 export const migrations = [
   {
@@ -323,5 +324,10 @@ export const migrations = [
     up: migration_20261119_000000_add_redirects.up,
     down: migration_20261119_000000_add_redirects.down,
     name: '20261119_000000_add_redirects',
+  },
+  {
+    up: migration_20261203_000000_add_learn_suggestions.up,
+    down: migration_20261203_000000_add_learn_suggestions.down,
+    name: '20261203_000000_add_learn_suggestions',
   },
 ];

@@ -12,6 +12,7 @@ const RESERVED_PATHS = new Set([
   'features',
   'opinion',
   'about',
+  'learn',
   'archive',
   'archives',
   'contact',

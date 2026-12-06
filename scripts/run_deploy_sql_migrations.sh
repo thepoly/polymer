@@ -61,7 +61,8 @@ VALUES
   ('20261022_010000_add_schools_and_game_result', 32, NOW(), NOW()),
   ('20261022_020000_add_article_sport', 32, NOW(), NOW()),
   ('20261112_000000_add_user_portfolio', 33, NOW(), NOW()),
-  ('20261119_000000_add_redirects', 34, NOW(), NOW())
+  ('20261119_000000_add_redirects', 34, NOW(), NOW()),
+  ('20261203_000000_add_learn_suggestions', 35, NOW(), NOW())
 ON CONFLICT DO NOTHING;
 
 -- 20260317: Add opinion_type and image_caption columns
@@ -1621,4 +1622,62 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_redirects_id_idx"
   ON "payload_locked_documents_rels" ("redirects_id");
+
+-- 20261203_000000: learn_suggestions table (inline handbook edits at /learn, approved by an EIC)
+DO $$ BEGIN
+  CREATE TYPE "public"."enum_learn_suggestions_status" AS ENUM('pending', 'approved', 'rejected');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+CREATE TABLE IF NOT EXISTS "learn_suggestions" (
+  "id" serial PRIMARY KEY NOT NULL,
+  "page" varchar NOT NULL,
+  "block" numeric NOT NULL,
+  "base_hash" varchar NOT NULL,
+  "html" varchar NOT NULL,
+  "status" "public"."enum_learn_suggestions_status" DEFAULT 'pending' NOT NULL,
+  "author_id" integer,
+  "author_name" varchar,
+  "reviewed_by_id" integer,
+  "reviewed_by_name" varchar,
+  "reviewed_at" timestamp(3) with time zone,
+  "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+);
+
+DO $$ BEGIN
+  ALTER TABLE "learn_suggestions"
+    ADD CONSTRAINT "learn_suggestions_author_id_users_id_fk"
+    FOREIGN KEY ("author_id") REFERENCES "public"."users"("id")
+    ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$ BEGIN
+  ALTER TABLE "learn_suggestions"
+    ADD CONSTRAINT "learn_suggestions_reviewed_by_id_users_id_fk"
+    FOREIGN KEY ("reviewed_by_id") REFERENCES "public"."users"("id")
+    ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+CREATE INDEX IF NOT EXISTS "learn_suggestions_page_idx" ON "learn_suggestions" USING btree ("page");
+CREATE INDEX IF NOT EXISTS "learn_suggestions_author_idx" ON "learn_suggestions" USING btree ("author_id");
+CREATE INDEX IF NOT EXISTS "learn_suggestions_reviewed_by_idx" ON "learn_suggestions" USING btree ("reviewed_by_id");
+CREATE INDEX IF NOT EXISTS "learn_suggestions_updated_at_idx" ON "learn_suggestions" USING btree ("updated_at");
+CREATE INDEX IF NOT EXISTS "learn_suggestions_created_at_idx" ON "learn_suggestions" USING btree ("created_at");
+
+ALTER TABLE "payload_locked_documents_rels"
+  ADD COLUMN IF NOT EXISTS "learn_suggestions_id" integer;
+
+DO $$ BEGIN
+  ALTER TABLE "payload_locked_documents_rels"
+    ADD CONSTRAINT "payload_locked_documents_rels_learn_suggestions_fk"
+    FOREIGN KEY ("learn_suggestions_id") REFERENCES "public"."learn_suggestions"("id")
+    ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_learn_suggestions_id_idx"
+  ON "payload_locked_documents_rels" ("learn_suggestions_id");
 SQL
