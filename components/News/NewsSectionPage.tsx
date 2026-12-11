@@ -321,15 +321,15 @@ export default function NewsSectionPage({
     // rule under the logo at every width
     <div className="mx-auto max-w-[1280px] px-4 pt-5 pb-8 md:px-6 xl:px-[30px]">
       {/* Header */}
-      <div className="mt-6 mb-8 flex flex-col items-center gap-4 text-center sm:mb-10 lg:flex-row lg:items-center lg:gap-6 lg:text-left">
+      <div className="mt-6 mb-8 flex flex-col items-center gap-4 text-center sm:mb-10 lg:flex-row lg:items-baseline lg:gap-6 lg:text-left">
         <h1
           className="font-meta uppercase tracking-[0.04em] text-[#D6001C] dark:text-white transition-colors text-[44px] sm:text-[52px] lg:text-[60px]"
           style={{ fontWeight: 400, lineHeight: 1 }}
         >
           {title}
         </h1>
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[24px] sm:text-[28px] lg:justify-start lg:text-[36px]">
-          <span className="hidden h-10 w-px shrink-0 bg-[var(--foreground-muted)] lg:block" />
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:items-baseline text-[15px] sm:text-[17px] lg:justify-start lg:text-[20px]">
+          <span className="hidden h-5 w-px shrink-0 self-center bg-[var(--foreground-muted)] lg:block" />
           <TransitionLink
             href="/news/more-in-news"
             className="font-meta uppercase tracking-[0.04em] text-text-main hover:text-accent transition-colors"
@@ -340,7 +340,7 @@ export default function NewsSectionPage({
           <span className="font-meta text-text-muted lg:hidden" aria-hidden="true">
             &middot;
           </span>
-          <span className="hidden h-10 w-px shrink-0 bg-[var(--foreground-muted)] lg:block" />
+          <span className="hidden h-5 w-px shrink-0 self-center bg-[var(--foreground-muted)] lg:block" />
           <a
             href={NEWS_CONTACT_MAILTO}
             className="font-meta uppercase tracking-[0.04em] text-text-main hover:text-accent transition-colors"
