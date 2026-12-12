@@ -21,6 +21,7 @@ const RESERVED_PATHS = new Set([
   'preview',
   'privacy',
   'search',
+  'secure',
   'staff',
   'staff2',
   'submit',

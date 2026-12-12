@@ -84,6 +84,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        // The newsroom's shared page, served by the typeset-cloud service on
+        // the same machine. Its live traffic goes straight to /typeset in nginx.
+        source: "/secure",
+        destination: `${process.env.TYPESET_CLOUD_URL || "http://127.0.0.1:3010"}/typeset/secure`,
+      },
+      {
         source: "/ingest/static/:path*",
         destination: `${posthogHost}/static/:path*`,
       },
