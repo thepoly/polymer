@@ -27,6 +27,7 @@ export const Users: CollectionConfig = {
   auth: {
     maxLoginAttempts: 5,
     lockTime: 600000, // 10 minutes
+    tokenExpiration: 60 * 60 * 24 * 60, // a login lasts 60 days in each browser
   },
   admin: {
     useAsTitle: 'email',
@@ -71,6 +72,7 @@ export const Users: CollectionConfig = {
           return {
             ...data,
             password: randomBytes(48).toString('base64'),
+            sessions: [], // signed out everywhere, rather than when their logins run out
             headshot: null,
           }
         }
