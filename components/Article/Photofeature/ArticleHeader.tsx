@@ -2,7 +2,7 @@
 import { renderLexicalHeadline } from '@/utils/formatArticle';
 
 import React, { Fragment, useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/Article/Photo';
 import Link from 'next/link';
 import { Menu, Search } from 'lucide-react';
 import { Article, Media, User } from '@/payload-types';

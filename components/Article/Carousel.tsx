@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/Article/Photo'
 import { Media } from '@/payload-types'
 import { CreditedImage, PhotoCaption, PopulatedCreditedImage } from './PhotoCaption'
 
