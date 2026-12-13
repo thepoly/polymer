@@ -73,6 +73,13 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        // Saved pages of the previous website (/archive/pipeline/site) ask for
+        // their photos here, where that website kept them.
+        source: '/media/images/:path*',
+        destination: '/archive/pipeline/media/images/:path*',
+        permanent: true,
+      },
+      {
         // Browsers auto-fetch /favicon.ico when no <link rel="icon"> is in
         // the <head>. Polymer ships an SVG favicon, so serve the SVG for
         // legacy ico requests too. Also covers static archive HTML pages
