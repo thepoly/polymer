@@ -64,7 +64,8 @@ VALUES
   ('20261119_000000_add_redirects', 34, NOW(), NOW()),
   ('20261203_000000_add_learn_suggestions', 35, NOW(), NOW()),
   ('20261206_000000_learn_suggestion_kinds', 36, NOW(), NOW()),
-  ('20261212_000000_add_audit_events', 37, NOW(), NOW())
+  ('20261212_000000_add_audit_events', 37, NOW(), NOW()),
+  ('20261213_000000_keep_audit_events', 38, NOW(), NOW())
 ON CONFLICT DO NOTHING;
 
 -- 20260317: Add opinion_type and image_caption columns
@@ -1706,4 +1707,13 @@ CREATE TABLE IF NOT EXISTS "audit_events" (
   "via" varchar
 );
 CREATE INDEX IF NOT EXISTS "audit_events_at_idx" ON "audit_events" ("at", "id");
+
+-- 20261213_000000: the audit log is only ever added to
+CREATE OR REPLACE FUNCTION "audit_events_kept"() RETURNS trigger LANGUAGE plpgsql AS $kept$
+BEGIN
+  RAISE EXCEPTION 'The audit log cannot be changed.';
+END
+$kept$;
+CREATE OR REPLACE TRIGGER "audit_events_kept" BEFORE UPDATE OR DELETE OR TRUNCATE ON "audit_events"
+  FOR EACH STATEMENT EXECUTE FUNCTION "audit_events_kept"();
 SQL
