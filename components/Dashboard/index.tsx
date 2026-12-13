@@ -167,27 +167,27 @@ const Dashboard = async ({ searchParams }: { searchParams: Promise<{ [key: strin
       ...users.docs.map((d: User) => ({
         collection: 'Users',
         label: `${d.firstName} ${d.lastName} (${d.email})`,
-        href: `/newsroom/collections/users/${d.id}`,
+        href: `/admin/collections/users/${d.id}`,
       })),
       ...media.docs.map((d: Media) => ({
         collection: 'Media',
         label: (d.filename as string) || (d.alt as string) || String(d.id),
-        href: `/newsroom/collections/media/${d.id}`,
+        href: `/admin/collections/media/${d.id}`,
       })),
       ...jobTitles.docs.map((d: JobTitle) => ({
         collection: 'Job Titles',
         label: d.title,
-        href: `/newsroom/collections/job-titles/${d.id}`,
+        href: `/admin/collections/job-titles/${d.id}`,
       })),
       ...layouts.docs.map((d: { id: string | number; name?: string | null }) => ({
         collection: 'Skeletons & Layouts',
         label: d.name || `Layout ${d.id}`,
-        href: `/newsroom/collections/layout/${d.id}`,
+        href: `/admin/collections/layout/${d.id}`,
       })),
       ...opinionPageLayouts.docs.map((d: { id: string | number; name?: string | null }) => ({
         collection: 'Opinion Layouts',
         label: d.name || `Opinion layout ${d.id}`,
-        href: `/newsroom/collections/opinion-page-layout/${d.id}`,
+        href: `/admin/collections/opinion-page-layout/${d.id}`,
       })),
     ]
   }

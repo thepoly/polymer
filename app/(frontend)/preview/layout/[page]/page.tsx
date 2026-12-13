@@ -44,7 +44,7 @@ export default async function LayoutPreviewPage({ params, searchParams }: Args) 
 
   const payload = await getPayload({ config });
   const { user } = await payload.auth({ headers: await headers() });
-  if (!user) redirect('/newsroom/login');
+  if (!user) redirect('/admin/login');
   const roles = (user as { roles?: string[] | null }).roles ?? [];
   if (!roles.some((role) => ['admin', 'eic', 'editor'].includes(role))) notFound();
 

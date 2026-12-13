@@ -11,6 +11,6 @@ export const dynamic = 'force-dynamic'
 export default async function GraphSettingsPage() {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) redirect('/newsroom/login?redirect=%2Fgraph%2Fsettings')
+  if (!user) redirect('/admin/login?redirect=%2Fgraph%2Fsettings')
   return <SettingsEditor initial={readSettings().colors ?? []} />
 }

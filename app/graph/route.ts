@@ -92,7 +92,7 @@ export async function GET(req: Request) {
   if (!(await graphUser(req))) {
     return new Response(null, {
       status: 307,
-      headers: { Location: '/newsroom/login?redirect=%2Fgraph', 'Cache-Control': 'no-store' },
+      headers: { Location: '/admin/login?redirect=%2Fgraph', 'Cache-Control': 'no-store' },
     })
   }
   return new Response(PAGE, {

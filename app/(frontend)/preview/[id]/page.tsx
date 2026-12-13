@@ -37,7 +37,7 @@ export default async function PreviewPage({ params }: Args) {
   const payload = await getPayload({ config });
   const { user } = await payload.auth({ headers: await headers() });
   if (!user) {
-    redirect(`/newsroom/login?redirect=${encodeURIComponent(`/preview/${articleId}`)}`);
+    redirect(`/admin/login?redirect=${encodeURIComponent(`/preview/${articleId}`)}`);
   }
 
   // draft: true returns the newest version, which is what an editor has most
