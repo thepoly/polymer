@@ -17,7 +17,7 @@ export type AuditEvent = {
   kind: string
   subject?: string | number | null
   title?: string | null
-  what?: Record<string, [unknown, unknown]>
+  what?: Record<string, unknown>
   via?: string | null
 }
 
@@ -164,11 +164,20 @@ export const withAudit = (parts: { collections: CollectionConfig[]; globals: Glo
   globals: parts.globals.map(auditedGlobal),
 })
 
+/** What a refused request was for, as words the thing's name goes after. */
+function triedOf(req: PayloadRequest): string {
+  const status = isDoc(req.data) ? req.data._status : null
+  if (status === 'published') return 'publish'
+  return req.method === 'DELETE' ? 'delete' : req.method === 'POST' ? 'create' : 'change'
+}
+
 /** Somebody signed in who was told no. */
 export async function recordRefusal({ error, req, collection }: { error: Error; req: PayloadRequest; collection?: { slug: string } | null }): Promise<void> {
   const status = (error as Error & { status?: number }).status
   if (status !== 403 || !req.user || req.method === 'GET') return
-  await record(req.payload, { user: req.user, action: 'denied', kind: collection?.slug ?? 'website', subject: req.routeParams?.id as string | undefined, what: { said: [null, error.message] }, via: viaOf(req) })
+  const id = req.routeParams?.id as string | undefined
+  const about = collection && id ? await req.payload.findByID({ collection: collection.slug as 'articles', id, depth: 0, disableErrors: true }).catch(() => null) : null
+  await record(req.payload, { user: req.user, action: 'denied', kind: collection?.slug ?? 'website', subject: id, title: nameOf(about as Doc | null), what: { tried: triedOf(req), said: error.message }, via: viaOf(req) })
 }
 
 const FAR = Date.UTC(9999, 0)
