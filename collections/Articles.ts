@@ -5,6 +5,7 @@ import { getPostHogClient } from '../lib/posthog-server'
 import { getPlainText } from '../utils/getPlainText'
 import { getContentPlainText } from '../utils/getContentPlainText'
 import { SPORTS, sportLabel } from '../lib/sports'
+import { refreshArticle } from '../lib/articleFreshness'
 
 const Articles: CollectionConfig = {
   slug: 'articles',
@@ -53,6 +54,7 @@ const Articles: CollectionConfig = {
     drafts: true,
   },
   hooks: {
+    afterDelete: [({ doc }) => { if (doc?._status === 'published') refreshArticle(doc) }],
     afterChange: [
       ({ doc, previousDoc, req }) => {
         // Bulk legacy import sets req.context.legacyImport=true so the 10K
@@ -61,6 +63,8 @@ const Articles: CollectionConfig = {
 
         const isNowPublished = doc._status === 'published'
         const wasPublished = previousDoc?._status === 'published'
+
+        if (isNowPublished || wasPublished) refreshArticle(doc, previousDoc)
 
         if (isNowPublished && !wasPublished) {
           const posthog = getPostHogClient()

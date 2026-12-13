@@ -4,6 +4,7 @@ import payloadConfig from '@/payload.config'
 import { getPostHogClient } from '@/lib/posthog-server'
 import { POSTHOG_KEY } from '@/lib/posthog-config'
 import { REDIRECT_PATH_RE } from '@/lib/redirects'
+import { goneCache, goneKey } from '@/lib/articleFreshness'
 
 // Run in the Node.js runtime so we can import Payload directly. This avoids
 // making an internal HTTP fetch (which CodeQL flagged as SSRF because the URL
@@ -69,8 +70,6 @@ const WP_LEGACY_SHORTLINKS: Record<string, string> = {
   '17163': 'http://asme.union.rpi.edu/pumpkin.html',
 }
 
-type CacheEntry = { gone: boolean; expiresAt: number }
-const statusCache = new Map<string, CacheEntry>()
 const CACHE_TTL_MS = 60_000
 
 type RedirectEntry = { to: string | null; expiresAt: number }
@@ -107,8 +106,8 @@ async function lookupShortlinkRedirect(code: string): Promise<string | null> {
 async function isArticleGone(section: string, slug: string): Promise<boolean> {
   if (!VALID_SECTIONS.has(section)) return false
 
-  const key = `${section}:${slug}`
-  const cached = statusCache.get(key)
+  const key = goneKey(section, slug)
+  const cached = goneCache.get(key)
   const now = Date.now()
   if (cached && cached.expiresAt > now) return cached.gone
 
@@ -131,7 +130,7 @@ async function isArticleGone(section: string, slug: string): Promise<boolean> {
 
   const article = result.docs[0] as ({ _status?: string } | undefined)
   const gone = Boolean(article && article._status !== 'published')
-  statusCache.set(key, { gone, expiresAt: now + CACHE_TTL_MS })
+  goneCache.set(key, { gone, expiresAt: now + CACHE_TTL_MS })
   return gone
 }
 
@@ -372,7 +371,8 @@ export async function middleware(req: NextRequest) {
         status: 410,
         headers: {
           'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=600',
+          // Not kept anywhere: it can be published again at any moment.
+          'Cache-Control': 'no-store',
         },
       })
     }
