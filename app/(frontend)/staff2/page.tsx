@@ -158,7 +158,7 @@ export default async function Staff2Page() {
           if (!titleString && user.roles && user.roles.length > 0) {
             const roleMap: Record<string, string> = {
               admin: 'Admin',
-              eic: 'Senior Board',
+              eic: 'Senior Editor',
               editor: 'Section Editor',
               writer: 'Writer',
               'copy-editor': 'Copy Editor',

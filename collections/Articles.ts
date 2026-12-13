@@ -1,4 +1,4 @@
-import type { CollectionConfig, Where } from 'payload'
+import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 import { lexicalEditor, BoldFeature, ItalicFeature } from '@payloadcms/richtext-lexical'
 import { getPostHogClient } from '../lib/posthog-server'
@@ -6,6 +6,8 @@ import { getPlainText } from '../utils/getPlainText'
 import { getContentPlainText } from '../utils/getContentPlainText'
 import { SPORTS, sportLabel } from '../lib/sports'
 import { refreshArticle } from '../lib/articleFreshness'
+
+const mayPublish = (user: unknown): boolean => ((user as { roles?: string[] } | null)?.roles ?? []).some((role) => ['admin', 'eic'].includes(role))
 
 const Articles: CollectionConfig = {
   slug: 'articles',
@@ -21,17 +23,16 @@ const Articles: CollectionConfig = {
     },
   },
   access: {
-    update: ({ req: { user } }) => {
+    // Senior editors (the `eic` role) and admins publish, unpublish and change
+    // what's published. Everyone else on the staff works on what isn't, which is
+    // how Newsroom sends drafts here. `data` is looked at so that the admin
+    // panel, which asks whether a published version could be saved, doesn't
+    // offer a Publish button that would be refused.
+    update: ({ req: { user }, data }) => {
       if (!user) return false
-      const u = user as unknown as { roles?: string[]; section?: string }
-      const roles = u.roles || []
-      if (roles.some((role: string) => ['admin', 'eic'].includes(role))) return true
-      // Everyone on the staff can work on what isn't published, which is how
-      // Newsroom sends drafts here. A section editor can also change what is
-      // published in their section.
-      const unpublished: Where = { _status: { not_equals: 'published' } }
-      if (roles.includes('editor') && u.section) return { or: [unpublished, { section: { equals: u.section } }] }
-      return unpublished
+      if (mayPublish(user)) return true
+      if (data?._status === 'published') return false
+      return { _status: { not_equals: 'published' } }
     },
     // Anonymous readers can only see published articles. Authenticated staff keep full access
     // so the admin UI and editorial workflows can still inspect drafts.
@@ -43,8 +44,7 @@ const Articles: CollectionConfig = {
         },
       }
     },
-    // A draft, that is. Who may publish one is settled in beforeChange.
-    create: ({ req: { user } }) => Boolean(user),
+    create: ({ req: { user }, data }) => Boolean(user) && (mayPublish(user) || data?._status !== 'published'),
     delete: ({ req: { user } }) => {
       if (!user) return false
       const roles = (user)?.roles || []
@@ -108,13 +108,10 @@ const Articles: CollectionConfig = {
       },
     ],
     beforeChange: [
-      // Everyone can make drafts; publishing takes a role that had it before.
-      // Scripts and imports act for nobody and aren't asked.
+      // The same rule again for anything that reaches here another way. Scripts
+      // and imports act for nobody and aren't asked.
       ({ data, req }) => {
-        const roles = (req.user as { roles?: string[] } | null)?.roles ?? []
-        if (req.user && data._status === 'published' && !roles.some((role) => ['admin', 'eic', 'editor'].includes(role))) {
-          throw new APIError('Only the Senior Board and section editors can publish.', 403)
-        }
+        if (req.user && data._status === 'published' && !mayPublish(req.user)) throw new APIError('Only senior editors can publish.', 403)
         return data
       },
       /**

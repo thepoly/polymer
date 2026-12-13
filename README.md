@@ -97,8 +97,8 @@ Globals:
 
 Article role access:
 
-- update: `admin`, `eic` (shown as "Senior Board"); everyone signed in for articles that aren't published; `editor` also for published ones in their assigned `section`
-- create: everyone signed in, as a draft; only `admin`, `eic` and `editor` can publish
+- update: `admin`, `eic` (shown as "Senior Editor"); everyone else signed in, only while an article isn't published
+- create: everyone signed in, as a draft; only `admin` and `eic` can publish or unpublish
 - delete: `admin`
 - anonymous read: published only
 
