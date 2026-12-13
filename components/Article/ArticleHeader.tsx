@@ -1,5 +1,5 @@
 import React from 'react';
-import Image from 'next/image';
+import Image from '@/components/Article/Photo';
 import Link from 'next/link';
 import { Article, Media, User } from '@/payload-types';
 import { renderLexicalHeadline } from '@/utils/formatArticle';

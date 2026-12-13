@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/Article/Photo';
 import escapeHTML from 'escape-html';
 import { Media, User } from '@/payload-types';
 import { PhotoGallery } from './PhotoGallery';
@@ -244,7 +244,7 @@ const serialize = (nodes: LexicalNode[], pCount: number, isRoot: boolean, depth 
           return <Carousel key={index} images={blockFields.images || []} />;
         }
         if (blockFields.blockType === 'graph') {
-          return <ArticleGraph key={index} name={(blockFields as { graph?: unknown }).graph} />;
+          return <ArticleGraph key={index} name={(blockFields as { graph?: unknown }).graph} drawn={(blockFields as { drawn?: unknown }).drawn} />;
         }
         return null;
       }

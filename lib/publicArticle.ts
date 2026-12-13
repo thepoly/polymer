@@ -43,7 +43,7 @@ type PublicArticleMedia = {
   focalY?: number | null;
 };
 
-const toPublicArticleUser = (user: User): PublicArticleUser => ({
+export const toPublicArticleUser = (user: User): PublicArticleUser => ({
   id: user.id,
   firstName: user.firstName,
   lastName: user.lastName,
