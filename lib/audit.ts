@@ -49,7 +49,7 @@ function brief(value: unknown): unknown {
 export function nameOf(doc: Doc | null | undefined): string | null {
   if (!doc) return null
   const full = [doc.firstName, doc.lastName].filter(Boolean).join(' ')
-  const own = full || doc.plainTitle || doc.title || doc.name || doc.path || doc.filename || doc.email
+  const own = full || doc.plainTitle || doc.title || doc.eventName || doc.name || doc.path || doc.filename || doc.email
   return isDoc(own) ? getContentPlainText(own) || null : own ? String(own) : null
 }
 
