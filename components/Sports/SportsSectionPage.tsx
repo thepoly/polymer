@@ -7,6 +7,7 @@ import { getArticleUrl } from "@/utils/getArticleUrl";
 import type { Article as ComponentArticle, GameResult, GameTeam } from "@/components/FrontPage/types";
 import type { SportStandings } from "@/lib/standings";
 import type { SportSchedule } from "@/lib/schedule";
+import { emptySlot, inSlot } from "@/lib/layoutSlots";
 import SportsStandings, { type StandingsTeam } from "./SportsStandings";
 import SportsScoreStrip from "./SportsScoreStrip";
 import SportsFeatured from "./SportsFeatured";
@@ -469,6 +470,8 @@ export interface SportsSectionPageProps {
   featuredFocus: FeaturedFocus;
   /** Lead title overlaps its photo on desktop (default), else sits below it */
   leadTitleOverlay: boolean;
+  /** The layout is being arranged in Newsroom */
+  editing?: boolean;
 }
 
 export default function SportsSectionPage({
@@ -487,6 +490,7 @@ export default function SportsSectionPage({
   pinnedFeatured,
   featuredFocus,
   leadTitleOverlay,
+  editing = false,
 }: SportsSectionPageProps) {
   // Pinned slots win; empty slots fill from the newest unused stories,
   // preferring ones with a photo since every slot here shows one.
@@ -500,17 +504,24 @@ export default function SportsSectionPage({
     return next ?? null;
   };
 
-  const lead = pinnedLead ?? take();
-  const headlines = Array.from({ length: HEADLINE_COUNT }, (_, i) => pinnedHeadlines[i] ?? take()).filter(
+  // The pinned story, or the next one; its place is marked while arranging
+  const place = (key: string, pinned: ComponentArticle | null | undefined): ComponentArticle | null => {
+    const article = pinned ?? take();
+    if (!editing) return article;
+    return article ? inSlot(article, key, Boolean(pinned)) : emptySlot(key, "sports");
+  };
+
+  const lead = place("lead", pinnedLead);
+  const headlines = Array.from({ length: HEADLINE_COUNT }, (_, i) => place(`headlines-${i}`, pinnedHeadlines[i])).filter(
     (a): a is ComponentArticle => a !== null,
   );
-  const belowLead = pinnedBelowLead ?? take();
+  const belowLead = place("belowLead", pinnedBelowLead);
   // Without the scoreboard the left column is shorter, so a second wide card
   // (mirrored: text left, photo right) fills the space
   const scoreboardShown = showScoreboard && Boolean(lead?.game);
-  const belowLead2 = scoreboardShown ? null : (pinnedBelowLead2 ?? take());
+  const belowLead2 = scoreboardShown ? null : place("belowLead2", pinnedBelowLead2);
   // Featured row: pinned cards keep their places, the rest fill from what's left
-  const featured = Array.from({ length: FEATURED_COUNT }, (_, i) => pinnedFeatured[i] ?? take()).filter(
+  const featured = Array.from({ length: FEATURED_COUNT }, (_, i) => place(`featured-${i}`, pinnedFeatured[i])).filter(
     (a): a is ComponentArticle => a !== null,
   );
 

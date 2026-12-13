@@ -6,6 +6,7 @@ import TransitionLink from "@/components/TransitionLink";
 import { getArticleUrl } from "@/utils/getArticleUrl";
 import type { Article as ComponentArticle } from "@/components/FrontPage/types";
 import { Byline } from "@/components/FrontPage/Byline";
+import { fillColumn } from "@/lib/layoutSlots";
 import { AnimatedLine } from "@/components/Opinion/RainbowDivider";
 
 /* ── Types ── */
@@ -364,28 +365,34 @@ export default function FeaturesSectionPage({
   pinnedCollarCity,
   collarCityImages,
   pinnedWide = [],
+  keepPlaces = false,
+  editing = false,
 }: {
   title: string;
   articles: ComponentArticle[];
-  pinnedOnCampus: ComponentArticle[];
-  pinnedFeatured: ComponentArticle[];
-  pinnedRight: ComponentArticle[];
+  pinnedOnCampus: (ComponentArticle | null)[];
+  pinnedFeatured: (ComponentArticle | null)[];
+  pinnedRight: (ComponentArticle | null)[];
   events: FeaturesEvent[];
   onCampusImages: boolean[];
   rightImages: boolean[];
-  pinnedTheArts: ComponentArticle[];
+  pinnedTheArts: (ComponentArticle | null)[];
   theArtsImages: boolean[];
   photoSpotlight: SpotlightPhoto[];
-  pinnedSpotlightSubs: ComponentArticle[];
-  pinnedCollarCity: ComponentArticle[];
+  pinnedSpotlightSubs: (ComponentArticle | null)[];
+  pinnedCollarCity: (ComponentArticle | null)[];
   collarCityImages: boolean[];
-  pinnedWide?: ComponentArticle[];
+  pinnedWide?: (ComponentArticle | null)[];
+  /** Empty places between pinned stories are filled where they are */
+  keepPlaces?: boolean;
+  /** The layout is being arranged in Newsroom */
+  editing?: boolean;
 }) {
   // Build set of pinned IDs to exclude from auto-fill
   const pinnedIds = useMemo(() => {
     const ids = new Set<string>();
     for (const a of [...pinnedOnCampus, ...pinnedFeatured, ...pinnedRight, ...pinnedTheArts, ...pinnedSpotlightSubs, ...pinnedCollarCity, ...(pinnedWide || [])]) {
-      ids.add(String(a.id));
+      if (a) ids.add(String(a.id));
     }
     return ids;
   }, [pinnedOnCampus, pinnedFeatured, pinnedRight, pinnedTheArts, pinnedSpotlightSubs, pinnedCollarCity, pinnedWide]);
@@ -397,26 +404,21 @@ export default function FeaturesSectionPage({
   );
 
   // Fill each column: pinned first, then auto-fill to reach slot count
-  const fillColumn = (
-    pinned: ComponentArticle[],
+  const fill = (
+    key: string,
+    pinned: (ComponentArticle | null)[] | undefined,
     slotCount: number,
-    poolRef: { idx: number },
-  ): ComponentArticle[] => {
-    const result: ComponentArticle[] = [...pinned];
-    while (result.length < slotCount && poolRef.idx < autoFillPool.length) {
-      result.push(autoFillPool[poolRef.idx++]);
-    }
-    return result;
-  };
+  ): ComponentArticle[] =>
+    fillColumn(key, pinned ?? [], slotCount, () => autoFillPool[poolRef.idx++] ?? null, { keepPlaces, editing });
 
   const poolRef = { idx: 0 };
-  const onCampus = fillColumn(pinnedOnCampus, 3, poolRef);
-  const featured = fillColumn(pinnedFeatured, 3, poolRef);
-  const right = fillColumn(pinnedRight, 3, poolRef);
-  const theArts = fillColumn(pinnedTheArts, 3, poolRef);
-  const spotlightSubs = fillColumn(pinnedSpotlightSubs, 2, poolRef);
-  const collarCity = fillColumn(pinnedCollarCity, 3, poolRef);
-  const wideArticle = fillColumn(pinnedWide, 1, poolRef);
+  const onCampus = fill('onCampus', pinnedOnCampus, 3);
+  const featured = fill('featured', pinnedFeatured, 3);
+  const right = fill('rightArticles', pinnedRight, 3);
+  const theArts = fill('theArts', pinnedTheArts, 3);
+  const spotlightSubs = fill('spotlightSubs', pinnedSpotlightSubs, 2);
+  const collarCity = fill('collarCity', pinnedCollarCity, 3);
+  const wideArticle = fill('wideArticle', pinnedWide, 1);
 
   const sectionColumnStyle = {
     borderRight: "1px solid var(--rule-color)",

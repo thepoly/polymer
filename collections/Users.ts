@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto'
-import type { CollectionConfig, FieldAccess, Access } from 'payload'
+import { APIError, type CollectionConfig, type FieldAccess, type Access } from 'payload'
+import { refusesAccountChange } from '../lib/adminGuard'
 import { getPostHogClient } from '../lib/posthog-server'
 
 type UserWithRoles = {
@@ -58,7 +59,20 @@ export const Users: CollectionConfig = {
     delete: isAdminOrEIC,
   },
   hooks: {
+    beforeDelete: [
+      async ({ req, id }) => {
+        if (!req.user || (req.user as unknown as UserWithRoles).roles?.includes('admin')) return
+        const was = await req.payload.findByID({ collection: 'users', id, depth: 0, req, overrideAccess: true, disableErrors: true })
+        const no = refusesAccountChange(req.user as unknown as UserWithRoles, was, 'delete')
+        if (no) throw new APIError(no, 403, null, true)
+      },
+    ],
     beforeChange: [
+      ({ data, originalDoc, req }) => {
+        const no = refusesAccountChange(req.user as unknown as UserWithRoles | null, originalDoc, data)
+        if (no) throw new APIError(no, 403, null, true)
+        return data
+      },
       async ({ data, operation, originalDoc }) => {
         if (operation !== 'update') {
           return data

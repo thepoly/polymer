@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { refreshPages } from '../lib/layoutFreshness'
 
 const SportsPageLayout: CollectionConfig = {
   slug: 'sports-page-layout',
@@ -38,6 +39,7 @@ const SportsPageLayout: CollectionConfig = {
       return roles.includes('admin')
     },
   },
+  hooks: { afterChange: [refreshPages('/sports')] },
   fields: [
     {
       name: 'name',
