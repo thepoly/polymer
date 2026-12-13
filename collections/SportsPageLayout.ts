@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { refreshPages } from '../lib/layoutFreshness'
+import { pageAccess } from '../lib/layoutAccess'
 
 const SportsPageLayout: CollectionConfig = {
   slug: 'sports-page-layout',
@@ -23,16 +24,8 @@ const SportsPageLayout: CollectionConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
-    create: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
+    update: pageAccess('sports'),
+    create: pageAccess('sports'),
     delete: ({ req: { user } }) => {
       if (!user) return false
       const roles = (user as unknown as { roles?: string[] }).roles || []
