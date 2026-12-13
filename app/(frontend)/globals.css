@@ -302,6 +302,25 @@ h6.font-display.italic {
   font-family: var(--font-meta);
 }
 
+/* Colours and highlights given to words in Newsroom (components/Article/newsroomStyle.ts) */
+.nr-ink {
+  color: var(--nr-ink);
+}
+
+.nr-pen {
+  background-color: var(--nr-pen);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.dark .nr-ink {
+  color: var(--nr-ink-dark, var(--nr-ink));
+}
+
+.dark .nr-pen {
+  background-color: var(--nr-pen-dark, var(--nr-pen));
+}
+
 .drop-cap::first-letter {
   float: left;
   font-size: 3.5em;

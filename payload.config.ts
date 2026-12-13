@@ -137,6 +137,17 @@ export default buildConfig({
                 label: 'Caption',
               },
               {
+                name: 'width',
+                type: 'select',
+                label: 'Width',
+                options: [
+                  { label: 'Small', value: '25' },
+                  { label: 'Medium', value: '50' },
+                  { label: 'Large', value: '75' },
+                ],
+                admin: { description: 'Leave empty for the full width of the column' },
+              },
+              {
                 name: 'credit',
                 type: 'relationship',
                 relationTo: 'users',
