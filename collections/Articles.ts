@@ -5,6 +5,9 @@ import { getPostHogClient } from '../lib/posthog-server'
 import { getPlainText } from '../utils/getPlainText'
 import { getContentPlainText } from '../utils/getContentPlainText'
 import { SPORTS, sportLabel } from '../lib/sports'
+import { refreshArticle } from '../lib/articleFreshness'
+
+const mayPublish = (user: unknown): boolean => ((user as { roles?: string[] } | null)?.roles ?? []).some((role) => ['admin', 'eic'].includes(role))
 
 const Articles: CollectionConfig = {
   slug: 'articles',
@@ -20,13 +23,16 @@ const Articles: CollectionConfig = {
     },
   },
   access: {
-    update: ({ req: { user } }) => {
+    // Senior editors (the `eic` role) and admins publish, unpublish and change
+    // what's published. Everyone else on the staff works on what isn't, which is
+    // how Newsroom sends drafts here. `data` is looked at so that the admin
+    // panel, which asks whether a published version could be saved, doesn't
+    // offer a Publish button that would be refused.
+    update: ({ req: { user }, data }) => {
       if (!user) return false
-      const u = user as unknown as { roles?: string[]; section?: string }
-      const roles = u.roles || []
-      if (roles.some((role: string) => ['admin', 'eic'].includes(role))) return true
-      if (roles.includes('editor') && u.section) return { section: { equals: u.section } }
-      return false
+      if (mayPublish(user)) return true
+      if (data?._status === 'published') return false
+      return { _status: { not_equals: 'published' } }
     },
     // Anonymous readers can only see published articles. Authenticated staff keep full access
     // so the admin UI and editorial workflows can still inspect drafts.
@@ -38,11 +44,7 @@ const Articles: CollectionConfig = {
         },
       }
     },
-    create: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user)?.roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
+    create: ({ req: { user }, data }) => Boolean(user) && (mayPublish(user) || data?._status !== 'published'),
     delete: ({ req: { user } }) => {
       if (!user) return false
       const roles = (user)?.roles || []
@@ -53,6 +55,7 @@ const Articles: CollectionConfig = {
     drafts: true,
   },
   hooks: {
+    afterDelete: [({ doc }) => { if (doc?._status === 'published') refreshArticle(doc) }],
     afterChange: [
       ({ doc, previousDoc, req }) => {
         // Bulk legacy import sets req.context.legacyImport=true so the 10K
@@ -61,6 +64,8 @@ const Articles: CollectionConfig = {
 
         const isNowPublished = doc._status === 'published'
         const wasPublished = previousDoc?._status === 'published'
+
+        if (isNowPublished || wasPublished) refreshArticle(doc, previousDoc)
 
         if (isNowPublished && !wasPublished) {
           const posthog = getPostHogClient()
@@ -103,6 +108,12 @@ const Articles: CollectionConfig = {
       },
     ],
     beforeChange: [
+      // The same rule again for anything that reaches here another way. Scripts
+      // and imports act for nobody and aren't asked.
+      ({ data, req }) => {
+        if (req.user && data._status === 'published' && !mayPublish(req.user)) throw new APIError('Only senior editors can publish.', 403)
+        return data
+      },
       /**
        * Photo features only: refuse to publish until the lead image has a
        * focal point.

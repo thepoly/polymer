@@ -24,8 +24,8 @@ The main news/sports/features/opinion content type.
   - `afterChange`: emits the `article_published` PostHog event on first
     publish and triggers a breaking-news push if `breakingNews=true`.
 - **Access** (see `access` block in the file):
-  - `update`: `admin`, `eic` always; `editor` only for articles in their assigned section
-  - `create`: `admin`, `eic`, `editor`
+  - `update`: `admin`, `eic` (shown as "Senior Editor") always; everyone else signed in, only while an article isn't published
+  - `create`: everyone signed in, as a draft; only `admin` and `eic` can publish or unpublish
   - `delete`: `admin`
   - `read`: published only for anonymous; full access for any logged-in user
 
@@ -162,3 +162,10 @@ Defined inline in `payload.config.ts` and reused by both `articles` and
 The `media` upload feature also injects two extra fields on the embedded
 upload reference: `caption` (per-use caption) and `credit` (per-use
 photographer override).
+
+## Audit log
+
+`audit_events` is a plain table, not a Payload collection, so no screen or API can edit it. `lib/audit.ts` puts hooks on
+every collection and global in `payload.config.ts` and writes down who changed what, with the value before and after.
+Passwords, tokens and session data are never recorded. `GET /api/audit` (admins and senior editors) gives it to Newsroom,
+which shows it with its own half. Page layouts aren't recorded yet.

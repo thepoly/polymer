@@ -63,7 +63,8 @@ VALUES
   ('20261112_000000_add_user_portfolio', 33, NOW(), NOW()),
   ('20261119_000000_add_redirects', 34, NOW(), NOW()),
   ('20261203_000000_add_learn_suggestions', 35, NOW(), NOW()),
-  ('20261206_000000_learn_suggestion_kinds', 36, NOW(), NOW())
+  ('20261206_000000_learn_suggestion_kinds', 36, NOW(), NOW()),
+  ('20261212_000000_add_audit_events', 37, NOW(), NOW())
 ON CONFLICT DO NOTHING;
 
 -- 20260317: Add opinion_type and image_caption columns
@@ -1690,4 +1691,19 @@ ALTER TABLE "learn_suggestions" ADD COLUMN IF NOT EXISTS "term" varchar;
 ALTER TABLE "learn_suggestions" ALTER COLUMN "block" DROP NOT NULL;
 ALTER TABLE "learn_suggestions" ALTER COLUMN "base_hash" DROP NOT NULL;
 ALTER TABLE "learn_suggestions" ALTER COLUMN "html" DROP NOT NULL;
+
+-- 20261212_000000: the website's half of the audit log (lib/audit.ts)
+CREATE TABLE IF NOT EXISTS "audit_events" (
+  "id" bigserial PRIMARY KEY,
+  "at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  "user_id" varchar,
+  "user_name" varchar,
+  "action" varchar NOT NULL,
+  "kind" varchar NOT NULL,
+  "subject" varchar,
+  "title" varchar,
+  "what" jsonb DEFAULT '{}'::jsonb NOT NULL,
+  "via" varchar
+);
+CREATE INDEX IF NOT EXISTS "audit_events_at_idx" ON "audit_events" ("at", "id");
 SQL

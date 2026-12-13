@@ -1,6 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 
-const eicOnly: Access = ({ req: { user } }) => Boolean((user as { roles?: string[] } | null)?.roles?.includes('eic'))
+const seniorOnly: Access = ({ req: { user } }) => Boolean((user as { roles?: string[] } | null)?.roles?.some((role) => ['admin', 'eic'].includes(role)))
 
 // What was suggested for the staff handbook while it lived here. The handbook
 // is in RonanHevenor/typeset-cloud now, which /learn is forwarded to, and its
@@ -20,7 +20,7 @@ export const LearnSuggestions: CollectionConfig = {
     read: ({ req: { user } }) => Boolean(user),
     create: () => false,
     update: () => false,
-    delete: eicOnly,
+    delete: seniorOnly,
   },
   fields: [
     { name: 'page', type: 'text', required: true, index: true },

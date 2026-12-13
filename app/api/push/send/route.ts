@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
 import configPromise from '@payload-config'
+import { record } from '@/lib/audit'
 import { sendFcmToTokens } from '@/lib/fcm'
 import { getArticleUrl } from '@/utils/getArticleUrl'
 import { getPlainText } from '@/utils/getPlainText'
@@ -111,6 +112,8 @@ export async function POST(request: Request) {
       body,
       data,
     })
+
+    await record(cms, { action: 'push', kind: 'articles', subject: articleId, title, what: { sent: [null, result.sent] } })
 
     return NextResponse.json({ sent: result.sent, failed: result.failed })
   } catch (err) {

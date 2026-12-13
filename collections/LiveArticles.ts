@@ -1,4 +1,5 @@
 import type { Block, CollectionConfig } from 'payload'
+import { APIError } from 'payload'
 import {
   BlocksFeature,
   BoldFeature,
@@ -86,9 +87,8 @@ const LiveArticles: CollectionConfig = {
     defaultColumns: ['plainTitle', 'section', 'updatedAt'],
   },
   access: {
-    // MIRROR Articles.ts — admin/eic/editor may update; editors are
-    // restricted to their section. Live articles don't yet participate in
-    // per-section editor assignment, so editors get full update access.
+    // Editors can add to any live article. Publishing one is settled in
+    // beforeChange.
     update: ({ req: { user } }) => {
       if (!user) return false
       const u = user as unknown as { roles?: string[]; section?: string }
@@ -122,6 +122,18 @@ const LiveArticles: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
+      // Putting a live article up and taking it down is for senior editors and
+      // admins, as with any article. Adding to one that's already up isn't: that
+      // is how something gets covered live.
+      ({ data, originalDoc, req }) => {
+        const roles = (req.user as { roles?: string[] } | null)?.roles ?? []
+        const was = originalDoc?._status === 'published'
+        const is = data._status === 'published'
+        if (req.user && was !== is && !roles.some((role) => ['admin', 'eic'].includes(role))) {
+          throw new APIError(is ? 'Only senior editors can publish.' : 'Only senior editors can unpublish.', 403)
+        }
+        return data
+      },
       ({ data, originalDoc, req }) => {
         // LOGIC: If transitioning to 'published' via Payload's internal _status, set the publishedDate
         const isNowPublished = data._status === 'published'
