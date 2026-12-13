@@ -1,4 +1,5 @@
 import React from 'react';
+import type { StoryCallouts } from '@/lib/callouts';
 
 export interface GameTeam {
   name: string;
@@ -44,6 +45,8 @@ export interface Article {
   isFollytechnic?: boolean | null;
   /** Its place on a page being arranged (lib/layoutSlots); never set for readers */
   slot?: string;
+  /** Callouts that stand by its place on this page */
+  callouts?: StoryCallouts;
   /** Authors in byline order; href is the staff profile, null for write-ins */
   authorLinks?: { name: string; href: string | null }[];
   sport?: string | null;

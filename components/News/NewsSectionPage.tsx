@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import Image from "next/image";
+import Callout from "@/components/Callout";
 import TransitionLink from "@/components/TransitionLink";
 import { getArticleUrl } from "@/utils/getArticleUrl";
 import type { Article as ComponentArticle } from "@/components/FrontPage/types";
@@ -168,17 +169,8 @@ function MobileNewsList({
 
 function TipCallout() {
   return (
-    <div className="py-8 border-y border-rule text-center" style={{ marginBottom: 30 }}>
-      <p
-        className="font-meta uppercase tracking-[0.04em] text-text-main"
-        style={{ fontSize: 19, fontWeight: 500 }}
-      >
-        Something happening on campus we should{" "}
-        <a href={NEWS_CONTACT_MAILTO} className="text-accent hover:underline transition-colors">
-          cover
-        </a>
-        ?
-      </p>
+    <div style={{ marginBottom: 30 }}>
+      <Callout kind="tip" />
     </div>
   );
 }
@@ -197,9 +189,9 @@ function EmptyState() {
           news archive
         </TransitionLink>{" "}
         or{" "}
-        <a href={NEWS_CONTACT_MAILTO} className="text-accent hover:underline">
+        <TransitionLink href="/submit?type=tip" className="text-accent hover:underline">
           send us a tip
-        </a>
+        </TransitionLink>
         .
       </p>
     </div>

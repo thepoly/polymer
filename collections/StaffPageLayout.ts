@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { layoutAccess } from '../lib/layoutAccess'
 
 const StaffPageLayout: CollectionConfig = {
   slug: 'staff-page-layout',
@@ -16,21 +17,8 @@ const StaffPageLayout: CollectionConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
-    create: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
-    delete: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic'].includes(role))
-    },
+    update: layoutAccess,
+    create: layoutAccess,
   },
   fields: [
     {

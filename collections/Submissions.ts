@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { seniorEditors } from '../lib/submissionAccess'
+import { dropFiles } from '../lib/submissionFiles'
 
 const Submissions: CollectionConfig = {
   slug: 'submissions',
@@ -11,6 +12,13 @@ const Submissions: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'opinionType', 'authorName', 'status', 'createdAt'],
     group: 'Content',
+  },
+  hooks: {
+    afterDelete: [
+      async ({ doc }) => {
+        await dropFiles(doc?.files).catch((err) => console.error('[submissions] files not deleted:', err))
+      },
+    ],
   },
   access: {
     read: seniorEditors,
@@ -35,6 +43,7 @@ const Submissions: CollectionConfig = {
       required: true,
       label: 'Type',
       options: [
+        { label: 'Tip', value: 'tip' },
         { label: 'Opinion', value: 'opinion' },
         { label: 'Column', value: 'column' },
         { label: 'Staff Editorial', value: 'staff-editorial' },
@@ -50,15 +59,13 @@ const Submissions: CollectionConfig = {
       ],
     },
     {
-      name: 'authorName',
+      name: 'authorName', // nothing, when it's anonymous
       type: 'text',
-      required: true,
       label: 'Author Name',
     },
     {
       name: 'contact',
       type: 'text',
-      required: true,
       label: 'Preferred Contact',
       admin: {
         description: 'Email, phone, or other preferred method of contact',
@@ -80,6 +87,13 @@ const Submissions: CollectionConfig = {
       type: 'textarea',
       required: true,
       label: 'Content',
+    },
+    {
+      // what came with it: see lib/submissionFiles
+      name: 'files',
+      type: 'json',
+      access: { create: () => false, update: () => false },
+      admin: { hidden: true },
     },
     {
       name: 'status',
