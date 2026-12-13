@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SectionPage from '@/components/SectionPage';
 import OpinionSectionPage from '@/components/Opinion/OpinionSectionPage';
+import { calloutsOf, type PlacedCallout } from '@/lib/callouts';
 import NewsSectionPage from '@/components/News/NewsSectionPage';
 import FeaturesSectionPage, { type FeaturesEvent, type SpotlightPhoto } from '@/components/Features/FeaturesSectionPage';
 import SportsSectionPage, { type ScoreboardDate } from '@/components/Sports/SportsSectionPage';
@@ -188,6 +189,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
   let pinnedCol2: (ComponentArticle | null)[] = [];
   let pinnedCol3: (ComponentArticle | null)[] = [];
   let keepPlaces = false;
+  let callouts: PlacedCallout[] = [];
   let col1Images: boolean[] = [true, false, false, false, false];
   let col2Images: boolean[] = [false, false, true, false];
   let col3Images: boolean[] = [false, false, false, true];
@@ -226,6 +228,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
     }
 
     if (layoutJson) {
+      callouts = calloutsOf(layoutJson);
       keepPlaces = Boolean(layoutJson.keepPlaces);
       if (layoutJson.editorsChoiceLabel) editorsChoiceLabel = layoutJson.editorsChoiceLabel;
       if (layoutJson.column1Images) col1Images = layoutJson.column1Images;
@@ -447,6 +450,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
       const layoutJson = doc?.layout as FeaturesLayoutShape | undefined;
 
       if (layoutJson) {
+        callouts = calloutsOf(layoutJson);
         keepPlaces = Boolean(layoutJson.keepPlaces);
         featuresEvents = layoutJson.events || [];
         if (layoutJson.onCampusImages) featuresOnCampusImages = layoutJson.onCampusImages;
@@ -566,6 +570,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
       const layoutJson = doc?.layout as SportsLayoutShape | undefined;
 
       if (layoutJson) {
+        callouts = calloutsOf(layoutJson);
         sportsShowScoreboard = layoutJson.showScoreboard ?? true;
         sportsScoreboardDate = layoutJson.scoreboardDate ?? null;
         sportsFeaturedFocus = layoutJson.featuredFocus ?? {};
@@ -725,6 +730,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
           editorsChoiceLabel={editorsChoiceLabel}
           groupedArticles={groupedArticles}
           pinnedSpotlightAuthors={pinnedSpotlightAuthors}
+          callouts={callouts}
           keepPlaces={keepPlaces}
           editing={editing}
         />
@@ -745,6 +751,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
           pinnedCollarCity={featuresPinnedCollarCity}
           collarCityImages={featuresCollarCityImages}
           pinnedWide={featuresPinnedWide}
+          callouts={callouts}
           keepPlaces={keepPlaces}
           editing={editing}
         />
@@ -765,6 +772,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
           pinnedFeatured={sportsPinnedFeatured}
           featuredFocus={sportsFeaturedFocus}
           leadTitleOverlay={sportsLeadTitleOverlay}
+          callouts={callouts}
           editing={editing}
         />
       ) : isNews ? (

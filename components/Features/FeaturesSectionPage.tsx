@@ -2,10 +2,12 @@
 
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
+import { WithCallouts } from "@/components/Callout";
 import TransitionLink from "@/components/TransitionLink";
 import { getArticleUrl } from "@/utils/getArticleUrl";
 import type { Article as ComponentArticle } from "@/components/FrontPage/types";
 import { Byline } from "@/components/FrontPage/Byline";
+import type { PlacedCallout } from "@/lib/callouts";
 import { fillColumn } from "@/lib/layoutSlots";
 import { AnimatedLine } from "@/components/Opinion/RainbowDivider";
 
@@ -50,6 +52,7 @@ function FeaturesCard({
   hideDate?: boolean;
 }) {
   return (
+    <WithCallouts story={article} spaced>
     <TransitionLink
       href={getArticleUrl(article)}
       className="group block mb-5"
@@ -92,6 +95,7 @@ function FeaturesCard({
         </p>
       )}
     </TransitionLink>
+    </WithCallouts>
   );
 }
 
@@ -365,6 +369,7 @@ export default function FeaturesSectionPage({
   pinnedCollarCity,
   collarCityImages,
   pinnedWide = [],
+  callouts = [],
   keepPlaces = false,
   editing = false,
 }: {
@@ -383,6 +388,7 @@ export default function FeaturesSectionPage({
   pinnedCollarCity: (ComponentArticle | null)[];
   collarCityImages: boolean[];
   pinnedWide?: (ComponentArticle | null)[];
+  callouts?: PlacedCallout[];
   /** Empty places between pinned stories are filled where they are */
   keepPlaces?: boolean;
   /** The layout is being arranged in Newsroom */
@@ -409,7 +415,7 @@ export default function FeaturesSectionPage({
     pinned: (ComponentArticle | null)[] | undefined,
     slotCount: number,
   ): ComponentArticle[] =>
-    fillColumn(key, pinned ?? [], slotCount, () => autoFillPool[poolRef.idx++] ?? null, { keepPlaces, editing });
+    fillColumn(key, pinned ?? [], slotCount, () => autoFillPool[poolRef.idx++] ?? null, { keepPlaces, editing, callouts });
 
   const poolRef = { idx: 0 };
   const onCampus = fill('onCampus', pinnedOnCampus, 3);
@@ -460,7 +466,7 @@ export default function FeaturesSectionPage({
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:items-baseline text-[15px] sm:text-[17px] lg:justify-start lg:text-[20px]">
           <span className="hidden h-5 w-px shrink-0 self-center bg-[var(--foreground-muted)] lg:block" />
           <TransitionLink
-            href="/features/submit-event"
+            href="/submit?type=event"
             className="font-meta uppercase tracking-[0.04em] text-text-main hover:text-accent transition-colors"
             style={{ fontWeight: 300 }}
           >
@@ -598,7 +604,7 @@ export default function FeaturesSectionPage({
             <p className="font-meta uppercase tracking-[0.04em] text-text-main" style={{ fontSize: 19, fontWeight: 500 }}>
               Have something you want to be{" "}
               <TransitionLink
-                href="/features/submit-event"
+                href="/submit?type=event"
                 className="text-accent hover:underline transition-colors"
               >
                 featured
@@ -631,6 +637,7 @@ export default function FeaturesSectionPage({
 
           {/* Wide article: text left, image right */}
           {wideArticle[0] && (
+            <WithCallouts story={wideArticle[0]}>
             <TransitionLink
               href={getArticleUrl(wideArticle[0])}
               className="group"
@@ -667,6 +674,7 @@ export default function FeaturesSectionPage({
                 </div>
               )}
             </TransitionLink>
+            </WithCallouts>
           )}
         </div>
 

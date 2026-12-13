@@ -14,6 +14,7 @@ import { Article as ComponentArticle } from "@/components/FrontPage/types";
 import { formatArticle } from "@/utils/formatArticle";
 import { getSeo } from "@/lib/getSeo";
 import { emptySlot, inSlot } from "@/lib/layoutSlots";
+import { calloutsOf, withCallouts } from "@/lib/callouts";
 
 export async function homeMetadata(): Promise<Metadata> {
   const seo = await getSeo()
@@ -292,6 +293,11 @@ export default async function HomePage({ draft }: { draft?: HomepageDraft }) {
     );
   }
 
+  // A story with its place, while arranging, and the callouts that stand by it
+  const callouts = calloutsOf(layout.grid);
+  const placed = <T extends ComponentArticle | null | undefined>(article: T, key: string, pinned: boolean): T =>
+    withCallouts(editing ? inSlot(article, key, pinned) : article, key, callouts, editing);
+
   // Determine if we have a grid layout
   const hasGrid = layout.grid && Array.isArray(layout.grid) && layout.grid.length > 0;
   const gridRows = hasGrid ? layout.grid as GridRow[] : [];
@@ -445,7 +451,7 @@ export default async function HomePage({ draft }: { draft?: HomepageDraft }) {
     slots.forEach((slot, i) => {
       if (!slot) return;
       const pinned = Boolean(rawPins[i]) && String(rawPins[i]) === String(slot.id);
-      result.push(editing ? inSlot(slot, `${section}-${i}`, pinned) : slot);
+      result.push(placed(slot, `${section}-${i}`, pinned));
       pageUsedIds.add(String(slot.id));
     });
     return result;
@@ -524,7 +530,7 @@ export default async function HomePage({ draft }: { draft?: HomepageDraft }) {
     const newest = dedupeArticles([...newsArticlesRaw, ...featuresArticlesRaw, ...sportsArticlesRaw, ...opinionArticlesRaw], heroUsedIds);
     const pinnedLead = g.lead ? layoutArticleMap.get(g.lead) ?? null : null;
     const leadArticle = pinnedLead ?? newest.find((a) => a.image) ?? newest[0] ?? null;
-    const lead = editing ? inSlot(leadArticle, 'lead', pinnedLead !== null) : leadArticle;
+    const lead = placed(leadArticle, 'lead', pinnedLead !== null);
     if (lead) {
       const resolve = (ids: (number | null)[] | undefined): ComponentArticle[] =>
         (ids || [])
@@ -555,12 +561,10 @@ export default async function HomePage({ draft }: { draft?: HomepageDraft }) {
       );
       // Left stack: pinned only (all 6 slots are optional — no recent-pool fill).
       const withPlaces = (key: string, stories: ComponentArticle[], pinned: number, most: number) =>
-        !editing
-          ? stories
-          : [
-              ...stories.map((a, i) => inSlot(a, `${key}-${i}`, i < pinned)),
-              ...(stories.length < most ? [emptySlot(`${key}-${stories.length}`)] : []),
-            ];
+        [
+          ...stories.map((a, i) => placed(a, `${key}-${i}`, i < pinned)),
+          ...(editing && stories.length < most ? [emptySlot(`${key}-${stories.length}`)] : []),
+        ];
       const leftStack: ComponentArticle[] = withPlaces('left', leftPinned.slice(0, 6), leftPinned.length, 6);
       // Right features: pinned only (all 5 slots are optional — no recent-pool fill).
       const rightFeatures: ComponentArticle[] = withPlaces('right', rightPinned.slice(0, 5), rightPinned.length, 5);
@@ -658,7 +662,7 @@ export default async function HomePage({ draft }: { draft?: HomepageDraft }) {
   const newest = dedupeArticles([...newsArticlesRaw, ...featuresArticlesRaw, ...sportsArticlesRaw, ...opinionArticlesRaw], heroUsedIds);
   const pinnedLead = getLayoutArticle(layout.mainArticle);
   const leadArticle = pinnedLead ?? newest.find((a) => a.image) ?? newest[0] ?? null;
-  const mainArticle = editing ? inSlot(leadArticle, 'lead', pinnedLead !== null) : leadArticle;
+  const mainArticle = placed(leadArticle, 'lead', pinnedLead !== null);
 
   if (!mainArticle) {
     return (
@@ -699,12 +703,10 @@ export default async function HomePage({ draft }: { draft?: HomepageDraft }) {
     type Story = NonNullable<typeof mainArticle>;
     // While arranging: each story with its place, and one open place at the foot
     const withPlaces = (key: string, stories: Story[], pinned: (Story | null)[]) =>
-      !editing
-        ? stories
-        : [
-            ...stories.map((a, i) => inSlot(a, `${key}-${i}`, pinned.some((p) => p?.id === a.id))),
-            ...(stories.length < ARIES_COLUMN ? [emptySlot(`${key}-${stories.length}`)] : []),
-          ];
+      [
+        ...stories.map((a, i) => placed(a, `${key}-${i}`, pinned.some((p) => p?.id === a.id))),
+        ...(editing && stories.length < ARIES_COLUMN ? [emptySlot(`${key}-${stories.length}`)] : []),
+      ];
     topStories = {
       lead: mainArticle,
       list: [...heroLeft, ...heroRight].filter((article): article is NonNullable<typeof mainArticle> => article !== null),
@@ -721,9 +723,9 @@ export default async function HomePage({ draft }: { draft?: HomepageDraft }) {
         [mainArticle.id, ...heroLeft.filter((article): article is NonNullable<typeof mainArticle> => article !== null).map(a => a.id)],
       ), heroRight),
       ...(editing
-        ? { bottomRow: Array.from({ length: 8 }, (_, i) => (bottomRow[i] ? inSlot(bottomRow[i], `bottom-${i}`, true) : emptySlot(`bottom-${i}`))) }
+        ? { bottomRow: Array.from({ length: 8 }, (_, i) => (bottomRow[i] ? placed(bottomRow[i], `bottom-${i}`, true) : emptySlot(`bottom-${i}`))) }
         : bottomRow.length > 0
-          ? { bottomRow }
+          ? { bottomRow: bottomRow.map((a, i) => placed(a, `bottom-${i}`, true)) }
           : {}),
       leadImportant: !!ariesGrid.leadImportant,
     };

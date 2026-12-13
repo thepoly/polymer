@@ -65,7 +65,8 @@ VALUES
   ('20261203_000000_add_learn_suggestions', 35, NOW(), NOW()),
   ('20261206_000000_learn_suggestion_kinds', 36, NOW(), NOW()),
   ('20261212_000000_add_audit_events', 37, NOW(), NOW()),
-  ('20261213_000000_keep_audit_events', 38, NOW(), NOW())
+  ('20261213_000000_keep_audit_events', 38, NOW(), NOW()),
+  ('20261213_100000_one_submit_form', 39, NOW(), NOW())
 ON CONFLICT DO NOTHING;
 
 -- 20260317: Add opinion_type and image_caption columns
@@ -1716,4 +1717,10 @@ END
 $kept$;
 CREATE OR REPLACE TRIGGER "audit_events_kept" BEFORE UPDATE OR DELETE OR TRUNCATE ON "audit_events"
   FOR EACH STATEMENT EXECUTE FUNCTION "audit_events_kept"();
+
+-- 20261213_100000: one form for everything readers send in: tips, anonymous senders, files
+ALTER TYPE "public"."enum_submissions_opinion_type" ADD VALUE IF NOT EXISTS 'tip';
+ALTER TABLE "submissions" ALTER COLUMN "author_name" DROP NOT NULL;
+ALTER TABLE "submissions" ALTER COLUMN "contact" DROP NOT NULL;
+ALTER TABLE "submissions" ADD COLUMN IF NOT EXISTS "files" jsonb;
 SQL

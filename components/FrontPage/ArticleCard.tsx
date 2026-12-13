@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { WithCallouts } from "@/components/Callout";
 import TransitionLink from "@/components/TransitionLink";
 import { Article } from "./types";
 import { Byline } from "./Byline";
@@ -32,6 +33,7 @@ export const ArticleCard = ({
   /** When true, image appears to the right of the text instead of above */
   imageRight?: boolean;
 }) => (
+  <WithCallouts story={article}>
   <TransitionLink href={getArticleUrl(article)} className={`group block min-w-0${article.isFollytechnic ? ' follytechnic' : ''} ${imageRight && showImage && article.image ? "md:grid md:grid-cols-[minmax(0,1fr)_220px] md:gap-5 md:items-start" : ""}`}>
     {showImage && article.image && !imageRight && (
       <figure
@@ -108,4 +110,5 @@ export const ArticleCard = ({
       </figure>
     )}
   </TransitionLink>
+  </WithCallouts>
 );

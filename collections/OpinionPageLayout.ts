@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { refreshPages } from '../lib/layoutFreshness'
-import { pageAccess } from '../lib/layoutAccess'
+import { layoutAccess } from '../lib/layoutAccess'
 
 const OpinionPageLayout: CollectionConfig = {
   slug: 'opinion-page-layout',
@@ -22,8 +22,8 @@ const OpinionPageLayout: CollectionConfig = {
   },
   access: {
     read: () => true,
-    update: pageAccess('opinion'),
-    create: pageAccess('opinion'),
+    update: layoutAccess,
+    create: layoutAccess,
   },
   hooks: { afterChange: [refreshPages('/opinion')] },
   fields: [

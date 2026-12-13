@@ -8,6 +8,8 @@ import type { Article as ComponentArticle, GameResult, GameTeam } from "@/compon
 import type { SportStandings } from "@/lib/standings";
 import type { SportSchedule } from "@/lib/schedule";
 import { emptySlot, inSlot } from "@/lib/layoutSlots";
+import { withCallouts, type PlacedCallout } from "@/lib/callouts";
+import { WithCallouts } from "@/components/Callout";
 import SportsStandings, { type StandingsTeam } from "./SportsStandings";
 import SportsScoreStrip from "./SportsScoreStrip";
 import SportsFeatured from "./SportsFeatured";
@@ -441,7 +443,7 @@ function SportsHeadlines({ articles }: { articles: ComponentArticle[] }) {
       <div className="divide-y divide-rule">
         {/* Every row: photo left, text right */}
         {articles.map((a) => (
-          <HeadlineRow key={a.id} article={a} />
+          <WithCallouts key={a.id} story={a}><HeadlineRow article={a} /></WithCallouts>
         ))}
       </div>
     </section>
@@ -470,6 +472,7 @@ export interface SportsSectionPageProps {
   featuredFocus: FeaturedFocus;
   /** Lead title overlaps its photo on desktop (default), else sits below it */
   leadTitleOverlay: boolean;
+  callouts?: PlacedCallout[];
   /** The layout is being arranged in Newsroom */
   editing?: boolean;
 }
@@ -490,6 +493,7 @@ export default function SportsSectionPage({
   pinnedFeatured,
   featuredFocus,
   leadTitleOverlay,
+  callouts = [],
   editing = false,
 }: SportsSectionPageProps) {
   // Pinned slots win; empty slots fill from the newest unused stories,
@@ -507,8 +511,8 @@ export default function SportsSectionPage({
   // The pinned story, or the next one; its place is marked while arranging
   const place = (key: string, pinned: ComponentArticle | null | undefined): ComponentArticle | null => {
     const article = pinned ?? take();
-    if (!editing) return article;
-    return article ? inSlot(article, key, Boolean(pinned)) : emptySlot(key, "sports");
+    if (!editing) return withCallouts(article, key, callouts);
+    return article ? withCallouts(inSlot(article, key, Boolean(pinned)), key, callouts, true) : emptySlot(key, "sports");
   };
 
   const lead = place("lead", pinnedLead);
@@ -568,6 +572,7 @@ export default function SportsSectionPage({
             standings, headlines. Desktop keeps the two-column layout. */}
         <div className="flex flex-col gap-8">
           {lead && (
+            <WithCallouts story={lead}>
             <SportsLeadStory
               article={lead}
               showScoreboard={showScoreboard}
@@ -576,9 +581,10 @@ export default function SportsSectionPage({
               titleOverlay={leadTitleOverlay}
               rpiTeam={rpiTeam ?? RPI_FALLBACK}
             />
+            </WithCallouts>
           )}
-          {belowLead && <SportsWideCard article={belowLead} />}
-          {belowLead2 && <SportsWideCard article={belowLead2} flip />}
+          {belowLead && <WithCallouts story={belowLead}><SportsWideCard article={belowLead} /></WithCallouts>}
+          {belowLead2 && <WithCallouts story={belowLead2}><SportsWideCard article={belowLead2} flip /></WithCallouts>}
         </div>
 
         <div className="flex flex-col gap-10 lg:gap-0 lg:border-l lg:border-rule lg:pl-6">

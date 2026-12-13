@@ -28,6 +28,11 @@ const LEFT_OUT = new Set(['layout', 'opinion-page-layout', 'features-page-layout
 const UNSAID = new Set(['id', 'updatedAt', 'createdAt', 'lastModifiedBy', 'plainTitle', 'plainContent', 'latestVersion', 'password', 'hash', 'salt', 'sessions', 'resetPasswordToken', 'resetPasswordExpiration', 'loginAttempts', 'lockUntil', 'apiKey', 'apiKeyIndex', 'enableAPIKey', '_verificationToken', 'sizes', 'thumbnailURL', 'url', 'globalType', 'collection', '_strategy'])
 const LONG = 400
 
+// Nothing in the log can ever be taken out, so what a reader wrote and who they
+// are stay out of it: only that something came, and what was done with it.
+const SENT_IN = new Set(['submissions', 'event-submissions'])
+const SENT_IN_SAID = new Set(['status', 'opinionType'])
+
 type Doc = Record<string, unknown>
 const isDoc = (v: unknown): v is Doc => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -49,7 +54,7 @@ function brief(value: unknown): unknown {
 export function nameOf(doc: Doc | null | undefined): string | null {
   if (!doc) return null
   const full = [doc.firstName, doc.lastName].filter(Boolean).join(' ')
-  const own = full || doc.plainTitle || doc.title || doc.name || doc.path || doc.filename || doc.email
+  const own = full || doc.plainTitle || doc.title || doc.eventName || doc.name || doc.path || doc.filename || doc.email
   return isDoc(own) ? getContentPlainText(own) || null : own ? String(own) : null
 }
 
@@ -86,6 +91,9 @@ export async function record(payload: Payload, event: AuditEvent): Promise<void>
 const viaOf = (req: PayloadRequest) => (req.headers?.get?.('x-newsroom') ? 'newsroom' : null)
 const imported = (req: PayloadRequest) => (req.context as { legacyImport?: boolean } | undefined)?.legacyImport === true
 
+/** A tip is never named by its words. */
+const titleOf = (kind: string, doc: Doc | null | undefined) => (kind === 'submissions' && doc?.opinionType === 'tip' ? 'a tip' : nameOf(doc))
+
 /** What a change to something comes to, in a word. */
 function actionOf(kind: string, operation: string, was: Doc | undefined, now: Doc, what: Record<string, unknown>): string {
   if (operation === 'create') return now._status === 'published' ? 'publish' : 'create'
@@ -121,14 +129,21 @@ function audited(collection: CollectionConfig): CollectionConfig {
             what.password = [null, 'Changed']
             delete req.context.auditPassword
           }
+          if (SENT_IN.has(kind)) {
+            for (const key of Object.keys(what)) {
+              if (SENT_IN_SAID.has(key)) continue
+              if (operation === 'create') delete what[key]
+              else what[key] = [null, 'Changed']
+            }
+          }
           if (Object.keys(what).length === 0) return
-          await record(req.payload, { user: req.user, action: actionOf(kind, operation, previousDoc, doc, what), kind, subject: doc.id, title: nameOf(doc), what, via: viaOf(req) })
+          await record(req.payload, { user: req.user, action: actionOf(kind, operation, previousDoc, doc, what), kind, subject: doc.id, title: titleOf(kind, doc), what, via: viaOf(req) })
         },
       ],
       afterDelete: [
         ...(hooks.afterDelete ?? []),
         async ({ doc, req }) => {
-          await record(req.payload, { user: req.user, action: 'delete', kind, subject: doc?.id, title: nameOf(doc), via: viaOf(req) })
+          await record(req.payload, { user: req.user, action: 'delete', kind, subject: doc?.id, title: titleOf(kind, doc), via: viaOf(req) })
         },
       ],
       ...(collection.auth
@@ -177,7 +192,7 @@ export async function recordRefusal({ error, req, collection }: { error: Error; 
   if (status !== 403 || !req.user || req.method === 'GET') return
   const id = req.routeParams?.id as string | undefined
   const about = collection && id ? await req.payload.findByID({ collection: collection.slug as 'articles', id, depth: 0, disableErrors: true }).catch(() => null) : null
-  await record(req.payload, { user: req.user, action: 'denied', kind: collection?.slug ?? 'website', subject: id, title: nameOf(about as Doc | null), what: { tried: triedOf(req), said: error.message }, via: viaOf(req) })
+  await record(req.payload, { user: req.user, action: 'denied', kind: collection?.slug ?? 'website', subject: id, title: titleOf(collection?.slug ?? '', about as Doc | null), what: { tried: triedOf(req), said: error.message }, via: viaOf(req) })
 }
 
 const FAR = Date.UTC(9999, 0)

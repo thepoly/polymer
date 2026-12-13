@@ -53,3 +53,6 @@ scripts/scraper/
 
 # Local graph editor files (lib/graph/store.ts)
 .graphs/
+
+# files readers sent in, on a desk
+.submissions/

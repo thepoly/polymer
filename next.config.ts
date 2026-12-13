@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   async redirects() {
     return [
+      { source: '/features/submit-event', destination: '/submit?type=event', permanent: false },
       {
         // Payload was at /newsroom until Newsroom (typeset-cloud) took that
         // address; links to anything inside it still go where they did.

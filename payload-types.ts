@@ -752,6 +752,7 @@ export interface Submission {
   id: number;
   title: string;
   opinionType:
+    | 'tip'
     | 'opinion'
     | 'column'
     | 'staff-editorial'
@@ -764,14 +765,23 @@ export interface Submission {
     | 'editors-notebook'
     | 'derby'
     | 'other';
-  authorName: string;
+  authorName?: string | null;
   /**
    * Email, phone, or other preferred method of contact
    */
-  contact: string;
+  contact?: string | null;
   featuredImage?: (number | null) | Media;
   featuredImageCaption?: string | null;
   content: string;
+  files?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   status?: ('new' | 'reviewed' | 'published' | 'rejected') | null;
   updatedAt: string;
   createdAt: string;
@@ -1282,6 +1292,7 @@ export interface SubmissionsSelect<T extends boolean = true> {
   featuredImage?: T;
   featuredImageCaption?: T;
   content?: T;
+  files?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;

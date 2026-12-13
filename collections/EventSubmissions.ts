@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { seniorEditors } from '../lib/submissionAccess'
 
 const EventSubmissions: CollectionConfig = {
   slug: 'event-submissions',
@@ -12,13 +13,9 @@ const EventSubmissions: CollectionConfig = {
     group: 'Content',
   },
   access: {
-    read: ({ req: { user } }) => !!user,
+    read: seniorEditors,
     create: () => true,
-    update: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
+    update: seniorEditors,
     delete: ({ req: { user } }) => {
       if (!user) return false
       const roles = (user as unknown as { roles?: string[] }).roles || []

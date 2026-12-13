@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { WithCallouts } from "@/components/Callout";
 import TransitionLink from "@/components/TransitionLink";
 import { Byline } from "./Byline";
 import { ImageCaption } from "./ImageCaption";
@@ -80,6 +81,7 @@ function CenterLead({
     </div>
   );
   return (
+    <WithCallouts story={article}>
     <TransitionLink
       href={getArticleUrl(article)}
       className={`flex flex-col group cursor-pointer min-w-0${article.isFollytechnic ? " follytechnic" : ""}`}
@@ -96,11 +98,13 @@ function CenterLead({
         </>
       )}
     </TransitionLink>
+    </WithCallouts>
   );
 }
 
 function TextOnlyItem({ article, showSubdeck = true }: { article: Article; showSubdeck?: boolean }) {
   return (
+    <WithCallouts story={article}>
     <TransitionLink
       href={getArticleUrl(article)}
       className={`block group cursor-pointer min-w-0${article.isFollytechnic ? " follytechnic" : ""}`}
@@ -114,11 +118,13 @@ function TextOnlyItem({ article, showSubdeck = true }: { article: Article; showS
         </p>
       )}
     </TransitionLink>
+    </WithCallouts>
   );
 }
 
 function SideFeature({ article, showSubdeck = true }: { article: Article; showSubdeck?: boolean }) {
   return (
+    <WithCallouts story={article}>
     <TransitionLink
       href={getArticleUrl(article)}
       className={`flex flex-col group cursor-pointer min-w-0${article.isFollytechnic ? " follytechnic" : ""}`}
@@ -147,6 +153,7 @@ function SideFeature({ article, showSubdeck = true }: { article: Article; showSu
         )}
       </div>
     </TransitionLink>
+    </WithCallouts>
   );
 }
 
