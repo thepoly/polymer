@@ -2,6 +2,7 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://t.poly.rpi.edu";
+const typesetUrl = process.env.TYPESET_URL || "http://127.0.0.1:3010";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -82,16 +83,27 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      {
-        source: "/ingest/static/:path*",
-        destination: `${posthogHost}/static/:path*`,
-      },
-      {
-        source: "/ingest/:path*",
-        destination: `${posthogHost}/:path*`,
-      },
-    ];
+    return {
+      // The staff handbook is part of typeset-cloud, beside this app on the same
+      // machine. Its pages ask /typeset/api for everything, and that asks who's signed in.
+      beforeFiles: [
+        {
+          source: "/learn/:path*",
+          destination: `${typesetUrl}/typeset/learn/:path*`,
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/ingest/static/:path*",
+          destination: `${posthogHost}/static/:path*`,
+        },
+        {
+          source: "/ingest/:path*",
+          destination: `${posthogHost}/:path*`,
+        },
+      ],
+      fallback: [],
+    };
   },
   images: {
     // Next 16 only serves listed qualities and snaps every other request
