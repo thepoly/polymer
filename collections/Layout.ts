@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { refreshPages } from '../lib/layoutFreshness'
+import { homepageAccess } from '../lib/layoutAccess'
 
 type EditorUser = { roles?: string[]; section?: string }
 
@@ -41,16 +42,8 @@ const Layout: CollectionConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
-    create: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
+    update: homepageAccess,
+    create: homepageAccess,
   },
   hooks: {
     // News leads with the homepage's own News stories
