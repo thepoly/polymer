@@ -54,6 +54,7 @@ import * as migration_20261112_000000_add_user_portfolio from './20261112_000000
 import * as migration_20261119_000000_add_redirects from './20261119_000000_add_redirects'
 import * as migration_20261203_000000_add_learn_suggestions from './20261203_000000_add_learn_suggestions'
 import * as migration_20261206_000000_learn_suggestion_kinds from './20261206_000000_learn_suggestion_kinds'
+import * as migration_20261212_000000_add_audit_events from './20261212_000000_add_audit_events'
 
 export const migrations = [
   {
@@ -335,5 +336,10 @@ export const migrations = [
     up: migration_20261206_000000_learn_suggestion_kinds.up,
     down: migration_20261206_000000_learn_suggestion_kinds.down,
     name: '20261206_000000_learn_suggestion_kinds',
+  },
+  {
+    up: migration_20261212_000000_add_audit_events.up,
+    down: migration_20261212_000000_add_audit_events.down,
+    name: '20261212_000000_add_audit_events',
   },
 ];

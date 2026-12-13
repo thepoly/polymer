@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { record } from '@/lib/audit'
 
 /** The signed-in staff member, or null. The graph editor is for anyone with a newsroom login. */
 export async function graphUser(req: Request) {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: req.headers })
   return user ?? null
+}
+
+/** Puts a change to a graph, or to the colors they share, in the audit log. */
+export async function recordGraph(user: unknown, action: string, name: string, what?: Record<string, [unknown, unknown]>) {
+  await record(await getPayload({ config }), { user, action, kind: name === 'settings' ? 'setting' : 'graph', subject: name, title: name === 'settings' ? 'Graph Colors' : name, what })
 }
 
 export const unauthorized = () => NextResponse.json({ error: 'Sign in to the newsroom first.' }, { status: 401 })

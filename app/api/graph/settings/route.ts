@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { graphUser, unauthorized, jsonBody, failure } from '@/lib/graph/auth'
+import { graphUser, unauthorized, recordGraph, jsonBody, failure } from '@/lib/graph/auth'
 import { readSettings, writeSettings } from '@/lib/graph/store'
 import { resolveColors } from '@/lib/graph/palette.js'
 
@@ -20,11 +20,15 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  if (!(await graphUser(req))) return unauthorized()
+  const user = await graphUser(req)
+  if (!user) return unauthorized()
   try {
     const body = await jsonBody(req)
     try {
-      return payload(writeSettings(body.settings))
+      const was = JSON.stringify(readSettings())
+      const now = writeSettings(body.settings)
+      if (JSON.stringify(now) !== was) await recordGraph(user, 'change', 'settings', { settings: [was.slice(0, 400), JSON.stringify(now).slice(0, 400)] })
+      return payload(now)
     } catch (err) {
       // A name or color that doesn't pass: say which, rather than a bare failure.
       return NextResponse.json({ error: (err as Error).message }, { status: 400 })

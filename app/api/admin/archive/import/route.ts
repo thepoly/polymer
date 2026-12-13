@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
+import { record } from '@/lib/audit'
 import { importArchive, importArchiveFromServerPath } from '@/lib/payloadArchive'
 
 export const runtime = 'nodejs'
@@ -62,6 +63,8 @@ export async function POST(request: Request) {
 
       manifest = await importArchive(Buffer.from(await archive.arrayBuffer()))
     }
+
+    await record(await getPayload({ config: configPromise }), { user, action: 'import', kind: 'archive', title: manifest.exportedAt })
 
     return NextResponse.json({
       ok: true,

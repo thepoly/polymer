@@ -162,3 +162,10 @@ Defined inline in `payload.config.ts` and reused by both `articles` and
 The `media` upload feature also injects two extra fields on the embedded
 upload reference: `caption` (per-use caption) and `credit` (per-use
 photographer override).
+
+## Audit log
+
+`audit_events` is a plain table, not a Payload collection, so no screen or API can edit it. `lib/audit.ts` puts hooks on
+every collection and global in `payload.config.ts` and writes down who changed what, with the value before and after.
+Passwords, tokens and session data are never recorded. `GET /api/audit` (admins and senior editors) gives it to Newsroom,
+which shows it with its own half. Page layouts aren't recorded yet.

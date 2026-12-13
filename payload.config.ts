@@ -89,6 +89,7 @@ import Theme from './collections/Theme.ts'
 import DeviceTokens from './collections/DeviceTokens.ts'
 import Redirects from './collections/Redirects.ts'
 import LearnSuggestions from './collections/LearnSuggestions.ts'
+import { recordRefusal, withAudit } from './lib/audit.ts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -121,8 +122,12 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Logos, Articles, LiveArticles, JobTitles, Layout, OpinionPageLayout, FeaturesPageLayout, SportsPageLayout, Schools, StaffPageLayout, Submissions, EventSubmissions, DeviceTokens, Redirects, LearnSuggestions],
-  globals: [Theme, Seo],
+  // Everything in these lists is in the audit log (lib/audit.ts).
+  ...withAudit({
+    collections: [Users, Media, Logos, Articles, LiveArticles, JobTitles, Layout, OpinionPageLayout, FeaturesPageLayout, SportsPageLayout, Schools, StaffPageLayout, Submissions, EventSubmissions, DeviceTokens, Redirects, LearnSuggestions],
+    globals: [Theme, Seo],
+  }),
+  hooks: { afterError: [recordRefusal] },
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures,
@@ -168,6 +173,8 @@ export default buildConfig({
   },
   db: postgresAdapter({
     push: process.env.NODE_ENV === 'development' && process.env.PAYLOAD_DISABLE_PUSH !== '1',
+    // The audit log's table isn't one of Payload's, so a push leaves it alone.
+    tablesFilter: ['*', '!audit_events'],
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
