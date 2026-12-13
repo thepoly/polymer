@@ -42,6 +42,8 @@ export interface Article {
   /** Absolute URL for legacy articles that live on an external domain */
   externalUrl?: string;
   isFollytechnic?: boolean | null;
+  /** Its place on a page being arranged (lib/layoutSlots); never set for readers */
+  slot?: string;
   /** Authors in byline order; href is the staff profile, null for write-ins */
   authorLinks?: { name: string; href: string | null }[];
   sport?: string | null;

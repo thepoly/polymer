@@ -15,6 +15,7 @@ import RainbowDivider, { AnimatedLine } from "./RainbowDivider";
 import type { Article as ComponentArticle } from "@/components/FrontPage/types";
 import type { Article as PayloadArticle, User, Media } from "@/payload-types";
 import { Byline } from "@/components/FrontPage/Byline";
+import { fillColumn } from "@/lib/layoutSlots";
 
 function isPopulatedUser(author: number | User): author is User {
   return typeof author !== "number" && "firstName" in author;
@@ -79,13 +80,15 @@ export default function OpinionSectionPage({
   editorsChoiceLabel,
   groupedArticles,
   pinnedSpotlightAuthors,
+  keepPlaces = false,
+  editing = false,
 }: {
   title: string;
   articles: ComponentArticle[];
   rawArticles: PayloadArticle[];
-  pinnedCol1: ComponentArticle[];
-  pinnedCol2: ComponentArticle[];
-  pinnedCol3: ComponentArticle[];
+  pinnedCol1: (ComponentArticle | null)[];
+  pinnedCol2: (ComponentArticle | null)[];
+  pinnedCol3: (ComponentArticle | null)[];
   col1Images?: boolean[];
   col2Images?: boolean[];
   col3Images?: boolean[];
@@ -93,6 +96,10 @@ export default function OpinionSectionPage({
   editorsChoiceLabel: string;
   groupedArticles: Record<string, ComponentArticle[]>;
   pinnedSpotlightAuthors?: SpotlightAuthor[];
+  /** Empty places between pinned stories are filled where they are */
+  keepPlaces?: boolean;
+  /** The layout is being arranged in Newsroom */
+  editing?: boolean;
 }) {
   const spotlightAuthors = useMemo(() => {
     const authorMap = new Map<
@@ -154,7 +161,7 @@ export default function OpinionSectionPage({
   const pinnedIds = useMemo(() => {
     const ids = new Set<string>();
     for (const a of [...pinnedCol1, ...pinnedCol2, ...pinnedCol3, ...editorsChoiceArticles]) {
-      ids.add(String(a.id));
+      if (a) ids.add(String(a.id));
     }
     return ids;
   }, [pinnedCol1, pinnedCol2, pinnedCol3, editorsChoiceArticles]);
@@ -168,23 +175,22 @@ export default function OpinionSectionPage({
   // Fill each column: pinned first, then auto-fill to reach slot count
   // Slot count = max(default, pinned articles, image array length)
   const { col1, col2, col3 } = useMemo(() => {
-    const fillColumn = (pinned: ComponentArticle[], slotCount: number, ref: { idx: number }): ComponentArticle[] => {
-      const result: ComponentArticle[] = [...pinned];
-      while (result.length < slotCount && ref.idx < autoFillPool.length) {
-        result.push(autoFillPool[ref.idx++]);
-      }
-      return result;
-    };
-    const ref = { idx: 0 };
-    const col1Slots = Math.max(5, pinnedCol1.length, col1Images.length);
-    const col2Slots = Math.max(4, pinnedCol2.length, col2Images.length);
-    const col3Slots = Math.max(4, pinnedCol3.length, col3Images.length);
+    let at = 0;
+    const next = () => autoFillPool[at++] ?? null;
+    const fill = (key: string, pinned: (ComponentArticle | null)[], least: number, images: boolean[]) =>
+      fillColumn(
+        key,
+        pinned,
+        Math.max(least, pinned.filter((a) => a !== null).length, images.length),
+        next,
+        { keepPlaces, editing },
+      );
     return {
-      col1: fillColumn(pinnedCol1, col1Slots, ref),
-      col2: fillColumn(pinnedCol2, col2Slots, ref),
-      col3: fillColumn(pinnedCol3, col3Slots, ref),
+      col1: fill('column1', pinnedCol1, 5, col1Images),
+      col2: fill('column2', pinnedCol2, 4, col2Images),
+      col3: fill('column3', pinnedCol3, 4, col3Images),
     };
-  }, [pinnedCol1, pinnedCol2, pinnedCol3, autoFillPool, col1Images.length, col2Images.length, col3Images.length]);
+  }, [pinnedCol1, pinnedCol2, pinnedCol3, autoFillPool, col1Images, col2Images, col3Images, keepPlaces, editing]);
 
   const hasSpotlightAuthors =
     spotlightAuthors.length > 0 ||

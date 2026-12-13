@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { refreshPages } from '../lib/layoutFreshness'
 
 type EditorUser = { roles?: string[]; section?: string }
 
@@ -52,6 +53,8 @@ const Layout: CollectionConfig = {
     },
   },
   hooks: {
+    // News leads with the homepage's own News stories
+    afterChange: [refreshPages('/', '/news')],
     beforeChange: [
       ({ data, originalDoc, req }) => {
         const u = req.user as unknown as EditorUser

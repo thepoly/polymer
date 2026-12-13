@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { refreshPages } from '../lib/layoutFreshness'
 
 const OpinionPageLayout: CollectionConfig = {
   slug: 'opinion-page-layout',
@@ -31,6 +32,7 @@ const OpinionPageLayout: CollectionConfig = {
       return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
     },
   },
+  hooks: { afterChange: [refreshPages('/opinion')] },
   fields: [
     {
       name: 'name',

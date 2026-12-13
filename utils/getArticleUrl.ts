@@ -3,9 +3,12 @@ type ArticleLike = {
   slug?: string | null;
   publishedDate?: string | null;
   createdAt?: string;
+  /** Set only while a layout is being arranged; see lib/layoutSlots */
+  slot?: string;
 }
 
-export const getArticleUrl = (article: ArticleLike) => {
+export const getArticleUrl = (article: ArticleLike): string => {
+  if (article.slot) return `${getArticleUrl({ ...article, slot: undefined })}#slot:${article.slot}`.replace(/^##/, '#');
   const dateStr = article.publishedDate || article.createdAt;
   if (!dateStr || !article.slug || article.slug === '#') return '#';
 
