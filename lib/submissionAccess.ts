@@ -1,14 +1,8 @@
-import type { Access, Field, FieldAccess } from 'payload'
+import type { Access } from 'payload'
 
 type Person = { roles?: string[] | null; retired?: boolean | null } | null | undefined
 
-/** Anyone with an account who hasn't left. */
-export const isActive = (user: Person): boolean => Boolean(user && !user.retired)
-export const isEditor = (user: Person): boolean => isActive(user) && Boolean(user?.roles?.some((role) => ['admin', 'eic', 'editor'].includes(role)))
+export const isSeniorEditor = (user: Person): boolean => Boolean(user && !user.retired && user.roles?.some((role) => role === 'admin' || role === 'eic'))
 
-export const activeStaff: Access = ({ req }) => isActive(req.user as Person)
-const editorsField: FieldAccess = ({ req }) => isEditor(req.user as Person)
-
-/** Everyone works through what readers send in, so anyone may set its status; only editors change what the reader wrote. */
-export const onlyEditorsButStatus = (fields: Field[]): Field[] =>
-  fields.map((field) => ('name' in field && field.name !== 'status' ? ({ ...field, access: { update: editorsField } } as Field) : field))
+/** What readers send in, some of it in confidence, is for the senior editors alone. */
+export const seniorEditors: Access = ({ req }) => isSeniorEditor(req.user as Person)
