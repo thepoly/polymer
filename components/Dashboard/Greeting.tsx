@@ -9,7 +9,7 @@ export const Greeting = ({ user }: { user: User | null | undefined }) => {
   
   // Get the highest role to show as status
   const roles = user?.roles || []
-  const status = roles.includes('admin') ? 'Admin' 
+  const status = roles.includes('admin') ? 'Administrator' 
                : roles.includes('eic') ? 'Senior Editor'
                : roles.includes('editor') ? 'Section Editor'
                : 'Writer'
