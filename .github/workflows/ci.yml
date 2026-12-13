@@ -7,9 +7,46 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  # On main, looks for a pull request run that already passed on exactly these
+  # files. Only then is validate skipped; if anything differs, or this can't
+  # tell, everything runs again. It must never fail, or the site won't deploy.
+  already-checked:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - name: Look for a Passing Run on the Same Files
+        id: look
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REPO_ID: ${{ github.repository_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          tree="$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha)"
+          runs="$(gh api "repos/$REPO/actions/artifacts?name=checked-$tree&per_page=20" \
+            --jq ".artifacts[] | select(.expired == false and .workflow_run.head_repository_id == $REPO_ID) | .workflow_run.id")"
+          for run in $runs; do
+            result="$(gh api "repos/$REPO/actions/runs/$run" --jq '[.path, .event, .conclusion] | join(" ")')"
+            if [ "$result" = ".github/workflows/ci.yml pull_request success" ]; then
+              echo "Run $run already passed on these files ($tree)."
+              echo "passed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No passing run on these files ($tree)."
+
   validate:
+    needs: already-checked
+    if: ${{ !cancelled() && needs.already-checked.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
@@ -68,3 +105,21 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      # Names the exact files that passed, so the same files aren't checked
+      # again once they're merged.
+      - name: Record What Passed
+        if: github.event_name == 'pull_request'
+        id: record
+        run: |
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          git rev-parse HEAD > "$RUNNER_TEMP/checked.txt"
+
+      - name: Save What Passed
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: checked-${{ steps.record.outputs.tree }}
+          path: ${{ runner.temp }}/checked.txt
+          retention-days: 30
