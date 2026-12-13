@@ -72,8 +72,8 @@ Globals:
 
 Role access (`articles`):
 
-- update: `admin`, `eic`; `editor` is constrained to their assigned `section`
-- create: `admin`, `eic`, `editor`
+- update: `admin`, `eic` (shown as "Senior Board"); everyone signed in for articles that aren't published; `editor` also for published ones in their assigned `section`
+- create: everyone signed in, as a draft; only `admin`, `eic` and `editor` can publish
 - delete: `admin`
 - anonymous read: published only
 

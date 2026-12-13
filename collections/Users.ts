@@ -156,7 +156,8 @@ export const Users: CollectionConfig = {
       defaultValue: ['writer'],
       options: [
         { label: 'Admin', value: 'admin' },
-        { label: 'Editor in Chief', value: 'eic' },
+        // Called `eic` from when it was the editor in chief's alone.
+        { label: 'Senior Board', value: 'eic' },
         { label: 'Section Editor', value: 'editor' },
         { label: 'Writer', value: 'writer' },
       ],

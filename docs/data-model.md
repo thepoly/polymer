@@ -24,8 +24,8 @@ The main news/sports/features/opinion content type.
   - `afterChange`: emits the `article_published` PostHog event on first
     publish and triggers a breaking-news push if `breakingNews=true`.
 - **Access** (see `access` block in the file):
-  - `update`: `admin`, `eic` always; `editor` only for articles in their assigned section
-  - `create`: `admin`, `eic`, `editor`
+  - `update`: `admin`, `eic` (shown as "Senior Board") always; everyone signed in while an article isn't published; `editor` also for published articles in their assigned section
+  - `create`: everyone signed in, as a draft; only `admin`, `eic` and `editor` can publish
   - `delete`: `admin`
   - `read`: published only for anonymous; full access for any logged-in user
 

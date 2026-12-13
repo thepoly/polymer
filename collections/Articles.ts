@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 import { APIError } from 'payload'
 import { lexicalEditor, BoldFeature, ItalicFeature } from '@payloadcms/richtext-lexical'
 import { getPostHogClient } from '../lib/posthog-server'
@@ -26,8 +26,12 @@ const Articles: CollectionConfig = {
       const u = user as unknown as { roles?: string[]; section?: string }
       const roles = u.roles || []
       if (roles.some((role: string) => ['admin', 'eic'].includes(role))) return true
-      if (roles.includes('editor') && u.section) return { section: { equals: u.section } }
-      return false
+      // Everyone on the staff can work on what isn't published, which is how
+      // Newsroom sends drafts here. A section editor can also change what is
+      // published in their section.
+      const unpublished: Where = { _status: { not_equals: 'published' } }
+      if (roles.includes('editor') && u.section) return { or: [unpublished, { section: { equals: u.section } }] }
+      return unpublished
     },
     // Anonymous readers can only see published articles. Authenticated staff keep full access
     // so the admin UI and editorial workflows can still inspect drafts.
@@ -39,11 +43,8 @@ const Articles: CollectionConfig = {
         },
       }
     },
-    create: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user)?.roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
+    // A draft, that is. Who may publish one is settled in beforeChange.
+    create: ({ req: { user } }) => Boolean(user),
     delete: ({ req: { user } }) => {
       if (!user) return false
       const roles = (user)?.roles || []
@@ -107,6 +108,15 @@ const Articles: CollectionConfig = {
       },
     ],
     beforeChange: [
+      // Everyone can make drafts; publishing takes a role that had it before.
+      // Scripts and imports act for nobody and aren't asked.
+      ({ data, req }) => {
+        const roles = (req.user as { roles?: string[] } | null)?.roles ?? []
+        if (req.user && data._status === 'published' && !roles.some((role) => ['admin', 'eic', 'editor'].includes(role))) {
+          throw new APIError('Only the Senior Board and section editors can publish.', 403)
+        }
+        return data
+      },
       /**
        * Photo features only: refuse to publish until the lead image has a
        * focal point.
