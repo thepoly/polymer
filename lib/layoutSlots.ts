@@ -1,4 +1,5 @@
 import type { Article } from '@/components/FrontPage/types';
+import { withCallouts, type PlacedCallout } from '@/lib/callouts';
 
 /**
  * Where a story sits on a page whose layout is being arranged.
@@ -37,14 +38,14 @@ export function fillColumn(
   pinned: (Article | null)[],
   count: number,
   next: () => Article | null,
-  { keepPlaces = false, editing = false }: { keepPlaces?: boolean; editing?: boolean } = {},
+  { keepPlaces = false, editing = false, callouts = [] }: { keepPlaces?: boolean; editing?: boolean; callouts?: PlacedCallout[] } = {},
 ): Article[] {
   const held = keepPlaces ? pinned : pinned.filter((a) => a !== null);
   const result: Article[] = [];
   for (let i = 0; i < Math.max(count, held.length); i++) {
     const own = held[i] ?? null;
     const article = own ?? next();
-    if (article) result.push(editing ? inSlot(article, `${key}-${i}`, own !== null) : article);
+    if (article) result.push(withCallouts(editing ? inSlot(article, `${key}-${i}`, own !== null) : article, `${key}-${i}`, callouts, editing));
     else if (editing) result.push(emptySlot(`${key}-${i}`));
   }
   return result;

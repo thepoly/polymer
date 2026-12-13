@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { refreshPages } from '../lib/layoutFreshness'
-import { pageAccess } from '../lib/layoutAccess'
+import { layoutAccess } from '../lib/layoutAccess'
 
 const FeaturesPageLayout: CollectionConfig = {
   slug: 'features-page-layout',
@@ -22,8 +22,8 @@ const FeaturesPageLayout: CollectionConfig = {
   },
   access: {
     read: () => true,
-    update: pageAccess('features'),
-    create: pageAccess('features'),
+    update: layoutAccess,
+    create: layoutAccess,
   },
   hooks: { afterChange: [refreshPages('/features')] },
   fields: [

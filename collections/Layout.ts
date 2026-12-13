@@ -1,8 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { refreshPages } from '../lib/layoutFreshness'
-import { homepageAccess } from '../lib/layoutAccess'
-
-type EditorUser = { roles?: string[]; section?: string }
+import { layoutAccess } from '../lib/layoutAccess'
 
 /**
  * Homepage layout collection.
@@ -42,34 +40,18 @@ const Layout: CollectionConfig = {
   },
   access: {
     read: () => true,
-    update: homepageAccess,
-    create: homepageAccess,
+    update: layoutAccess,
+    create: layoutAccess,
   },
   hooks: {
     // News leads with the homepage's own News stories
     afterChange: [refreshPages('/', '/news')],
     beforeChange: [
-      ({ data, originalDoc, req }) => {
-        const u = req.user as unknown as EditorUser
+      ({ data, req }) => {
         // Record who last modified this layout. Written on every save so each
         // version row captures the editor.
         if (req?.user?.id && data) {
           data.lastModifiedBy = req.user.id
-        }
-        if (!u) return data
-        if (u.roles?.some((r: string) => ['admin', 'eic'].includes(r))) return data
-        if (u.roles?.includes('editor') && u.section) {
-          // Editor may only modify their own section within sectionLayouts
-          return {
-            ...originalDoc,
-            sectionLayouts: {
-              ...(originalDoc?.sectionLayouts ?? {}),
-              [u.section]: data?.sectionLayouts?.[u.section],
-              // Preserve the just-set lastModifiedBy through the narrowing above.
-              ...(req?.user?.id ? {} : {}),
-            },
-            lastModifiedBy: req?.user?.id ?? originalDoc?.lastModifiedBy ?? null,
-          }
         }
         return data
       },

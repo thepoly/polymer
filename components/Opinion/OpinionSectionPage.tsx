@@ -3,6 +3,7 @@ import { extractTextFromLexical, renderLexicalHeadline } from '@/utils/formatArt
 
 import React, { useMemo } from "react";
 import Image from "next/image";
+import { WithCallouts } from "@/components/Callout";
 import TransitionLink from "@/components/TransitionLink";
 import { getArticleUrl } from "@/utils/getArticleUrl";
 import { opinionTypeLabels } from "./opinionTypeLabels";
@@ -16,6 +17,7 @@ import type { Article as ComponentArticle } from "@/components/FrontPage/types";
 import type { Article as PayloadArticle, User, Media } from "@/payload-types";
 import { Byline } from "@/components/FrontPage/Byline";
 import { fillColumn } from "@/lib/layoutSlots";
+import type { PlacedCallout } from "@/lib/callouts";
 
 function isPopulatedUser(author: number | User): author is User {
   return typeof author !== "number" && "firstName" in author;
@@ -28,6 +30,7 @@ function OpinionCard({ article, withImage = false, priority = false }: { article
     opinionTypeLabels[article.opinionType || "opinion"] || "Opinion";
 
   return (
+    <WithCallouts story={article} spaced>
     <TransitionLink
       href={getArticleUrl(article)}
       className="group block mb-8"
@@ -61,8 +64,11 @@ function OpinionCard({ article, withImage = false, priority = false }: { article
         </p>
       )}
     </TransitionLink>
+    </WithCallouts>
   );
 }
+
+const NONE: PlacedCallout[] = [];
 
 /* ── Main Page ── */
 
@@ -80,6 +86,7 @@ export default function OpinionSectionPage({
   editorsChoiceLabel,
   groupedArticles,
   pinnedSpotlightAuthors,
+  callouts = NONE,
   keepPlaces = false,
   editing = false,
 }: {
@@ -96,6 +103,7 @@ export default function OpinionSectionPage({
   editorsChoiceLabel: string;
   groupedArticles: Record<string, ComponentArticle[]>;
   pinnedSpotlightAuthors?: SpotlightAuthor[];
+  callouts?: PlacedCallout[];
   /** Empty places between pinned stories are filled where they are */
   keepPlaces?: boolean;
   /** The layout is being arranged in Newsroom */
@@ -183,14 +191,14 @@ export default function OpinionSectionPage({
         pinned,
         Math.max(least, pinned.filter((a) => a !== null).length, images.length),
         next,
-        { keepPlaces, editing },
+        { keepPlaces, editing, callouts },
       );
     return {
       col1: fill('column1', pinnedCol1, 5, col1Images),
       col2: fill('column2', pinnedCol2, 4, col2Images),
       col3: fill('column3', pinnedCol3, 4, col3Images),
     };
-  }, [pinnedCol1, pinnedCol2, pinnedCol3, autoFillPool, col1Images, col2Images, col3Images, keepPlaces, editing]);
+  }, [pinnedCol1, pinnedCol2, pinnedCol3, autoFillPool, col1Images, col2Images, col3Images, keepPlaces, editing, callouts]);
 
   const hasSpotlightAuthors =
     spotlightAuthors.length > 0 ||
@@ -276,7 +284,7 @@ export default function OpinionSectionPage({
             <p className="font-copy text-[19px] leading-[1.5] text-text-main">
               Interested in being a guest writer?{" "}
               <TransitionLink
-                href="/submit"
+                href="/submit?type=opinion"
                 className="text-accent hover:underline transition-colors"
               >
                 Learn more.

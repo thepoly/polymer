@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import React from 'react';
 import Header from '@/components/Header';
 
@@ -45,7 +46,7 @@ export default async function Contact() {
                     {"Editorial and Article Submissions"}
             </h1>
             <p className="leading-8">
-                Please see <a href="https://poly.rpi.edu/submit/">our Submit page</a> for information on submitting letters to the editor or other articles.
+                Please see <Link href="/submit">our Submit page</Link> for information on submitting letters to the editor or other articles.
             </p>
         </div>
       </div>

@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   async redirects() {
     return [
+      { source: '/features/submit-event', destination: '/submit?type=event', permanent: false },
       {
         source: '/admin/:path*',
         destination: '/newsroom/:path*',

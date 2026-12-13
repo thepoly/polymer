@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { WithCallouts } from "@/components/Callout";
 import TransitionLink from '@/components/TransitionLink';
 import { Article } from './types';
 import { Byline } from './Byline';
@@ -29,6 +30,7 @@ export const LeadArticle = ({
 }) => {
     const caption = article.imageCaption;
     return (
+        <WithCallouts story={article}>
         <TransitionLink href={getArticleUrl(article)} className={`flex h-full flex-col group cursor-pointer min-w-0${article.isFollytechnic ? ' follytechnic' : ''}`}>
             <div
                 data-header-anchor="text"
@@ -92,5 +94,6 @@ export const LeadArticle = ({
                 </figure>
             )}
         </TransitionLink>
+        </WithCallouts>
     );
 };
