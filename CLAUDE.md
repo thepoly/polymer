@@ -132,6 +132,8 @@ Runs on PRs + pushes to `main`:
 5. `pnpm typecheck`
 6. `pnpm build`
 
+A push to `main` skips these when a pull request run already passed on exactly the same files (`already-checked`), and the deploy starts straight away.
+
 Playwright is not part of the current CI runtime path.
 
 ## Production Deployment (Arch Linux)
