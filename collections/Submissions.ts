@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { activeStaff, onlyEditorsButStatus } from '../lib/submissionAccess'
 
 const Submissions: CollectionConfig = {
   slug: 'submissions',
@@ -12,20 +13,16 @@ const Submissions: CollectionConfig = {
     group: 'Content',
   },
   access: {
-    read: ({ req: { user } }) => !!user,
+    read: activeStaff,
     create: () => true,
-    update: ({ req: { user } }) => {
-      if (!user) return false
-      const roles = (user as unknown as { roles?: string[] }).roles || []
-      return roles.some((role: string) => ['admin', 'eic', 'editor'].includes(role))
-    },
+    update: activeStaff,
     delete: ({ req: { user } }) => {
       if (!user) return false
       const roles = (user as unknown as { roles?: string[] }).roles || []
       return roles.includes('admin')
     },
   },
-  fields: [
+  fields: onlyEditorsButStatus([
     {
       name: 'title',
       type: 'text',
@@ -98,7 +95,7 @@ const Submissions: CollectionConfig = {
         position: 'sidebar',
       },
     },
-  ],
+  ]),
 }
 
 export default Submissions
