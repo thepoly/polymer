@@ -57,6 +57,7 @@ import * as migration_20261206_000000_learn_suggestion_kinds from './20261206_00
 import * as migration_20261212_000000_add_audit_events from './20261212_000000_add_audit_events'
 import * as migration_20261213_000000_keep_audit_events from './20261213_000000_keep_audit_events'
 import * as migration_20261213_100000_one_submit_form from './20261213_100000_one_submit_form';
+import * as migration_20261213_200000_reset_password_requested_at from './20261213_200000_reset_password_requested_at';
 
 export const migrations = [
   {
@@ -353,5 +354,10 @@ export const migrations = [
     up: migration_20261213_100000_one_submit_form.up,
     down: migration_20261213_100000_one_submit_form.down,
     name: '20261213_100000_one_submit_form',
+  },
+  {
+    up: migration_20261213_200000_reset_password_requested_at.up,
+    down: migration_20261213_200000_reset_password_requested_at.down,
+    name: '20261213_200000_reset_password_requested_at',
   },
 ];
