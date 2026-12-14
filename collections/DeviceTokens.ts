@@ -15,7 +15,8 @@ const DeviceTokens: CollectionConfig = {
       const u = user as unknown as UserWithRoles
       return Boolean(u?.roles?.includes('admin'))
     },
-    create: () => true,
+    // Only through the site's own form or app route, which count how many come.
+    create: () => false,
     update: () => false,
     delete: ({ req: { user } }) => {
       const u = user as unknown as UserWithRoles

@@ -11,8 +11,7 @@ unions two sources:
    published rows are visible to anonymous callers (`access.read`).
 2. **Legacy archive** — the read-only Wagtail-era Postgres referenced by
    `LEGACY_DATABASE_URI`. Helpers live in
-   [`lib/archive.ts`](../lib/archive.ts) and
-   [`lib/payloadArchive.ts`](../lib/payloadArchive.ts).
+   [`lib/archive.ts`](../lib/archive.ts).
 
 If `LEGACY_DATABASE_URI` is unset, the legacy half of the query becomes
 an empty result set; the current-content half still works.
@@ -126,7 +125,7 @@ Frontend routes:
    `formatArticle` ([`utils/formatArticle.ts`](../utils/formatArticle.ts))
    and the result type in `components/FrontPage/types.ts`.
 4. If the field exists in the legacy archive too, mirror the change in
-   `lib/archive.ts` / `lib/payloadArchive.ts`.
+   `lib/archive.ts`.
 
 ## Performance notes
 

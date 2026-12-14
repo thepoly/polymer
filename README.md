@@ -195,7 +195,6 @@ Open `http://localhost:3000` for the public site and `http://localhost:3000/admi
 - `POST /api/push/register` — Android FCM token registration
 - `POST /api/push/send` — internal breaking-news fan-out (requires `x-internal-secret`)
 - `POST /api/inline-edit` — admin inline-editing handler
-- `POST /api/admin/archive` — admin archive utilities
 - `POST /api/newsroom/admin-move-notice` — newsroom move-notice flow
 
 ## Testing

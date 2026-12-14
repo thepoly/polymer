@@ -14,7 +14,8 @@ const EventSubmissions: CollectionConfig = {
   },
   access: {
     read: seniorEditors,
-    create: () => true,
+    // Only through the site's own form or app route, which count how many come.
+    create: () => false,
     update: seniorEditors,
     delete: ({ req: { user } }) => {
       if (!user) return false

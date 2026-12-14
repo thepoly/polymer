@@ -4,6 +4,7 @@ import config from "@/payload.config";
 import { Pool } from "pg";
 import { sanitizeSearchQuery } from "@/utils/search";
 import { checkRateLimit } from "@/utils/rateLimit";
+import { clientIp } from "@/utils/clientIp";
 
 const SPELLCHECK_RATE_LIMIT = 12;
 const SPELLCHECK_RATE_LIMIT_WINDOW_MS = 10_000;
@@ -114,7 +115,7 @@ function correctWord(word: string, corpus: Map<string, number>): string {
 }
 
 export async function GET(request: NextRequest) {
-  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwardedFor = clientIp(request.headers);
   const rateLimitKey = `spellcheck:${forwardedFor || "anonymous"}`;
   const rateLimit = checkRateLimit(
     rateLimitKey,

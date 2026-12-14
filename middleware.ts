@@ -77,6 +77,13 @@ const WP_LEGACY_SHORTLINKS: Record<string, string> = {
 const CACHE_TTL_MS = 60_000
 
 type RedirectEntry = { to: string | null; expiresAt: number }
+/** A crawler trying made-up addresses would otherwise fill these for good. */
+const MOST_KEPT = 5_000
+function keep<T>(cache: Map<string, T>, key: string, value: T) {
+  if (cache.size >= MOST_KEPT && !cache.has(key)) cache.delete(cache.keys().next().value as string)
+  cache.set(key, value)
+}
+
 const legacyRedirectCache = new Map<string, RedirectEntry>()
 const previousSlugRedirectCache = new Map<string, RedirectEntry>()
 const shortlinkRedirectCache = new Map<string, RedirectEntry>()
@@ -103,7 +110,7 @@ async function lookupShortlinkRedirect(code: string): Promise<string | null> {
     )
     to = r.rows[0]?.target_url ?? null
   }
-  shortlinkRedirectCache.set(code, { to, expiresAt: now + CACHE_TTL_MS })
+  keep(shortlinkRedirectCache, code, { to, expiresAt: now + CACHE_TTL_MS })
   return to
 }
 
@@ -134,7 +141,7 @@ async function isArticleGone(section: string, slug: string): Promise<boolean> {
 
   const article = result.docs[0] as ({ _status?: string } | undefined)
   const gone = Boolean(article && article._status !== 'published')
-  goneCache.set(key, { gone, expiresAt: now + CACHE_TTL_MS })
+  keep(goneCache, key, { gone, expiresAt: now + CACHE_TTL_MS })
   return gone
 }
 
@@ -154,6 +161,14 @@ async function lookupPreviousSlugRedirect(
   if (cached && cached.expiresAt > now) return cached.to
 
   const payload = await getPayload({ config: payloadConfig })
+  const here = await payload.count({
+    collection: 'articles',
+    where: { and: [{ slug: { equals: oldSlug } }, { section: { equals: section } }, { _status: { equals: 'published' } }] },
+  })
+  if (here.totalDocs > 0) {
+    keep(previousSlugRedirectCache, cacheKey, { to: null, expiresAt: now + CACHE_TTL_MS })
+    return null
+  }
   const result = await payload.find({
     collection: 'articles',
     where: {
@@ -177,7 +192,7 @@ async function lookupPreviousSlugRedirect(
     const mm = String(dt.getUTCMonth() + 1).padStart(2, '0')
     to = `/${doc.section}/${yy}/${mm}/${doc.slug}`
   }
-  previousSlugRedirectCache.set(cacheKey, { to, expiresAt: now + CACHE_TTL_MS })
+  keep(previousSlugRedirectCache, cacheKey, { to, expiresAt: now + CACHE_TTL_MS })
   return to
 }
 
@@ -218,7 +233,7 @@ async function lookupLegacyWpRedirect(
     const mm = String(dt.getUTCMonth() + 1).padStart(2, '0')
     to = `/${doc.section}/${yy}/${mm}/${doc.slug}`
   }
-  legacyRedirectCache.set(cacheKey, { to, expiresAt: now + CACHE_TTL_MS })
+  keep(legacyRedirectCache, cacheKey, { to, expiresAt: now + CACHE_TTL_MS })
   return to
 }
 

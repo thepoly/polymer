@@ -64,10 +64,10 @@ jobs:
             "SUBMISSION_FILES_DIR=$SHARED_DIR/submissions" \
             > "$SHARED_DIR/.env"
 
-          # Runtime may not use the same UNIX user as the deploy runner.
-          # Keep the file readable by the app process user to avoid startup
-          # failures like "missing secret key" caused by EACCES on .env.
-          chmod 644 "$SHARED_DIR/.env"
+          # The app runs as the deploy runner's own user. The backup is
+          # made by poly, and nobody else on the server needs these.
+          chmod 600 "$SHARED_DIR/.env"
+          setfacl -m u:poly:r "$SHARED_DIR/.env"
 
       - name: Install Dependencies
         working-directory: ${{ env.RELEASE_DIR }}

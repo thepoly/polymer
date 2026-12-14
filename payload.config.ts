@@ -90,6 +90,8 @@ import DeviceTokens from './collections/DeviceTokens.ts'
 import Redirects from './collections/Redirects.ts'
 import LearnSuggestions from './collections/LearnSuggestions.ts'
 import { recordRefusal, withAudit } from './lib/audit.ts'
+import { withLimits } from './lib/anonymousReads.ts'
+import { siteOrigins } from './lib/siteOrigins.ts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -124,7 +126,7 @@ export default buildConfig({
   },
   // Everything in these lists is in the audit log (lib/audit.ts).
   ...withAudit({
-    collections: [Users, Media, Logos, Articles, LiveArticles, JobTitles, Layout, OpinionPageLayout, FeaturesPageLayout, SportsPageLayout, Schools, StaffPageLayout, Submissions, EventSubmissions, DeviceTokens, Redirects, LearnSuggestions],
+    collections: withLimits([Users, Media, Logos, Articles, LiveArticles, JobTitles, Layout, OpinionPageLayout, FeaturesPageLayout, SportsPageLayout, Schools, StaffPageLayout, Submissions, EventSubmissions, DeviceTokens, Redirects, LearnSuggestions]),
     globals: [Theme, Seo],
   }),
   hooks: { afterError: [recordRefusal] },
@@ -168,6 +170,7 @@ export default buildConfig({
     ],
   }),
   secret: process.env.PAYLOAD_SECRET || '',
+  csrf: siteOrigins(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

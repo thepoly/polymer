@@ -19,6 +19,7 @@ const StaffPageLayout: CollectionConfig = {
     read: () => true,
     update: layoutAccess,
     create: layoutAccess,
+    delete: layoutAccess,
   },
   fields: [
     {

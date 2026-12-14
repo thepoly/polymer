@@ -34,6 +34,17 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/** The headline is rich text; what's typed over it on the page is plain. */
+const plainTitle = (text: string) => ({
+  root: {
+    type: 'root', format: '', indent: 0, version: 1, direction: 'ltr',
+    children: [{
+      type: 'paragraph', format: '', indent: 0, version: 1, direction: 'ltr', textFormat: 0,
+      children: [{ type: 'text', text: text.trim(), format: 0, style: '', mode: 'normal', detail: 0, version: 1 }],
+    }],
+  },
+});
+
 export async function PATCH(req: NextRequest) {
   try {
     const payload = await getPayload({ config });
@@ -66,6 +77,8 @@ export async function PATCH(req: NextRequest) {
         updateData[key] = fields[key];
       }
     }
+
+    if (typeof updateData.title === 'string') updateData.title = plainTitle(updateData.title);
 
     if ('content' in fields && fields.content && typeof fields.content === 'object') {
       updateData.content = fields.content;

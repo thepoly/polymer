@@ -24,6 +24,7 @@ const OpinionPageLayout: CollectionConfig = {
     read: () => true,
     update: layoutAccess,
     create: layoutAccess,
+    delete: layoutAccess,
   },
   hooks: { afterChange: [refreshPages('/opinion')] },
   fields: [
