@@ -19,6 +19,9 @@ const LEGACY_WP_URL_RE = /^\/(20(?:0[9]|1[0-9]))\/(\d{2})\/(\d{2})\/([a-z0-9][a-
 // codes are 5-digit numeric *or* 5-char alphanumeric (case-sensitive).
 // Resolved against the `legacy_shortlinks` lookup table at request time.
 const LEGACY_WP_SHORTLINK_RE = /^\/([A-Za-z0-9]{5})\/?$/
+// `/s/<word>` from the YOURLS short-link service the paper ran from 2014 on.
+// They're in `legacy_shortlinks` too, with the `s/` as part of the code.
+const LEGACY_YOURLS_RE = /^\/(s\/[A-Za-z0-9-]{1,40})\/?$/
 const VALID_SECTIONS = new Set(['news', 'sports', 'features', 'opinion'])
 
 /**
@@ -312,10 +315,11 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Legacy WP shortlink (5-char IDs from pluginSL_shorturl) → target URL.
+  // Legacy shortlink: WP (5-char IDs from pluginSL_shorturl) or YOURLS (/s/…) → target URL.
   // The hand-curated `WP_LEGACY_SHORTLINKS` map wins; otherwise we look up
   // the DB-backed `legacy_shortlinks` table.
-  const shortMatch = req.nextUrl.pathname.match(LEGACY_WP_SHORTLINK_RE)
+  const shortMatch =
+    req.nextUrl.pathname.match(LEGACY_WP_SHORTLINK_RE) ?? req.nextUrl.pathname.match(LEGACY_YOURLS_RE)
   if (shortMatch) {
     const code = shortMatch[1]
     const override = WP_LEGACY_SHORTLINKS[code]
