@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { checkRateLimit } from '@/utils/rateLimit'
+import { clientIp } from '@/utils/clientIp'
 import { isSubmissionKind, type SubmissionKind } from '@/lib/callouts'
 import { dropFiles, keepFiles, MOST_BYTES, refusesFiles, type SubmissionFile } from '@/lib/submissionFiles'
 
@@ -22,7 +23,7 @@ const firstWords = (text: string) => {
 
 /** Everything readers send in: tips, letters, opinion pieces and events. Without a name it's anonymous, and nothing about the sender is kept. */
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const ip = clientIp(req.headers)
   const rl = checkRateLimit(`submit:${ip || 'anon'}`, SUBMIT_RATE_LIMIT, SUBMIT_RATE_WINDOW_MS)
   if (!rl.allowed) {
     return NextResponse.json(

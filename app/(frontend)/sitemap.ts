@@ -3,6 +3,8 @@ import { getPayload } from 'payload';
 import config from '@/payload.config';
 import { getArticleUrl } from '@/utils/getArticleUrl';
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://poly.rpi.edu';
   const payload = await getPayload({ config });

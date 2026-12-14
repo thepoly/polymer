@@ -201,6 +201,15 @@ const nextConfig: NextConfig = {
         source: '/((?!newsroom|admin).*)',
         headers: securityHeaders,
       },
+      // Last, so it wins over the rules above: uploaded files that could hold a
+      // script open with none of the site's powers.
+      {
+        source: '/api/(media|logos)/file/(.*)\\.(svg|svgz|xml|xhtml|html|htm)',
+        headers: [
+          { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox" },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
     ];
   },
 };

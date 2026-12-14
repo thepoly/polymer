@@ -84,6 +84,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
+    // Not SVG: it can hold a script.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/heic', 'image/heif', 'image/tiff', 'application/pdf'],
     imageSizes: [
       {
         name: 'gallery',

@@ -87,8 +87,18 @@ const toPublicArticleMedia = (media: Article['featuredImage']): PublicArticleMed
   };
 };
 
+/** The people and photos inside the text, trimmed the same way as the ones around it. */
+export function toPublicContent<T>(node: T): T {
+  if (Array.isArray(node)) return node.map(toPublicContent) as T;
+  if (!node || typeof node !== 'object') return node;
+  const n = node as Record<string, unknown>;
+  if ('firstName' in n && 'lastName' in n && 'id' in n) return toPublicArticleUser(n as unknown as User) as T;
+  return Object.fromEntries(Object.entries(n).map(([key, value]) => [key, toPublicContent(value)])) as T;
+}
+
 export const toPublicArticle = (article: Article): Article => ({
   ...article,
+  content: toPublicContent(article.content),
   authors: (article.authors || [])
     .filter((author): author is User => typeof author !== 'number')
     .map(toPublicArticleUser),

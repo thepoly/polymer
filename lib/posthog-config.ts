@@ -28,10 +28,13 @@ export function normalizePath(pathname: string) {
   return strippedPath;
 }
 
+// Where people sign in, write, or send something in confidence.
+const UNTRACKED = /^\/(admin|newsroom|secure|typeset|preview|graph|submit|learn)(\/|$)/;
+
 export function shouldTrackPath(pathname: string) {
   const normalizedPath = normalizePath(pathname);
 
-  return !normalizedPath.startsWith("/admin");
+  return !UNTRACKED.test(normalizedPath);
 }
 
 export function isArticlePath(pathname: string) {
