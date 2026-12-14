@@ -86,7 +86,8 @@ const Articles: CollectionConfig = {
           // Fire a breaking-news push notification when flagged.
           // Delegated to the internal /api/push/send endpoint so the
           // heavy FCM work doesn't block the article save.
-          if (doc.breakingNews === true) {
+          // Once, however often it's taken down, redrafted and published again.
+          if (doc.breakingNews === true && !previousDoc?.publishedDate) {
             try {
               const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'
               const secret = process.env.INTERNAL_PUSH_SECRET || ''
@@ -175,7 +176,9 @@ const Articles: CollectionConfig = {
         const isNowPublished = data._status === 'published'
         const wasPublished = originalDoc?._status === 'published'
 
-        if (isNowPublished && !wasPublished && !isLegacyImport) {
+        // Only the first time: the date is part of the article's address, and a
+        // published article with a draft saved over it looks unpublished here.
+        if (isNowPublished && !wasPublished && !isLegacyImport && !(data.publishedDate ?? originalDoc?.publishedDate)) {
           data.publishedDate = new Date().toISOString()
         }
 
@@ -434,6 +437,8 @@ const Articles: CollectionConfig = {
     {
       name: 'publishedDate',
       type: 'date',
+      // A copy is a new article, with a date and address of its own.
+      hooks: { beforeDuplicate: [() => null] },
       admin: {
         hidden: true,
       },

@@ -42,6 +42,7 @@ const Layout: CollectionConfig = {
     read: () => true,
     update: layoutAccess,
     create: layoutAccess,
+    delete: layoutAccess,
   },
   hooks: {
     // News leads with the homepage's own News stories

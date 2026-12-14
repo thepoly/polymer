@@ -14,6 +14,7 @@ import {
   type SearchFilters,
 } from "@/utils/search";
 import { checkRateLimit } from "@/utils/rateLimit";
+import { clientIp } from "@/utils/clientIp";
 
 const SEARCH_RATE_LIMIT = 80; // typing fires a search per pause; headroom for shared campus IPs
 const SEARCH_RATE_LIMIT_WINDOW_MS = 10_000;
@@ -226,7 +227,7 @@ function streamSearch(
 }
 
 export async function GET(request: NextRequest) {
-  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwardedFor = clientIp(request.headers);
   const rateLimitKey = `search:${forwardedFor || "anonymous"}`;
   const rateLimit = checkRateLimit(
     rateLimitKey,

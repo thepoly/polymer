@@ -256,6 +256,7 @@ export async function GET(): Promise<Response> {
               })
             },
             blocks: {
+              graph: () => '',
               photo_gallery: ({ node }: { node: unknown }) => {
                 const fields = (node as unknown as {
                   fields?: {

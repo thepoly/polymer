@@ -29,6 +29,7 @@ export const Users: CollectionConfig = {
     maxLoginAttempts: 5,
     lockTime: 600000, // 10 minutes
     tokenExpiration: 60 * 60 * 24 * 60, // a login lasts 60 days in each browser
+    cookies: { secure: process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_SITE_URL?.startsWith('http:'), sameSite: 'Lax' },
   },
   admin: {
     useAsTitle: 'email',

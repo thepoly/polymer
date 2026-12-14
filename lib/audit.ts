@@ -137,7 +137,13 @@ function audited(collection: CollectionConfig): CollectionConfig {
             }
           }
           if (Object.keys(what).length === 0) return
-          await record(req.payload, { user: req.user, action: actionOf(kind, operation, previousDoc, doc, what), kind, subject: doc.id, title: titleOf(kind, doc), what, via: viaOf(req) })
+          let action = actionOf(kind, operation, previousDoc, doc, what)
+          // A draft saved over a published article leaves what readers see alone.
+          if (action === 'unpublish' && kind === 'articles') {
+            const live = await req.payload.findByID({ collection: 'articles', id: doc.id, depth: 0, draft: false, overrideAccess: true, disableErrors: true, select: { _status: true }, req })
+            if (live?._status === 'published') action = 'change'
+          }
+          await record(req.payload, { user: req.user, action, kind, subject: doc.id, title: titleOf(kind, doc), what, via: viaOf(req) })
         },
       ],
       afterDelete: [

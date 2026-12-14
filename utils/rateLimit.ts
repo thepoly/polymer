@@ -7,6 +7,7 @@ const rateLimitStore = new Map<string, RateLimitWindow>();
 
 export function checkRateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
+  if (rateLimitStore.size > 10_000) for (const [k, w] of rateLimitStore) if (w.resetAt <= now) rateLimitStore.delete(k);
   const current = rateLimitStore.get(key);
 
   if (!current || current.resetAt <= now) {

@@ -33,6 +33,10 @@ const RESERVED_PATHS = new Set([
   'fonts',
   'print',
   'graph-editor',
+  'graph',
+  'ingest',
+  'typeset',
+  'secure',
   'easter-egg',
   '_next',
 ])

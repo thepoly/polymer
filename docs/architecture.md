@@ -86,7 +86,7 @@ Roughly grouped:
   `logos/file`, `section-layout`
 - **public write**: `submit`, `submit-event`, `push/register`
 - **internal**: `push/send` (requires `x-internal-secret`), `inline-edit`,
-  `admin/archive`, `newsroom/admin-move-notice`
+  `newsroom/admin-move-notice`
 
 Most are thin wrappers around `getPayload({ config })` and the legacy
 Postgres pool helpers in `lib/`.
@@ -144,7 +144,7 @@ internal HTTP call back into the app, which CodeQL flagged as SSRF.
 | Homepage layout schema | [`collections/Layout.ts`](../collections/Layout.ts) |
 | 410-on-unpublished middleware | [`middleware.ts`](../middleware.ts) |
 | Health probe | [`app/api/health/route.ts`](../app/api/health/route.ts) |
-| Search | [`app/api/search/route.ts`](../app/api/search/route.ts), [`utils/search.ts`](../utils/search.ts), [`lib/payloadArchive.ts`](../lib/payloadArchive.ts) |
+| Search | [`app/api/search/route.ts`](../app/api/search/route.ts), [`utils/search.ts`](../utils/search.ts) |
 | Breaking-news fan-out | [`app/api/push/send/route.ts`](../app/api/push/send/route.ts), [`lib/fcm.ts`](../lib/fcm.ts) |
 | Token registration | [`app/api/push/register/route.ts`](../app/api/push/register/route.ts) |
 | PostHog (server) | [`lib/posthog-server.ts`](../lib/posthog-server.ts), [`lib/posthog-config.ts`](../lib/posthog-config.ts) |

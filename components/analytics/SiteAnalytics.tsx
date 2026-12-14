@@ -352,12 +352,12 @@ export default function SiteAnalytics({ user }: SiteAnalyticsProps) {
       if (!text) return;
 
       const currentPath = pathRef.current;
+      if (!shouldTrackPath(currentPath)) return;
       const area = getCopyArea(selection?.anchorNode?.parentElement || null);
       totalCharsCopiedRef.current += text.length;
 
       posthog.capture("text_copied", {
         ...getPageEventProperties(currentPath),
-        text_copied: text,
         char_count: text.length,
         page_area: area,
         ...(currentArticleMeta ? {

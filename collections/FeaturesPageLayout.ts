@@ -24,6 +24,7 @@ const FeaturesPageLayout: CollectionConfig = {
     read: () => true,
     update: layoutAccess,
     create: layoutAccess,
+    delete: layoutAccess,
   },
   hooks: { afterChange: [refreshPages('/features')] },
   fields: [

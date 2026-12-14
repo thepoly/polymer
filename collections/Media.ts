@@ -47,6 +47,9 @@ export const Media: CollectionConfig = {
     ],
   },
   fields: [
+    // The file itself is checked as it's uploaded. Without this, changing the
+    // caption of a photo from before that (most have no type) is refused.
+    { name: 'mimeType', type: 'text', validate: () => true as const },
     {
       name: 'title',
       type: 'text',
@@ -84,6 +87,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
+    // Not SVG: it can hold a script.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/heic', 'image/heif', 'image/tiff', 'application/pdf'],
     imageSizes: [
       {
         name: 'gallery',

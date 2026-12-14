@@ -14,14 +14,10 @@ import EditorsChoice from "./EditorsChoice";
 import { opinionGroups } from "./opinionGroups";
 import RainbowDivider, { AnimatedLine } from "./RainbowDivider";
 import type { Article as ComponentArticle } from "@/components/FrontPage/types";
-import type { Article as PayloadArticle, User, Media } from "@/payload-types";
+import type { SpotlightArticle } from "@/lib/publicArticle";
 import { Byline } from "@/components/FrontPage/Byline";
 import { fillColumn } from "@/lib/layoutSlots";
 import type { PlacedCallout } from "@/lib/callouts";
-
-function isPopulatedUser(author: number | User): author is User {
-  return typeof author !== "number" && "firstName" in author;
-}
 
 /* ── Article card — optionally shows image ── */
 
@@ -92,7 +88,7 @@ export default function OpinionSectionPage({
 }: {
   title: string;
   articles: ComponentArticle[];
-  rawArticles: PayloadArticle[];
+  rawArticles: SpotlightArticle[];
   pinnedCol1: (ComponentArticle | null)[];
   pinnedCol2: (ComponentArticle | null)[];
   pinnedCol3: (ComponentArticle | null)[];
@@ -113,7 +109,7 @@ export default function OpinionSectionPage({
     const authorMap = new Map<
       number,
       {
-        user: User;
+        user: SpotlightArticle['authors'][number];
         count: number;
         latestArticle: { title: string; richTitle?: React.ReactNode; url: string };
       }
@@ -122,7 +118,6 @@ export default function OpinionSectionPage({
     for (const raw of rawArticles) {
       if (!raw.authors) continue;
       for (const author of raw.authors) {
-        if (!isPopulatedUser(author)) continue;
         const existing = authorMap.get(author.id);
         if (existing) {
           existing.count += 1;
@@ -150,10 +145,7 @@ export default function OpinionSectionPage({
       .slice(0, 8)
       .map<SpotlightAuthor>((entry) => {
         const { user } = entry;
-        const headshot =
-          user.headshot && typeof user.headshot !== "number"
-            ? (user.headshot as Media).url || null
-            : null;
+        const headshot = user.headshot?.url || null;
         return {
           id: user.id,
           name: `${user.firstName} ${user.lastName}`,
