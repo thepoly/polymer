@@ -168,8 +168,9 @@ async function main() {
   console.log(`  total inserts    : ${inserts.length}`)
 
   if (write) {
-    // Truncate and re-insert so re-runs are idempotent.
-    await pool.query(`TRUNCATE TABLE legacy_shortlinks`)
+    // Clear and re-insert so re-runs are idempotent. The YOURLS links (`s/…`)
+    // didn't come from this dump, so they stay.
+    await pool.query(`DELETE FROM legacy_shortlinks WHERE short_code NOT LIKE 's/%'`)
     const CHUNK = 500
     for (let i = 0; i < inserts.length; i += CHUNK) {
       const batch = inserts.slice(i, i + CHUNK)
