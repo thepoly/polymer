@@ -66,7 +66,8 @@ VALUES
   ('20261206_000000_learn_suggestion_kinds', 36, NOW(), NOW()),
   ('20261212_000000_add_audit_events', 37, NOW(), NOW()),
   ('20261213_000000_keep_audit_events', 38, NOW(), NOW()),
-  ('20261213_100000_one_submit_form', 39, NOW(), NOW())
+  ('20261213_100000_one_submit_form', 39, NOW(), NOW()),
+  ('20261213_200000_reset_password_requested_at', 40, NOW(), NOW())
 ON CONFLICT DO NOTHING;
 
 -- 20260317: Add opinion_type and image_caption columns
@@ -1723,4 +1724,7 @@ ALTER TYPE "public"."enum_submissions_opinion_type" ADD VALUE IF NOT EXISTS 'tip
 ALTER TABLE "submissions" ALTER COLUMN "author_name" DROP NOT NULL;
 ALTER TABLE "submissions" ALTER COLUMN "contact" DROP NOT NULL;
 ALTER TABLE "submissions" ADD COLUMN IF NOT EXISTS "files" jsonb;
+
+-- 20261213_200000: Payload 3.96 keeps when a password reset was last asked for
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "reset_password_requested_at" timestamp(3) with time zone;
 SQL
