@@ -68,6 +68,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/features/submit-event', destination: '/submit?type=event', permanent: false },
+      { source: '/archive/polytechnic-online', destination: '/archive/polytechnic-online/index.html', permanent: true },
       {
         source: '/admin/:path*',
         destination: '/newsroom/:path*',
