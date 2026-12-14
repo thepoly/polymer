@@ -22,3 +22,5 @@ overrides:
   lodash: ^4.18.0
   ws@^8: ^8.23.0
   browserslist: ^4.28.7
+  # the lint rules as they were; 7.1 adds new ones the code hasn't been gone through for
+  eslint-plugin-react-hooks: 7.0.1
