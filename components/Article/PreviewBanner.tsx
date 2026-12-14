@@ -56,7 +56,7 @@ export function PreviewBanner({ articleId, status, updatedAt }: Props) {
           {copied ? 'Link copied' : 'Copy link'}
         </button>
         <Link
-          href={`/newsroom/collections/articles/${articleId}`}
+          href={`/admin/collections/articles/${articleId}`}
           className="underline underline-offset-2 hover:opacity-80 transition-opacity"
         >
           Back to editor

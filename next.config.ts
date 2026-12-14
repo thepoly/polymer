@@ -48,7 +48,7 @@ const securityHeaders = [
   },
 ];
 
-// Looser header set for Payload admin (mounted at /newsroom, legacy /admin redirects there).
+// Looser header set for Payload admin (mounted at /admin) and Newsroom (at /newsroom, from typeset-cloud).
 // The admin UI relies on inline styles/scripts and blob workers; we skip CSP entirely there
 // but keep the other protective headers.
 const adminSecurityHeaders = securityHeaders.filter(
@@ -68,8 +68,10 @@ const nextConfig: NextConfig = {
     return [
       { source: '/features/submit-event', destination: '/submit?type=event', permanent: false },
       {
-        source: '/admin/:path*',
-        destination: '/newsroom/:path*',
+        // Payload was at /newsroom until Newsroom (typeset-cloud) took that
+        // address; links to anything inside it still go where they did.
+        source: '/newsroom/:path+',
+        destination: '/admin/:path+',
         permanent: false,
       },
       {
@@ -95,6 +97,10 @@ const nextConfig: NextConfig = {
       // The staff handbook is part of typeset-cloud, beside this app on the same
       // machine. Its pages ask /typeset/api for everything, and that asks who's signed in.
       beforeFiles: [
+        {
+          source: "/newsroom",
+          destination: `${typesetUrl}/typeset/secure`,
+        },
         {
           source: "/learn/:path*",
           destination: `${typesetUrl}/typeset/learn/:path*`,
@@ -183,8 +189,8 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      // Relaxed headers for the Payload admin UI (mounted at /newsroom) and the
-      // legacy /admin path (which redirects to /newsroom). CSP is omitted here
+      // Relaxed headers for the Payload admin UI (mounted at /admin) and
+      // Newsroom (at /newsroom, which sends its own). CSP is omitted here
       // because the admin UI uses inline scripts/styles and blob workers that
       // would require a long allowlist to function correctly.
       {

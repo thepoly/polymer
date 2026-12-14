@@ -12,7 +12,7 @@ export function SchoolsListButton() {
     if (!actions) return;
     const createNew = actions.querySelector('a, button');
     const link = document.createElement('a');
-    link.href = '/newsroom/collections/schools';
+    link.href = '/admin/collections/schools';
     link.textContent = 'Schools';
     if (createNew) link.className = createNew.className;
     actions.appendChild(link);
