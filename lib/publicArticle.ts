@@ -96,6 +96,22 @@ export function toPublicContent<T>(node: T): T {
   return Object.fromEntries(Object.entries(n).map(([key, value]) => [key, toPublicContent(value)])) as T;
 }
 
+/** What the Opinion page needs to show its writers, and nothing else: it's sent to every reader. */
+export type SpotlightArticle = Pick<Article, 'title' | 'section' | 'slug' | 'publishedDate' | 'createdAt'> & {
+  authors: { id: number; firstName: string; lastName: string; headshot: { url?: string | null } | null }[];
+};
+
+export const toSpotlightArticle = (article: Article): SpotlightArticle => ({
+  title: article.title,
+  section: article.section,
+  slug: article.slug,
+  publishedDate: article.publishedDate,
+  createdAt: article.createdAt,
+  authors: (article.authors || [])
+    .filter((author): author is User => typeof author !== 'number')
+    .map(({ id, firstName, lastName, headshot }) => ({ id, firstName, lastName, headshot: typeof headshot === 'object' && headshot ? { url: headshot.url } : null })),
+});
+
 export const toPublicArticle = (article: Article): Article => ({
   ...article,
   content: toPublicContent(article.content),
