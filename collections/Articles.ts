@@ -437,6 +437,8 @@ const Articles: CollectionConfig = {
     {
       name: 'publishedDate',
       type: 'date',
+      // A copy is a new article, with a date and address of its own.
+      hooks: { beforeDuplicate: [() => null] },
       admin: {
         hidden: true,
       },

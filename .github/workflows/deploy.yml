@@ -64,8 +64,10 @@ jobs:
             "SUBMISSION_FILES_DIR=$SHARED_DIR/submissions" \
             > "$SHARED_DIR/.env"
 
-          # The app runs as the deploy runner's own user; the group is the backup's.
-          chmod 640 "$SHARED_DIR/.env"
+          # The app runs as the deploy runner's own user. The backup is
+          # made by poly, and nobody else on the server needs these.
+          chmod 600 "$SHARED_DIR/.env"
+          setfacl -m u:poly:r "$SHARED_DIR/.env"
 
       - name: Install Dependencies
         working-directory: ${{ env.RELEASE_DIR }}

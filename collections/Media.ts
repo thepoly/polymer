@@ -47,6 +47,9 @@ export const Media: CollectionConfig = {
     ],
   },
   fields: [
+    // The file itself is checked as it's uploaded. Without this, changing the
+    // caption of a photo from before that (most have no type) is refused.
+    { name: 'mimeType', type: 'text', validate: () => true as const },
     {
       name: 'title',
       type: 'text',
