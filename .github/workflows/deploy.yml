@@ -102,7 +102,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$SHARED_DIR/backups"
-          pg_dump "$DATABASE_URL" > "$SHARED_DIR/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql"
+          # Any left uncompressed by an earlier deploy; each is checked before the original goes.
+          find "$SHARED_DIR/backups" -maxdepth 1 -name '*.sql' -print0 | while IFS= read -r -d '' f; do
+            zstd -q -3 -f "$f" -o "$f.zst" && zstd -q -t "$f.zst" && touch -r "$f" "$f.zst" && chmod 600 "$f.zst" && rm -f "$f"
+          done
+          # Read one back with: zstd -dc FILE | psql DATABASE
+          umask 077
+          pg_dump "$DATABASE_URL" | zstd -q -3 > "$SHARED_DIR/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.zst"
 
       - name: Run migrations via SQL
         working-directory: ${{ env.RELEASE_DIR }}
@@ -229,7 +235,7 @@ jobs:
           # Prune backups older than 30 days, keeping at least 5.
           BACKUP_DIR="$SHARED_DIR/backups"
           if [ -d "$BACKUP_DIR" ]; then
-            mapfile -t backups < <(find "$BACKUP_DIR" -maxdepth 1 -name '*.sql' -printf '%T@ %p\n' | sort -nr | awk '{print $2}')
+            mapfile -t backups < <(find "$BACKUP_DIR" -maxdepth 1 -name '*.sql.zst' -printf '%T@ %p\n' | sort -nr | awk '{print $2}')
             cutoff=$(date -d '30 days ago' +%s)
             for i in "${!backups[@]}"; do
               if [ "$i" -lt 5 ]; then
