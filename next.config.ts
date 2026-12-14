@@ -2,6 +2,7 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://t.poly.rpi.edu";
+const archiveUrl = process.env.ARCHIVE_URL || "http://127.0.0.1:8080";
 const typesetUrl = process.env.TYPESET_URL || "http://127.0.0.1:3010";
 
 const contentSecurityPolicy = [
@@ -110,7 +111,11 @@ const nextConfig: NextConfig = {
           destination: `${posthogHost}/:path*`,
         },
       ],
-      fallback: [],
+      // Readers get /archive from nginx before it reaches this app. Only the image
+      // resizer asks for it here, and without this it finds nothing.
+      fallback: [
+        { source: "/archive/:path*", destination: `${archiveUrl}/archive/:path*` },
+      ],
     };
   },
   images: {
