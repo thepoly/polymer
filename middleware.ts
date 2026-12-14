@@ -5,6 +5,7 @@ import { getPostHogClient } from '@/lib/posthog-server'
 import { POSTHOG_KEY } from '@/lib/posthog-config'
 import { REDIRECT_PATH_RE } from '@/lib/redirects'
 import { goneCache, goneKey } from '@/lib/articleFreshness'
+import { legacyOnlinePath } from '@/lib/legacyOnline'
 
 // Run in the Node.js runtime so we can import Payload directly. This avoids
 // making an internal HTTP fetch (which CodeQL flagged as SSRF because the URL
@@ -338,6 +339,10 @@ export async function middleware(req: NextRequest) {
       // Fall through — let the request 404 normally if lookup fails.
     }
   }
+
+  // Polytechnic Online (2000-2009) → its saved pages in the archive.
+  const online = legacyOnlinePath(req.nextUrl.pathname, req.nextUrl.searchParams)
+  if (online) return NextResponse.redirect(new URL(online, req.url), 301)
 
   // Old WP permalink → new polymer URL (preserves SEO from the 2009-2019 era).
   const wpMatch = req.nextUrl.pathname.match(LEGACY_WP_URL_RE)
