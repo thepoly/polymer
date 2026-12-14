@@ -87,8 +87,34 @@ const toPublicArticleMedia = (media: Article['featuredImage']): PublicArticleMed
   };
 };
 
+/** The people and photos inside the text, trimmed the same way as the ones around it. */
+export function toPublicContent<T>(node: T): T {
+  if (Array.isArray(node)) return node.map(toPublicContent) as T;
+  if (!node || typeof node !== 'object') return node;
+  const n = node as Record<string, unknown>;
+  if ('firstName' in n && 'lastName' in n && 'id' in n) return toPublicArticleUser(n as unknown as User) as T;
+  return Object.fromEntries(Object.entries(n).map(([key, value]) => [key, toPublicContent(value)])) as T;
+}
+
+/** What the Opinion page needs to show its writers, and nothing else: it's sent to every reader. */
+export type SpotlightArticle = Pick<Article, 'title' | 'section' | 'slug' | 'publishedDate' | 'createdAt'> & {
+  authors: { id: number; firstName: string; lastName: string; headshot: { url?: string | null } | null }[];
+};
+
+export const toSpotlightArticle = (article: Article): SpotlightArticle => ({
+  title: article.title,
+  section: article.section,
+  slug: article.slug,
+  publishedDate: article.publishedDate,
+  createdAt: article.createdAt,
+  authors: (article.authors || [])
+    .filter((author): author is User => typeof author !== 'number')
+    .map(({ id, firstName, lastName, headshot }) => ({ id, firstName, lastName, headshot: typeof headshot === 'object' && headshot ? { url: headshot.url } : null })),
+});
+
 export const toPublicArticle = (article: Article): Article => ({
   ...article,
+  content: toPublicContent(article.content),
   authors: (article.authors || [])
     .filter((author): author is User => typeof author !== 'number')
     .map(toPublicArticleUser),

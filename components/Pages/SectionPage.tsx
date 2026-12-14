@@ -19,6 +19,7 @@ import { Article as PayloadArticle, Media } from '@/payload-types';
 import { Article as ComponentArticle, GameTeam } from '@/components/FrontPage/types';
 import type { SpotlightAuthor } from '@/components/Opinion/AuthorSpotlightCarousel';
 import { formatArticle } from '@/utils/formatArticle';
+import { toSpotlightArticle } from '@/lib/publicArticle';
 import { opinionGroups } from '@/components/Opinion/opinionGroups';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -719,7 +720,7 @@ export default async function SectionRoutePage({ section, draft }: { section: st
         <OpinionSectionPage
           title={sectionTitle}
           articles={formattedArticles}
-          rawArticles={articles}
+          rawArticles={articles.map(toSpotlightArticle)}
           pinnedCol1={pinnedCol1}
           pinnedCol2={pinnedCol2}
           pinnedCol3={pinnedCol3}
